@@ -10,14 +10,10 @@ LDFLAGS= -lfl -lreadline -lncursesw
 WARNFLAGS= -Wall -Wextra -pedantic
 
 LEX=flex -l
-YACC=yacc -y -d -t --debug
+YACC=yacc -y -d -t --debug --verbose
 
 EDIT_MODE_ON=true
 DEBUG=
-
-ifdef EDIT_MODE_ON
-	EDIT_MODE_OBJECTS=tty-raw-mode.o read-line.o
-endif
 
 ifdef DEBUG
 	CCFLAGS+= -DDEBUG -DDEBUG_COLOR -fsanitize=address -fsanitize=undefined

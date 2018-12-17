@@ -7,8 +7,56 @@
 
 enum class Rule {
   R_1_A,
+  R_1_B,
+  R_1_C,
   R_1_D,
+
+  R_2_A,
+  R_2_B,
+
+  R_3_A, // Mostly done revisit do...while
+  R_3_B, // Mostly done
+  R_3_C,
+  R_3_D,
+  R_3_E,
+
+  R_4_A,
+  R_4_B,
+  R_4_C,
+
+  R_5_A,
+  R_5_B,
+  R_5_C,
+  R_5_D,
+  R_5_E,
+
+  R_5,
+
+  R_7,
+
+  R_8_A,
+  R_8_B,
+  R_8_C,
+  R_8_D,
+  R_8_E,
+  R_8_F,
+  R_8_G,
+
+  R_9_A,
+  R_9_B,
+  R_9_C,
+  R_9_D,
+  R_9_E,
+
+  R_10,
+
+  R_11_A,
+  R_11_B,
+  R_11_C,
+
+  R_12_A,
   R_12_B,
+  R_12_C,
 };
 
 extern std::map<Rule, std::string> rule_codes;

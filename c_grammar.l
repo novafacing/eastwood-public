@@ -39,6 +39,9 @@ static int check_type(void);
 "/*"                                    { comment(); }
 "//".*                                    { /* consume //-comment */ }
 
+"#define"					{ return(DEFINE); }
+"#include"					{ return(INCLUDE); }
+
 "auto"					{ return(AUTO); }
 "break"					{ return(BREAK); }
 "case"					{ return(CASE); }
