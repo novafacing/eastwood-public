@@ -2,9 +2,13 @@
 #define NODES_HPP
 
 #include <string>
+#include <iostream>
+#include <experimental/filesystem>
+#include <cstring>
 
-class Node {
-};
+namespace fs = std::experimental::filesystem;
+
+extern int yylineno;
 
 struct Declarator {
   std::string name;
@@ -26,6 +30,35 @@ struct Indent {
   inline bool single_space(void) {
     return 1 == level && !contains_tabs;
   }
+};
+
+struct Include {
+  bool local;
+  fs::path file;
+  std::uint64_t line;
+  Include(bool local, char * file_name, std::uint64_t line) : local(local), line(line){
+    file_name[strlen(file_name)-1] = '\0';
+    file_name++;
+
+    file = fs::path(file_name);
+  }
+  Include(bool local, fs::path file) : local(local), file(file) {}
+};
+
+enum class DefineType {
+  DEFINE,
+  IFNDEF,
+  IFDEF,
+  UNDEF,
+  ENDIF,
+};
+
+struct Define {
+  DefineType type;
+  std::string identifier;
+  std::uint64_t line;
+  Define(DefineType type,std::string identifier, std::uint64_t line) :
+    type(type), identifier(identifier), line(line) {}
 };
 
 #endif  // NODES_HPP

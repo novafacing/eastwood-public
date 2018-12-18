@@ -41,6 +41,10 @@ static int check_type(void);
 
 "#define"					{ return(DEFINE); }
 "#include"					{ return(INCLUDE); }
+"#ifndef"					{ return(IFNDEF); }
+"#endif"					{ return(ENDIF); }
+"#ifdef"					{ return(IFDEF); }
+\<[a-zA-Z.]+\> {yylval.chars = strdup(yytext); return (GLOBAL_INCLUDE); }
 
 "auto"					{ return(AUTO); }
 "break"					{ return(BREAK); }
@@ -102,7 +106,7 @@ static int check_type(void);
 {HP}{H}*"."{H}+{P}{FS}?			{ return F_CONSTANT; }
 {HP}{H}+"."{P}{FS}?			{ return F_CONSTANT; }
 
-({SP}?\"([^"\\\n]|{ES})*\"{WS}*)+	{ return STRING_LITERAL; }
+({SP}?\"([^"\\\n]|{ES})*\"{WS}*)+	{yylval.chars = strdup(yytext); return STRING_LITERAL; }
 
 "..."					{ return ELLIPSIS; }
 ">>="					{ return RIGHT_ASSIGN; }

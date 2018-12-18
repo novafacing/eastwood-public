@@ -7,6 +7,7 @@
   #include "nodes.hpp"
 
   extern bool in_function;
+  extern int better_lineno;
 }
 
 %glr-parser
@@ -18,9 +19,9 @@
   Indent * indent;
 }
 
-%token  <chars> IDENTIFIER
-%token  INCLUDE DEFINE
-%token  I_CONSTANT F_CONSTANT STRING_LITERAL FUNC_NAME SIZEOF
+%token  <chars> IDENTIFIER GLOBAL_INCLUDE STRING_LITERAL
+%token  INCLUDE DEFINE ENDIF IFDEF IFNDEF
+%token  I_CONSTANT F_CONSTANT FUNC_NAME SIZEOF
 %token	PTR_OP INC_OP DEC_OP LEFT_OP RIGHT_OP LE_OP GE_OP EQ_OP NE_OP
 %token	AND_OP OR_OP MUL_ASSIGN DIV_ASSIGN MOD_ASSIGN ADD_ASSIGN
 %token	SUB_ASSIGN LEFT_ASSIGN RIGHT_ASSIGN AND_ASSIGN
@@ -420,13 +421,13 @@ alignment_specifier
 declarator
   : pointer direct_declarator
   | direct_declarator {
-    printf("%s\n", $1->name.c_str());
+    //printf("%s\n", $1->name.c_str());
   }
   ;
 
 direct_declarator
   : IDENTIFIER {
-    printf("%s\n", $1);
+    //printf("%s\n", $1);
     $$ = new Declarator($1);
   }
   | '(' declarator ')'
@@ -640,21 +641,60 @@ translation_unit
 external_declaration
   : function_definition
   | declaration
-  | DEFINE indent IDENTIFIER indent expression
-  | INCLUDE indent STRING_LITERAL
-  | INCLUDE indent '<' IDENTIFIER '>'
+  | DEFINE {
+      better_lineno = yylineno-1;
+    } indent IDENTIFIER indent expression {
+      define_list.emplace_back(DefineType::DEFINE, std::string($4), better_lineno);
+      check_constant_name(std::string($4), better_lineno);
+    }
+  | DEFINE {
+      better_lineno = yylineno-1;
+    } indent IDENTIFIER {
+      define_list.emplace_back(DefineType::DEFINE, std::string($4), better_lineno);
+      check_constant_name(std::string($4), better_lineno);
+    }
+  | INCLUDE {
+      better_lineno = yylineno-1;
+    } indent STRING_LITERAL {
+      std::size_t len = strlen($4);
+      while ($4[len-1] == '\n') {
+        $4[len-1] = '\0';
+        len--;
+      }
+      include_list.emplace_back(true, $4, better_lineno);
+      free($4);
+    }
+  | INCLUDE {
+      better_lineno = yylineno-1;
+    } indent GLOBAL_INCLUDE {
+      include_list.emplace_back(false, $4, better_lineno);
+      free($4);
+    }
+  | IFNDEF indent IDENTIFIER {
+      define_list.emplace_back(DefineType::IFNDEF, $3, yylineno-1);
+    }
+  | IFDEF indent IDENTIFIER {
+      define_list.emplace_back(DefineType::IFDEF, $3, yylineno-1);
+    }
+  | ENDIF {
+      define_list.emplace_back(DefineType::ENDIF, "", yylineno-1);
+    }
   ;
 
 function_definition
   : declaration_specifiers declarator declaration_list {
-      printf("start function\n"); in_function = true;
+      //printf("start function\n");
+      in_function = true;
     } compound_statement {
-      printf("end function\n"); in_function = false;
+      //printf("end function\n");
+      in_function = false;
     }
   | declaration_specifiers indent declarator {
-      printf("start function\n"); in_function = true;
+      //printf("start function\n");
+      in_function = true;
     } compound_statement {
-      printf("end function\n"); in_function = false;
+      //printf("end function\n");
+      in_function = false;
       delete $2;
     }
   ;
@@ -675,6 +715,7 @@ indent
 #include "y.tab.hh"
 
 bool in_function = false;
+int better_lineno;
 
 void yyerror(const char *s)
 {

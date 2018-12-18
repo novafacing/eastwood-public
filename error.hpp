@@ -4,6 +4,7 @@
 #include <string>
 #include <iostream>
 #include <map>
+#include <vector>
 
 enum class Rule {
   R_1_A,
@@ -34,13 +35,13 @@ enum class Rule {
 
   R_7,
 
-  R_8_A,
-  R_8_B,
+  R_8_A, // Checks for required header file
+  R_8_B, // Test compilation of headers?
   R_8_C,
   R_8_D,
-  R_8_E,
+  R_8_E, // Mostly done, just need to check for newlines
   R_8_F,
-  R_8_G,
+  R_8_G, // Files checked for existence in the local dir
 
   R_9_A,
   R_9_B,
@@ -61,6 +62,7 @@ enum class Rule {
 
 extern std::map<Rule, std::string> rule_codes;
 extern std::map<Rule, std::string> rules;
+extern int yylineno;
 
 class Error {
  public:
@@ -70,10 +72,16 @@ class Error {
   std::uint64_t line;
   std::uint64_t col;
 
-  inline Error(Rule rule, std::string msg) : rule(rule), msg(msg) {};
+  inline Error(Rule rule, std::string msg) : rule(rule), msg(msg), line(yylineno-1) {};
+  inline Error(Rule rule, std::string msg, std::uint64_t line) : rule(rule), msg(msg), line(line) {};
 
   void print(void) const {
-    std::cout << "[" << rule_codes.at(rule) << "] " << msg << "\n";
+    std::cout << "[" << rule_codes.at(rule) << " at line: " << line << "] " << msg << "\n";
+  }
+  void print(const std::vector<std::string>& file_lines) const {
+    std::cout << "[" << rule_codes.at(rule) << " at line: " << line << "] " << msg << "\n";
+    std::cout << file_lines[line] << "\n";
+    std::cout << "\n";
   }
 };
 

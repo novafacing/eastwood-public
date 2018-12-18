@@ -1,4 +1,8 @@
-#include <test>
+#include "x"
+
+#include <y.h>
+
+#include "z.h"
 
 #define foo (10)
 

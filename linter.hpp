@@ -12,7 +12,10 @@ std::vector<Error> check_global_variable(Declarator * decl);
 std::vector<Error> check_operation_spacing(Indent * indent);
 void check_space_arithmetic(Indent * left, Indent * right);
 void check_control_flow_spacing(Indent * indent);
+void check_constant_name(std::string id, int lineno);
 
 extern std::vector<Error> error_list;
+extern std::vector<Include> include_list;
+extern std::vector<Define> define_list;
 
 #endif  // LINTER_HPP

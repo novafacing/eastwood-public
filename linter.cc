@@ -1,15 +1,37 @@
-#include <stdio.h>
+#include <algorithm>
+#include <cstdio>
 #include <vector>
 #include <string>
 #include <optional>
 #include <regex>
+#include <experimental/filesystem>
+#include <fstream>
+#include <cctype>
+#include <functional>
 
 #include "error.hpp"
 #include "nodes.hpp"
 
+namespace fs = std::experimental::filesystem;
+
+int yyparse(void);
+
+extern int yydebug;
+extern FILE *yyin;
+
+enum class FileType {
+  C_SOURCE,
+  C_HEADER,
+};
+
+fs::path file_to_check;
+FileType linted_file_type;
+
 std::vector<std::string> symtab;
 
 std::vector<Error> error_list;
+std::vector<Include> include_list;
+std::vector<Define> define_list;
 
 std::vector<Error> check_variable(Declarator * decl) {
   std::regex local_regex{R"([a-z][a-z_]*)"};
@@ -66,16 +88,148 @@ void check_space_arithmetic(Indent * left, Indent * right) {
   delete right;
 }
 
-int yyparse(void);
+void check_headers(void) {
+  if (include_list.empty()) {
+    return;
+  }
 
-extern int yydebug;
+  std::string impl_header = file_to_check.stem().string() + ".h";
+
+  // Check that the header being implemented is the first file included if it exists
+  if (linted_file_type == FileType::C_SOURCE) {
+    auto it = std::find_if(include_list.begin(), include_list.end(), [&](auto& x) {return x.file == impl_header;});
+
+    if (it != include_list.begin() && it != include_list.end()) {
+      error_list.emplace_back(Rule::R_8_E, "The header being implemented must be listed first", it->line);
+    } else if (it == include_list.end()) {
+      error_list.emplace_back(Rule::R_8_A, "Missing header file for current source file", 0);
+    }
+  }
+
+  // Check that all files included using quotes exist locally
+  for (auto& incl : include_list) {
+    if (incl.local) {
+      if (!fs::exists(incl.file)) {
+        error_list.emplace_back(Rule::R_8_G, "Locally included file not found in the project directory", incl.line);
+      }
+    }
+  }
+
+  // Check that the file are included in the proper order
+  // file being implemented
+  //
+  // non-local includes
+  //
+  // local includes
+  auto it = include_list.begin();
+  if (it->file == impl_header) {
+    it++;
+  }
+
+  for (; it != include_list.end(); it++) {
+    if (it->local) {
+      break;
+    }
+  }
+
+  for (; it != include_list.end(); it++) {
+    if (!it->local) {
+      error_list.emplace_back(Rule::R_8_E, "All non-local includes should appear before any local includes", it->line);
+    }
+  }
+}
+
+void check_header_guard(void) {
+  if (linted_file_type != FileType::C_HEADER) {
+    return;
+  }
+
+  std::string header_name = file_to_check;
+  std::transform(header_name.begin(), header_name.end(),
+      header_name.begin(), [](auto c) {
+        return c == '.' ? '_' : std::toupper(c);});
+  std::cout << "checking header guard for " << header_name << "\n";
+
+  // Check that there is an
+  //
+  // #ifndef FOO_H
+  //
+  // line
+  auto it = std::find_if(define_list.begin(), define_list.end(),
+      [&](auto& x) {
+        return x.identifier == header_name && x.type == DefineType::IFNDEF;});
+  if (it == define_list.end()) {
+    error_list.emplace_back(Rule::R_8_C, "Include guard #ifndef missing", 0);
+  } else if (it->line != 0) {
+    error_list.emplace_back(Rule::R_8_C, "#ifndef line should be the first line in the file", it->line);
+  }
+
+  // Check that there is an
+  //
+  // #define FOO_H
+  //
+  // line
+  it = std::find_if(define_list.begin(), define_list.end(),
+      [&](auto& x) {
+        return x.identifier == header_name && x.type == DefineType::DEFINE;});
+  if (it == define_list.end()) {
+    error_list.emplace_back(Rule::R_8_C, "Include guard #define missing", 0);
+  } else if (it->line != 1) {
+    error_list.emplace_back(Rule::R_8_C, "#define line should be the second line in the file", it->line);
+  }
+
+  if (define_list.back().type != DefineType::ENDIF) {
+    error_list.emplace_back(Rule::R_8_C, "Header file should end with #endif closing out the header guard", it->line);
+  }
+}
+
+void check_constant_name(std::string id, int lineno) {
+  std::vector<Error> errors;
+
+  std::regex constant_regex{R"([A-Z][A-Z_]*)"};
+  std::smatch results;
+  if (!std::regex_match(id, results, constant_regex)) {
+    error_list.emplace_back(Rule::R_1_B,
+        "\"" + id + "\": Doesn't match the required format",
+        lineno);
+  }
+}
 
 int main(int argc, char **argv) {
-  if (argc > 1) {
+  if (argc == 1) {
+    exit(1);
+  }
+
+  // Create a path object to the file being parsed
+  file_to_check = fs::path(argv[1]);
+
+  if (std::string ext = file_to_check.extension(); ext == ".c") {
+    linted_file_type = FileType::C_SOURCE;
+  } else if (ext == ".h") {
+    linted_file_type = FileType::C_HEADER;
+  } else {
+    std::cout << "Unsupported file type" << ext << "\n";
+    exit(1);
+  }
+
+  if (argc > 2) {
     yydebug = 1;
   }
+
+  std::vector<std::string> file_lines;
+  std::string line;
+  for(std::fstream fin(file_to_check); std::getline(fin, line);) {
+    file_lines.push_back(line);
+  }
+  yyin = fopen(file_to_check.c_str(), "r+");
   yyparse();
+
+  check_headers();
+  check_header_guard();
+
+  std::sort(error_list.begin(), error_list.end(), [](auto& x, auto& y) {return x.line < y.line;});
+
   for (auto& error : error_list) {
-    error.print();
+    error.print(file_lines);
   }
 }
