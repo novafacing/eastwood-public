@@ -89,10 +89,6 @@ void check_space_arithmetic(Indent * left, Indent * right) {
 }
 
 void check_headers(void) {
-  if (include_list.empty()) {
-    return;
-  }
-
   std::string impl_header = file_to_check.stem().string() + ".h";
 
   // Check that the header being implemented is the first file included if it exists
@@ -122,7 +118,7 @@ void check_headers(void) {
   //
   // local includes
   auto it = include_list.begin();
-  if (it->file == impl_header) {
+  if (it != include_list.end() && it->file == impl_header) {
     it++;
   }
 
@@ -148,7 +144,6 @@ void check_header_guard(void) {
   std::transform(header_name.begin(), header_name.end(),
       header_name.begin(), [](auto c) {
         return c == '.' ? '_' : std::toupper(c);});
-  std::cout << "checking header guard for " << header_name << "\n";
 
   // Check that there is an
   //
@@ -178,8 +173,8 @@ void check_header_guard(void) {
     error_list.emplace_back(Rule::R_8_C, "#define line should be the second line in the file", it->line);
   }
 
-  if (define_list.back().type != DefineType::ENDIF) {
-    error_list.emplace_back(Rule::R_8_C, "Header file should end with #endif closing out the header guard", it->line);
+  if (define_list.empty() || define_list.back().type != DefineType::ENDIF) {
+    error_list.emplace_back(Rule::R_8_C, "Header file should end with #endif closing out the header guard", 0);
   }
 }
 

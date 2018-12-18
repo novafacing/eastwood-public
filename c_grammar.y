@@ -1,7 +1,7 @@
 %code requires
 {
   extern "C" int yylex();
-  extern "C" void yyerror(const char*);
+  extern "C" void yyerror();
   #include "linter.hpp"
   #include "error.hpp"
   #include "nodes.hpp"
@@ -11,6 +11,8 @@
 }
 
 %glr-parser
+%locations
+%define api.pure
 
 %union
 {
@@ -634,50 +636,51 @@ jump_statement
   ;
 
 translation_unit
-  : external_declaration
+  :
   | translation_unit external_declaration
   ;
 
 external_declaration
   : function_definition
   | declaration
-  | DEFINE {
-      better_lineno = yylineno-1;
-    } indent IDENTIFIER indent expression {
-      define_list.emplace_back(DefineType::DEFINE, std::string($4), better_lineno);
-      check_constant_name(std::string($4), better_lineno);
+  | DEFINE indent IDENTIFIER indent expression {
+      std::cout << "DEFINE " << @1.first_line << "\n";
+      define_list.emplace_back(DefineType::DEFINE, std::string($3), better_lineno);
+      check_constant_name(std::string($3), @1.first_line);
+      free($2);
     }
-  | DEFINE {
-      better_lineno = yylineno-1;
-    } indent IDENTIFIER {
-      define_list.emplace_back(DefineType::DEFINE, std::string($4), better_lineno);
-      check_constant_name(std::string($4), better_lineno);
+  | DEFINE indent IDENTIFIER {
+      std::cout << "DEFINE " << @1.first_line << "\n";
+      define_list.emplace_back(DefineType::DEFINE, std::string($3), @1.first_line);
+      check_constant_name(std::string($3), @1.first_line);
+      free($2);
     }
-  | INCLUDE {
-      better_lineno = yylineno-1;
-    } indent STRING_LITERAL {
-      std::size_t len = strlen($4);
-      while ($4[len-1] == '\n') {
-        $4[len-1] = '\0';
+  | INCLUDE indent STRING_LITERAL {
+      std::size_t len = strlen($3);
+      while ($3[len-1] == '\n') {
+        $3[len-1] = '\0';
         len--;
       }
-      include_list.emplace_back(true, $4, better_lineno);
-      free($4);
+      include_list.emplace_back(true, $3, @1.first_line);
+      free($2);
     }
-  | INCLUDE {
-      better_lineno = yylineno-1;
-    } indent GLOBAL_INCLUDE {
-      include_list.emplace_back(false, $4, better_lineno);
-      free($4);
+  | INCLUDE indent GLOBAL_INCLUDE {
+      include_list.emplace_back(false, $3, @1.first_line);
+      free($2);
     }
   | IFNDEF indent IDENTIFIER {
-      define_list.emplace_back(DefineType::IFNDEF, $3, yylineno-1);
+      std::cout << "IFNDEF " << @1.first_line << "\n";
+      define_list.emplace_back(DefineType::IFNDEF, $3, @1.first_line);
+      free($2);
     }
   | IFDEF indent IDENTIFIER {
-      define_list.emplace_back(DefineType::IFDEF, $3, yylineno-1);
+      std::cout << "IFDEF " << @1.first_line << "\n";
+      define_list.emplace_back(DefineType::IFDEF, $3, @1.first_line);
+      free($2);
     }
   | ENDIF {
-      define_list.emplace_back(DefineType::ENDIF, "", yylineno-1);
+      std::cout << "ENDIF " << @1.first_line << "\n";
+      define_list.emplace_back(DefineType::ENDIF, "", @1.first_line);
     }
   ;
 

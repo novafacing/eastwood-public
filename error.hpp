@@ -80,7 +80,9 @@ class Error {
   }
   void print(const std::vector<std::string>& file_lines) const {
     std::cout << "[" << rule_codes.at(rule) << " at line: " << line << "] " << msg << "\n";
-    std::cout << file_lines[line] << "\n";
+    if (line < file_lines.size()) {
+      std::cout << file_lines[line] << "\n";
+    }
     std::cout << "\n";
   }
 };

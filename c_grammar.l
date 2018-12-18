@@ -21,6 +21,9 @@ SP  (u8|u|U|L)
 ES  (\\(['"\?\\abfnrtv]|[0-7]{1,3}|x[a-fA-F0-9]+))
 WS  [ \t\v\n\f]
 
+%option bison-locations
+%option yylineno
+
 %{
 #include <stdio.h>
 #include "y.tab.hh"
@@ -30,6 +33,7 @@ extern void yyerror(const char *);  /* prints grammar violation message */
 extern int sym_type(const char *);  /* returns type from symbol table */
 
 #define sym_type(identifier) IDENTIFIER /* with no symbol table, fake it */
+#define YY_USER_ACTION yylloc.first_line = yylloc.last_line = yylineno;
 
 static void comment(void);
 static int check_type(void);

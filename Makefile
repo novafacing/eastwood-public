@@ -5,7 +5,7 @@ CCFLAGS= -ggdb3 -std=c++17
 LDFLAGS= -lfl -lstdc++fs
 WARNFLAGS= -Wall -Wextra -pedantic
 
-LEX=flex -l
+LEX=flex
 YACC=yacc -y -d -t --debug --verbose
 
 EDIT_MODE_ON=true

@@ -1,0 +1,49 @@
+- [ ] Rule I: Naming Convention
+    - [x] Rule A: variable name format
+    - [ ] Rule B: descriptive variable names
+    - [ ] Rule C: constant variable name format
+    - [x] Rule D: global variable name format
+- [ ] Rule II: Line and Function Length
+    - [ ] Rule A: column format
+    - [ ] Rule B: small modular functions
+- [ ] Rule III: Spacing
+    - [x] Rule A: space after control flow
+    - [x] Rule B: space around arithmetic/logical operators
+    - [ ] Rule C: space between expressions/statements on the same line
+    - [ ] Rule D: Group #defines in a function
+    - [ ] Rule E: No end of line whitespace
+- [ ] Rule IV: Indentation
+    - [ ] Rule A: 2 space indentation
+    - [ ] Rule B: parameter alignment
+    - [ ] Rule C: Do While formatting
+- [ ] Rule V: Comments
+    - [ ] Rule A: Meaningful comments
+    - [ ] Rule B: Above not next to code
+    - [ ] Rule C: Blank line between code and comments
+    - [ ] Rule D: Comment with function name at end of function
+    - [ ] Rule E: Space between function header comment and function
+- [ ] Rule VI: Multiple Logical Expressions (use parentheses)
+- [ ] Rule VII: Header comments
+- [ ] Rule VIII: Header Files
+    - [x] Rule A: .c should have an associated .h
+    - [ ] Rule B: Headers should be self contained
+    - [x] Rule C: Header guards
+    - [ ] Rule D: Use full project path when including
+    - [ ] Rule E: Include order
+    - [ ] Rule F: Include all dependencies
+    - [ ] Rule G: Non-local includes in <>
+- [ ] Rule IX: Defensive Coding
+    - [ ] Rule A: Must check return values
+    - [ ] Rule B: Call fclose on fopen
+    - [ ] Rule C: NULL pointers after freeing them
+    - [ ] Rule D: Range check received parameters
+    - [ ] Rule E: Proper handling of 0 and NULL
+- [ ] Rule X: Output Handling
+- [ ] Rule XI: Forbidden Statements
+    - [ ] Rule A: No Tabs
+    - [ ] Rule B: Only one assignment per expression
+    - [ ] Rule C: Do not use embedded constants
+- [ ] Rule XII: Variable Declarations
+    - [ ] Rule A: Single variable declaration per line
+    - [ ] Rule B: Initialize variables at time of initialization
+    - [ ] Rule C: Place variables at as local a scope as possible
