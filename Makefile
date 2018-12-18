@@ -6,7 +6,7 @@ cc= clang
 CC= clang++
 ccFLAGS= -ggdb3 -std=c11
 CCFLAGS= -ggdb3 -std=c++17
-LDFLAGS= -lfl -lreadline -lncursesw
+LDFLAGS= -lfl
 WARNFLAGS= -Wall -Wextra -pedantic
 
 LEX=flex -l
