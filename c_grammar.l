@@ -39,132 +39,139 @@ extern int sym_type(const char *);  /* returns type from symbol table */
 
 static void comment(void);
 static int check_type(void);
+//"#define "{L}{A}*.*\n					{ return(DEFINE); }
 %}
 
+%x define define_body
 %%
-"/*"                                    { comment(); }
-"//".*                                    { /* consume //-comment */ }
+"/*"                 { comment(); }
+"//".*               { /* consume //-comment */ }
 
-"#define"					{ return(DEFINE); }
-"#include"					{ return(INCLUDE); }
-"#ifndef"					{ return(IFNDEF); }
-"#endif"					{ return(ENDIF); }
-"#ifdef"					{ return(IFDEF); }
-\<[a-zA-Z.]+\> {yylval->chars = strdup(yytext); return (GLOBAL_INCLUDE); }
+"#define"            BEGIN(define);
+<define>[ \t]*       { }
+<define>{L}{A}*      BEGIN(define_body); { yylval->chars = strdup(yytext); return DEFINE_ID; }
 
-"auto"					{ return(AUTO); }
-"break"					{ return(BREAK); }
-"case"					{ return(CASE); }
-"char"					{ return(CHAR); }
-"const"					{ return(CONST); }
-"continue"				{ return(CONTINUE); }
-"default"				{ return(DEFAULT); }
-"do"					{ return(DO); }
-"double"				{ return(DOUBLE); }
-"else"					{ return(ELSE); }
-"enum"					{ return(ENUM); }
-"extern"				{ return(EXTERN); }
-"float"					{ return(FLOAT); }
-"for"					{ return(FOR); }
-"goto"					{ return(GOTO); }
-"if"					{ return(IF); }
-"inline"				{ return(INLINE); }
-"int"					{ return(INT); }
-"long"					{ return(LONG); }
-"register"				{ return(REGISTER); }
-"restrict"				{ return(RESTRICT); }
-"return"				{ return(RETURN); }
-"short"					{ return(SHORT); }
-"signed"				{ return(SIGNED); }
-"sizeof"				{ return(SIZEOF); }
-"static"				{ return(STATIC); }
-"struct"				{ return(STRUCT); }
-"switch"				{ return(SWITCH); }
-"typedef"				{ return(TYPEDEF); }
-"union"					{ return(UNION); }
-"unsigned"				{ return(UNSIGNED); }
-"void"					{ return(VOID); }
-"volatile"				{ return(VOLATILE); }
-"while"					{ return(WHILE); }
-"_Alignas"                              { return ALIGNAS; }
-"_Alignof"                              { return ALIGNOF; }
-"_Atomic"                               { return ATOMIC; }
-"_Bool"                                 { return BOOL; }
-"_Complex"                              { return COMPLEX; }
-"_Generic"                              { return GENERIC; }
-"_Imaginary"                            { return IMAGINARY; }
-"_Noreturn"                             { return NORETURN; }
-"_Static_assert"                        { return STATIC_ASSERT; }
-"_Thread_local"                         { return THREAD_LOCAL; }
-"__func__"                              { return FUNC_NAME; }
+<define_body>[^\n]*\n BEGIN(INITIAL); { yylval->chars = strdup(yytext); return DEFINE_BODY; }
 
-{L}{A}*					{ yylval->chars = strdup(yytext); return IDENTIFIER; }
+"#include"           { return(INCLUDE); }
+"#ifndef"            { return(IFNDEF); }
+"#endif"             { return(ENDIF); }
+"#ifdef"             { return(IFDEF); }
+\<[a-zA-Z.]+\>       {yylval->chars = strdup(yytext); return (GLOBAL_INCLUDE); }
 
-{HP}{H}+{IS}?				{ return I_CONSTANT; }
-{NZ}{D}*{IS}?				{ return I_CONSTANT; }
-"0"{O}*{IS}?				{ return I_CONSTANT; }
-{CP}?"'"([^'\\\n]|{ES})+"'"		{ return I_CONSTANT; }
+"auto"               { return(AUTO); }
+"break"              { return(BREAK); }
+"case"               { return(CASE); }
+"char"               { return(CHAR); }
+"const"              { return(CONST); }
+"continue"           { return(CONTINUE); }
+"default"            { return(DEFAULT); }
+"do"                 { return(DO); }
+"double"             { return(DOUBLE); }
+"else"               { return(ELSE); }
+"enum"               { return(ENUM); }
+"extern"             { return(EXTERN); }
+"float"              { return(FLOAT); }
+"for"                { return(FOR); }
+"goto"               { return(GOTO); }
+"if"                 { return(IF); }
+"inline"             { return(INLINE); }
+"int"                { return(INT); }
+"long"               { return(LONG); }
+"register"           { return(REGISTER); }
+"restrict"           { return(RESTRICT); }
+"return"             { return(RETURN); }
+"short"              { return(SHORT); }
+"signed"             { return(SIGNED); }
+"sizeof"             { return(SIZEOF); }
+"static"             { return(STATIC); }
+"struct"             { return(STRUCT); }
+"switch"             { return(SWITCH); }
+"typedef"            { return(TYPEDEF); }
+"union"              { return(UNION); }
+"unsigned"           { return(UNSIGNED); }
+"void"               { return(VOID); }
+"volatile"           { return(VOLATILE); }
+"while"              { return(WHILE); }
+"_Alignas"           { return ALIGNAS; }
+"_Alignof"           { return ALIGNOF; }
+"_Atomic"            { return ATOMIC; }
+"_Bool"              { return BOOL; }
+"_Complex"           { return COMPLEX; }
+"_Generic"           { return GENERIC; }
+"_Imaginary"         { return IMAGINARY; }
+"_Noreturn"          { return NORETURN; }
+"_Static_assert"     { return STATIC_ASSERT; }
+"_Thread_local"      { return THREAD_LOCAL; }
+"__func__"           { return FUNC_NAME; }
 
-{D}+{E}{FS}?				{ return F_CONSTANT; }
-{D}*"."{D}+{E}?{FS}?			{ return F_CONSTANT; }
-{D}+"."{E}?{FS}?			{ return F_CONSTANT; }
-{HP}{H}+{P}{FS}?			{ return F_CONSTANT; }
-{HP}{H}*"."{H}+{P}{FS}?			{ return F_CONSTANT; }
-{HP}{H}+"."{P}{FS}?			{ return F_CONSTANT; }
+{L}{A}*              { yylval->chars = strdup(yytext); return IDENTIFIER; }
 
-({SP}?\"([^"\\\n]|{ES})*\"{WS}*)+	{yylval->chars = strdup(yytext); return STRING_LITERAL; }
+{HP}{H}+{IS}?        { return I_CONSTANT; }
+{NZ}{D}*{IS}?        { return I_CONSTANT; }
+"0"{O}*{IS}?         { return I_CONSTANT; }
+{CP}?"'"([^'\\\n]|{ES})+"'" { return I_CONSTANT; }
 
-"..."					{ return ELLIPSIS; }
-">>="					{ return RIGHT_ASSIGN; }
-"<<="					{ return LEFT_ASSIGN; }
-"+="					{ return ADD_ASSIGN; }
-"-="					{ return SUB_ASSIGN; }
-"*="					{ return MUL_ASSIGN; }
-"/="					{ return DIV_ASSIGN; }
-"%="					{ return MOD_ASSIGN; }
-"&="					{ return AND_ASSIGN; }
-"^="					{ return XOR_ASSIGN; }
-"|="					{ return OR_ASSIGN; }
-">>"					{ return RIGHT_OP; }
-"<<"					{ return LEFT_OP; }
-"++"					{ return INC_OP; }
-"--"					{ return DEC_OP; }
-"->"					{ return PTR_OP; }
-"&&"					{ return AND_OP; }
-"||"					{ return OR_OP; }
-"<="					{ return LE_OP; }
-">="					{ return GE_OP; }
-"=="					{ return EQ_OP; }
-"!="					{ return NE_OP; }
-";"					{ return ';'; }
-("{"|"<%")				{ return '{'; }
-("}"|"%>")				{ return '}'; }
-","					{ return ','; }
-":"					{ return ':'; }
-"="					{ return '='; }
-"("					{ return '('; }
-")"					{ return ')'; }
-("["|"<:")				{ return '['; }
-("]"|":>")				{ return ']'; }
-"."					{ return '.'; }
-"&"					{ return '&'; }
-"!"					{ return '!'; }
-"~"					{ return '~'; }
-"-"					{ return '-'; }
-"+"					{ return '+'; }
-"*"					{ return '*'; }
-"/"					{ return '/'; }
-"%"					{ return '%'; }
-"<"					{ return '<'; }
-">"					{ return '>'; }
-"^"					{ return '^'; }
-"|"					{ return '|'; }
-"?"					{ return '?'; }
-" " {return SPACE;}
-"\t" {return TAB;}
+{D}+{E}{FS}?         { return F_CONSTANT; }
+{D}*"."{D}+{E}?{FS}? { return F_CONSTANT; }
+{D}+"."{E}?{FS}?     { return F_CONSTANT; }
+{HP}{H}+{P}{FS}?     { return F_CONSTANT; }
+{HP}{H}*"."{H}+{P}{FS}? { return F_CONSTANT; }
+{HP}{H}+"."{P}{FS}?  { return F_CONSTANT; }
 
-{WS}+					{ /* whitespace separates tokens */ }
-.					{ /* discard bad characters */ }
+({SP}?\"([^"\\\n]|{ES})*\"{WS}*)+ {yylval->chars = strdup(yytext); return STRING_LITERAL; }
+
+"..."                { return ELLIPSIS; }
+">>="                { return RIGHT_ASSIGN; }
+"<<="                { return LEFT_ASSIGN; }
+"+="                 { return ADD_ASSIGN; }
+"-="                 { return SUB_ASSIGN; }
+"*="                 { return MUL_ASSIGN; }
+"/="                 { return DIV_ASSIGN; }
+"%="                 { return MOD_ASSIGN; }
+"&="                 { return AND_ASSIGN; }
+"^="                 { return XOR_ASSIGN; }
+"|="                 { return OR_ASSIGN; }
+">>"                 { return RIGHT_OP; }
+"<<"                 { return LEFT_OP; }
+"++"                 { return INC_OP; }
+"--"                 { return DEC_OP; }
+"->"                 { return PTR_OP; }
+"&&"                 { return AND_OP; }
+"||"                 { return OR_OP; }
+"<="                 { return LE_OP; }
+">="                 { return GE_OP; }
+"=="                 { return EQ_OP; }
+"!="                 { return NE_OP; }
+";"                  { return ';'; }
+("{"|"<%")           { return '{'; }
+("}"|"%>")           { return '}'; }
+","                  { return ','; }
+":"                  { return ':'; }
+"="                  { return '='; }
+"("                  { return '('; }
+")"                  { return ')'; }
+("["|"<:")           { return '['; }
+("]"|":>")           { return ']'; }
+"."                  { return '.'; }
+"&"                  { return '&'; }
+"!"                  { return '!'; }
+"~"                  { return '~'; }
+"-"                  { return '-'; }
+"+"                  { return '+'; }
+"*"                  { return '*'; }
+"/"                  { return '/'; }
+"%"                  { return '%'; }
+"<"                  { return '<'; }
+">"                  { return '>'; }
+"^"                  { return '^'; }
+"|"                  { return '|'; }
+"?"                  { return '?'; }
+" "                  {return SPACE;}
+"\t"                 {return TAB;}
+
+{WS}+                { /* whitespace separates tokens */ }
+.                    { /* discard bad characters */ }
 
 %%
 

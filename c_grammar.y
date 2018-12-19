@@ -34,7 +34,7 @@
   Type * type;
 }
 
-%token  <chars> IDENTIFIER GLOBAL_INCLUDE STRING_LITERAL
+%token  <chars> IDENTIFIER GLOBAL_INCLUDE STRING_LITERAL DEFINE_ID DEFINE_BODY
 %token  INCLUDE DEFINE ENDIF IFDEF IFNDEF
 %token  I_CONSTANT F_CONSTANT FUNC_NAME SIZEOF
 %token	PTR_OP INC_OP DEC_OP LEFT_OP RIGHT_OP LE_OP GE_OP EQ_OP NE_OP
@@ -666,16 +666,9 @@ external_declaration
   | declaration {
       statement_list.emplace_back(StatementType::OTHER);
     }
-  | DEFINE indent IDENTIFIER indent expression {
-      define_list.emplace_back(DefineType::DEFINE, std::string($3), better_lineno-1);
-      check_constant_name(std::string($3), @1.first_line-1);
-      free($2);
-    }
-  | DEFINE indent IDENTIFIER {
-      define_list.emplace_back(DefineType::DEFINE, std::string($3), @1.first_line-1);
-      check_constant_name(std::string($3), @1.first_line-1);
-      statement_list.emplace_back(StatementType::CONSTANT_DEFINITION, $3);
-      free($2);
+  | DEFINE_ID DEFINE_BODY {
+      define_list.emplace_back(DefineType::DEFINE, std::string($1), @1.first_line-1);
+      check_constant_name(std::string($1), @1.first_line-1);
     }
   | INCLUDE indent STRING_LITERAL {
       std::size_t len = strlen($3);
