@@ -189,6 +189,7 @@ void check_constant_name(std::string id, int lineno) {
 }
 
 std::vector<std::string> check_for_errors(std::string filepath) {
+  error_list.clear();                 //CONNOR ADDED
   file_to_check = fs::path(filepath);
 
   std::vector<std::string> file_lines;
