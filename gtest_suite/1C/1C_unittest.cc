@@ -19,49 +19,49 @@ bool execute_test_1C(std::string filepath) {
   return false;     // Indicates that error 1C was not detected
 }
 
-TEST(OneATest, SingleWordCorrectInt) {
+TEST(OneCTest, SingleWordCorrectInt) {
   std::string filepath = "./1C_testfile_0.c";
 
   EXPECT_FALSE(execute_test_1C(filepath));
 }
 
-TEST(OneATest, SingleWordCorrectString) {
+TEST(OneCTest, SingleWordCorrectString) {
   std::string filepath = "./1C_testfile_1.c";
 
   EXPECT_FALSE(execute_test_1C(filepath));
 }
 
-TEST(OneATest, MultipleWordCorrectInt) {
+TEST(OneCTest, MultipleWordCorrectInt) {
   std::string filepath = "./1C_testfile_2.c";
   
   EXPECT_FALSE(execute_test_1C(filepath));
 }
 
-TEST(OneATest, MultipleWordCorrectString) {
+TEST(OneCTest, MultipleWordCorrectString) {
   std::string filepath = "./1C_testfile_3.c";
 
   EXPECT_FALSE(execute_test_1C(filepath));
 }
 
-TEST(OneATest, NoParentheses) {
+TEST(OneCTest, NoParentheses) {
   std::string filepath = "./1C_testfile_4.c";
 
   EXPECT_TRUE(execute_test_1C(filepath));
 }
 
-TEST(OneATest, NoQuotes) {
+TEST(OneCTest, NoQuotes) {
   std::string filepath = "./1C_testfile_5.c";
 
   EXPECT_TRUE(execute_test_1C(filepath));
 }
 
-TEST(OneATest, NotAllCaps) {
+TEST(OneCTest, NotAllCaps) {
   std::string filepath = "./1C_testfile_6.c";
 
   EXPECT_TRUE(execute_test_1C(filepath));
 }
 
-TEST(OneATest, QuotesAndParentheses) {
+TEST(OneCTest, QuotesAndParentheses) {
   std::string filepath = "./1C_testfile_7.c";
 
   EXPECT_TRUE(execute_test_1C(filepath));
