@@ -66,4 +66,17 @@ struct Type {
   Type(bool is_alias = false) : is_alias(is_alias) {}
 };
 
+enum class StatementType {
+  CONSTANT_DEFINITION,
+  VARIABLE_DECLARATION,
+  OTHER,
+};
+
+struct Statement {
+  StatementType type;
+  std::string name;
+  Statement(StatementType type, std::string name = "") :
+    type(type), name(name) {}
+};
+
 #endif  // NODES_HPP
