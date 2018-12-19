@@ -4,13 +4,19 @@ GTESTFLAGS= -isystem ${GTEST_DIR}/include -pthread
 LDFLAGS= -lstdc++fs
 WARNFLAGS= -Wall -Wextra -pedantic
 
-all: 1A_test
+all: 1A_test 1C_test 1D_test
 
 linter_test.o:
 	$(CC) $(CCFLAGS) $(WARNFLAGS) -DTESTING -c ../linter.cc -o linter_test.o
 
 1A_test: linter_test.o
-	$(CC) $(CCFLAGS) $(GTESTFLAGS) linter_test.o ../y.tab.o ../lex.yy.o ../error.o ./1A/1A_unittest.cc libgtest.a gtest_main.cc -o 1A_test $(LDFLAGS)
+	$(CC) $(CCFLAGS) $(WARNFLAGS)  $(GTESTFLAGS) linter_test.o ../y.tab.o ../lex.yy.o ../error.o ./1A/1A_unittest.cc libgtest.a gtest_main.cc -o 1A_test $(LDFLAGS)
+
+1C_test: linter_test.o
+	$(CC) $(CCFLAGS) $(WARNFLAGS)  $(GTESTFLAGS) linter_test.o ../y.tab.o ../lex.yy.o ../error.o ./1C/1C_unittest.cc libgtest.a gtest_main.cc -o 1C_test $(LDFLAGS)
+
+1D_test: linter_test.o
+	$(CC) $(CCFLAGS) $(WARNFLAGS)  $(GTESTFLAGS) linter_test.o ../y.tab.o ../lex.yy.o ../error.o ./1D/1D_unittest.cc libgtest.a gtest_main.cc -o 1D_test $(LDFLAGS)
 
 .PHONY: clean
 clean:
