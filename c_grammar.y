@@ -1,10 +1,20 @@
 %code requires
 {
-  extern "C" int yylex();
-  extern "C" void yyerror();
+  #define YYPARSE_PARAM scanner
+  #define YYLEX_PARAM scanner
+
+  //extern "C" int yylex();
+  //int yylex ( YYSTYPE * lvalp, yyscan_t scanner );
+  //extern "C" void yyerror();
+  int yylex (union YYSTYPE * yyval_param, struct YYLTYPE * yylloc_param);
+  extern int yyerror(struct YYLTYPE * yylloc_param, const char *s);
+
   #include "linter.hpp"
   #include "error.hpp"
   #include "nodes.hpp"
+
+  #include "y.tab.hh"
+//  #include "lex.yy.hh"
 
   extern bool in_function;
   extern int better_lineno;
@@ -644,15 +654,13 @@ external_declaration
   : function_definition
   | declaration
   | DEFINE indent IDENTIFIER indent expression {
-      std::cout << "DEFINE " << @1.first_line << "\n";
-      define_list.emplace_back(DefineType::DEFINE, std::string($3), better_lineno);
-      check_constant_name(std::string($3), @1.first_line);
+      define_list.emplace_back(DefineType::DEFINE, std::string($3), better_lineno-1);
+      check_constant_name(std::string($3), @1.first_line-1);
       free($2);
     }
   | DEFINE indent IDENTIFIER {
-      std::cout << "DEFINE " << @1.first_line << "\n";
-      define_list.emplace_back(DefineType::DEFINE, std::string($3), @1.first_line);
-      check_constant_name(std::string($3), @1.first_line);
+      define_list.emplace_back(DefineType::DEFINE, std::string($3), @1.first_line-1);
+      check_constant_name(std::string($3), @1.first_line-1);
       free($2);
     }
   | INCLUDE indent STRING_LITERAL {
@@ -661,26 +669,23 @@ external_declaration
         $3[len-1] = '\0';
         len--;
       }
-      include_list.emplace_back(true, $3, @1.first_line);
+      include_list.emplace_back(true, $3, @1.first_line-1);
       free($2);
     }
   | INCLUDE indent GLOBAL_INCLUDE {
-      include_list.emplace_back(false, $3, @1.first_line);
+      include_list.emplace_back(false, $3, @1.first_line-1);
       free($2);
     }
   | IFNDEF indent IDENTIFIER {
-      std::cout << "IFNDEF " << @1.first_line << "\n";
-      define_list.emplace_back(DefineType::IFNDEF, $3, @1.first_line);
+      define_list.emplace_back(DefineType::IFNDEF, $3, @1.first_line-1);
       free($2);
     }
   | IFDEF indent IDENTIFIER {
-      std::cout << "IFDEF " << @1.first_line << "\n";
-      define_list.emplace_back(DefineType::IFDEF, $3, @1.first_line);
+      define_list.emplace_back(DefineType::IFDEF, $3, @1.first_line-1);
       free($2);
     }
   | ENDIF {
-      std::cout << "ENDIF " << @1.first_line << "\n";
-      define_list.emplace_back(DefineType::ENDIF, "", @1.first_line);
+      define_list.emplace_back(DefineType::ENDIF, "", @1.first_line-1);
     }
   ;
 
@@ -720,8 +725,16 @@ indent
 bool in_function = false;
 int better_lineno;
 
+int yyerror(struct YYLTYPE * yylloc_param, const char *s) {
+    printf("*** Lexical Error %s %d.%d-%d.%d\n", s, 
+         yylloc_param->first_line, yylloc_param->first_column, 
+         yylloc_param->last_line, yylloc_param->last_column);
+}
+
+/*
 void yyerror(const char *s)
 {
   fflush(stdout);
   fprintf(stderr, "*** %s\n", s);
 }
+*/

@@ -21,8 +21,10 @@ SP  (u8|u|U|L)
 ES  (\\(['"\?\\abfnrtv]|[0-7]{1,3}|x[a-fA-F0-9]+))
 WS  [ \t\v\n\f]
 
-%option bison-locations
+%option bison-bridge
 %option yylineno
+%option bison-locations
+%option noyywrap
 
 %{
 #include <stdio.h>
@@ -33,7 +35,7 @@ extern void yyerror(const char *);  /* prints grammar violation message */
 extern int sym_type(const char *);  /* returns type from symbol table */
 
 #define sym_type(identifier) IDENTIFIER /* with no symbol table, fake it */
-#define YY_USER_ACTION yylloc.first_line = yylloc.last_line = yylineno;
+#define YY_USER_ACTION yylloc->first_line = yylloc->last_line = yylineno;
 
 static void comment(void);
 static int check_type(void);
@@ -48,7 +50,7 @@ static int check_type(void);
 "#ifndef"					{ return(IFNDEF); }
 "#endif"					{ return(ENDIF); }
 "#ifdef"					{ return(IFDEF); }
-\<[a-zA-Z.]+\> {yylval.chars = strdup(yytext); return (GLOBAL_INCLUDE); }
+\<[a-zA-Z.]+\> {yylval->chars = strdup(yytext); return (GLOBAL_INCLUDE); }
 
 "auto"					{ return(AUTO); }
 "break"					{ return(BREAK); }
@@ -96,7 +98,7 @@ static int check_type(void);
 "_Thread_local"                         { return THREAD_LOCAL; }
 "__func__"                              { return FUNC_NAME; }
 
-{L}{A}*					{ yylval.chars = strdup(yytext); return check_type(); }
+{L}{A}*					{ yylval->chars = strdup(yytext); return check_type(); }
 
 {HP}{H}+{IS}?				{ return I_CONSTANT; }
 {NZ}{D}*{IS}?				{ return I_CONSTANT; }
@@ -110,7 +112,7 @@ static int check_type(void);
 {HP}{H}*"."{H}+{P}{FS}?			{ return F_CONSTANT; }
 {HP}{H}+"."{P}{FS}?			{ return F_CONSTANT; }
 
-({SP}?\"([^"\\\n]|{ES})*\"{WS}*)+	{yylval.chars = strdup(yytext); return STRING_LITERAL; }
+({SP}?\"([^"\\\n]|{ES})*\"{WS}*)+	{yylval->chars = strdup(yytext); return STRING_LITERAL; }
 
 "..."					{ return ELLIPSIS; }
 ">>="					{ return RIGHT_ASSIGN; }
@@ -166,10 +168,10 @@ static int check_type(void);
 
 %%
 
-int yywrap(void)        /* called at end of input */
-{
-    return 1;           /* terminate now */
-}
+//int yywrap(void)        /* called at end of input */
+//{
+//    return 1;           /* terminate now */
+//}
 
 static void comment(void)
 {
@@ -187,7 +189,7 @@ static void comment(void)
             if (c == 0)
                 break;
         }
-    yyerror("unterminated comment");
+    //yyerror("unterminated comment");
 }
 
 static int check_type(void)
