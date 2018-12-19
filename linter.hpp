@@ -15,6 +15,7 @@ std::vector<std::string> check_for_errors(std::string filepath);
 void check_space_arithmetic(Indent * left, Indent * right);
 void check_control_flow_spacing(Indent * indent);
 void check_constant_name(std::string id, int lineno);
+void check_constant_body(std::string constant, int lineno);
 
 extern std::vector<Error> error_list;
 extern std::vector<Include> include_list;

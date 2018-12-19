@@ -669,6 +669,9 @@ external_declaration
   | DEFINE_ID DEFINE_BODY {
       define_list.emplace_back(DefineType::DEFINE, std::string($1), @1.first_line-1);
       check_constant_name(std::string($1), @1.first_line-1);
+      char * body = $2;
+      body[strlen(body)-1] = '\0';
+      check_constant_body(body, @1.first_line-1);
     }
   | INCLUDE indent STRING_LITERAL {
       std::size_t len = strlen($3);
