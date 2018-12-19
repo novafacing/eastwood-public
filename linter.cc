@@ -190,6 +190,26 @@ void check_constant_name(std::string id, int lineno) {
   }
 }
 
+std::vector<std::string> check_for_errors(std::string filepath) {
+  file_to_check = fs::path(filepath);
+
+  std::vector<std::string> file_lines;
+  std::string line;
+  for(std::fstream fin(file_to_check); std::getline(fin, line);) {
+    file_lines.push_back(line);
+  }
+  yyin = fopen(file_to_check.c_str(), "r+");
+  yyparse();
+
+  check_headers();
+  check_header_guard();
+  return file_lines;
+}
+
+std::vector<Error> get_errors() {
+  return error_list;
+}
+
 int main(int argc, char **argv) {
   if (argc == 1) {
     exit(1);
@@ -210,17 +230,8 @@ int main(int argc, char **argv) {
   if (argc > 2) {
     yydebug = 1;
   }
-
-  std::vector<std::string> file_lines;
-  std::string line;
-  for(std::fstream fin(file_to_check); std::getline(fin, line);) {
-    file_lines.push_back(line);
-  }
-  yyin = fopen(file_to_check.c_str(), "r+");
-  yyparse();
-
-  check_headers();
-  check_header_guard();
+ 
+  std::vector<std::string> file_lines = check_for_errors(std::string(argv[1]));
 
   std::sort(error_list.begin(), error_list.end(), [](auto& x, auto& y) {return x.line < y.line;});
 
