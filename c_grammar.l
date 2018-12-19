@@ -39,13 +39,14 @@ extern int sym_type(const char *);  /* returns type from symbol table */
 
 static void comment(void);
 static int check_type(void);
-//"#define "{L}{A}*.*\n					{ return(DEFINE); }
 %}
 
-%x define define_body
+%x define define_body ml_comment sl_comment
 %%
 "/*"                 { comment(); }
-"//".*               { /* consume //-comment */ }
+
+"//"                 BEGIN(sl_comment); {}
+<sl_comment>[^\n]*\n  BEGIN(INITIAL); { }
 
 "#define"            BEGIN(define);
 <define>[ \t]*       { }
