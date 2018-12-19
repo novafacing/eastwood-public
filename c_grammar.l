@@ -98,7 +98,7 @@ static int check_type(void);
 "_Thread_local"                         { return THREAD_LOCAL; }
 "__func__"                              { return FUNC_NAME; }
 
-{L}{A}*					{ yylval->chars = strdup(yytext); return check_type(); }
+{L}{A}*					{ yylval->chars = strdup(yytext); return IDENTIFIER; }
 
 {HP}{H}+{IS}?				{ return I_CONSTANT; }
 {NZ}{D}*{IS}?				{ return I_CONSTANT; }
@@ -192,16 +192,21 @@ static void comment(void)
     //yyerror("unterminated comment");
 }
 
-static int check_type(void)
-{
-    switch (sym_type(yytext))
-    {
-    case TYPEDEF_NAME:                /* previously defined */
-        return TYPEDEF_NAME;
-    case ENUMERATION_CONSTANT:        /* previously defined */
-        return ENUMERATION_CONSTANT;
-    default:                          /* includes undefined */
-        //printf("%s\n", yytext);
-        return IDENTIFIER;
-    }
+std::map<std::string, int> symtab;
+
+static void add_typedef_name(std::string alias) {
+  symtab[alias] = TYPEDEF_NAME;
+}
+
+static void add_enumeration_constant(std::string constant) {
+  symtab[constant] = ENUMERATION_CONSTANT;
+}
+
+static int check_type(void) {
+  if (auto it = symtab.find(yytext); it != symtab.end()) {
+    return it->second;
+  } else {
+    // typedefs and enum constants must appear before their use so assume id
+    return IDENTIFIER;
+  }
 }

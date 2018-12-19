@@ -2,7 +2,7 @@
 
 std::map<Rule, std::string> rule_codes {
   {Rule::R_1_A, "I.A"},
-  {Rule::R_1_B, "I.B"},
+  {Rule::R_1_C, "I.C"},
   {Rule::R_1_D, "I.D"},
   {Rule::R_3_A, "III.A"},
   {Rule::R_3_B, "III.B"},
@@ -16,7 +16,7 @@ std::map<Rule, std::string> rule_codes {
 
 std::map<Rule, std::string> rules {
   {Rule::R_1_A, "Variable names should be in all lowercase."},
-  {Rule::R_1_B, "All constants must be all uppercase, and contain at least two characters.  Constants must be declared using #define.  A constant numberic value assigned must be inclosed in parenthesis.  String constants need to be placed in quotes but do not have surrounding parentesis."},
+  {Rule::R_1_C, "All constants must be all uppercase, and contain at least two characters.  Constants must be declared using #define.  A constant numberic value assigned must be inclosed in parenthesis.  String constants need to be placed in quotes but do not have surrounding parentesis."},
   {Rule::R_1_D, "All global variables must be started with prefix \"g_\". Declarations/definitions should be at the top of the file."},
   {Rule::R_3_A, "One space must be placed after all structure control, and flow commands."},
   {Rule::R_3_B, "One space must be placed before and after all logical, and arithmetic operators; except for unary and data reference operators (i.e. [], ., &, *, ->)."},

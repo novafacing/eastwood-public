@@ -1,7 +1,7 @@
 - [ ] Rule I: Naming Convention
     - [x] Rule A: variable name format
     - [ ] Rule B: descriptive variable names
-    - [ ] Rule C: constant variable name format
+    - [x] Rule C: constant variable name format
     - [x] Rule D: global variable name format
 - [ ] Rule II: Line and Function Length
     - [ ] Rule A: column format
@@ -29,9 +29,9 @@
     - [ ] Rule B: Headers should be self contained
     - [x] Rule C: Header guards
     - [ ] Rule D: Use full project path when including
-    - [ ] Rule E: Include order
+    - [x] Rule E: Include order
     - [ ] Rule F: Include all dependencies
-    - [ ] Rule G: Non-local includes in <>
+    - [x] Rule G: Non-local includes in <>
 - [ ] Rule IX: Defensive Coding
     - [ ] Rule A: Must check return values
     - [ ] Rule B: Call fclose on fopen
@@ -44,6 +44,6 @@
     - [ ] Rule B: Only one assignment per expression
     - [ ] Rule C: Do not use embedded constants
 - [ ] Rule XII: Variable Declarations
-    - [ ] Rule A: Single variable declaration per line
-    - [ ] Rule B: Initialize variables at time of initialization
+    - [x] Rule A: Single variable declaration per line
+    - [x] Rule B: Initialize variables at time of initialization
     - [ ] Rule C: Place variables at as local a scope as possible
