@@ -2,11 +2,11 @@ cc= clang
 CC= clang++
 ccFLAGS= -ggdb3 -std=c11
 CCFLAGS= -ggdb3 -std=c++17
-LDFLAGS= -lfl -lstdc++fs
+LDFLAGS= -lstdc++fs
 WARNFLAGS= -Wall -Wextra -pedantic
 
 LEX=flex
-YACC=yacc -y -d -t --debug --verbose
+YACC=bison -d -t --debug --verbose
 
 EDIT_MODE_ON=true
 DEBUG=
@@ -17,12 +17,16 @@ endif
 
 all: linter
 
-lex.yy.o: c_grammar.l
+lex.yy.cc: c_grammar.l
 	$(LEX) -o lex.yy.cc c_grammar.l
+
+lex.yy.o: lex.yy.cc
 	$(CC) $(CCFLAGS) -c lex.yy.cc
 
-y.tab.o: c_grammar.y
+y.tab.cc: c_grammar.y
 	$(YACC) -o y.tab.cc c_grammar.y
+
+y.tab.o: y.tab.cc
 	$(CC) $(CCFLAGS) -c y.tab.cc
 
 linter.o: linter.cc linter.hpp nodes.hpp error.hpp
