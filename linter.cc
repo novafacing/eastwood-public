@@ -27,8 +27,6 @@ enum class FileType {
 fs::path file_to_check;
 FileType linted_file_type;
 
-std::vector<std::string> symtab;
-
 std::vector<Error> error_list;
 std::vector<Include> include_list;
 std::vector<Define> define_list;

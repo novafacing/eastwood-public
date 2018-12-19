@@ -8,6 +8,8 @@
   //extern "C" void yyerror();
   int yylex (union YYSTYPE * yyval_param, struct YYLTYPE * yylloc_param);
   extern int yyerror(struct YYLTYPE * yylloc_param, const char *s);
+  #include <map>
+  extern std::map<std::string, int> symtab;
 
   #include "linter.hpp"
   #include "error.hpp"
@@ -29,6 +31,7 @@
   char * chars;
   Declarator * declarator;
   Indent * indent;
+  Type * type;
 }
 
 %token  <chars> IDENTIFIER GLOBAL_INCLUDE STRING_LITERAL
@@ -111,7 +114,7 @@ postfix_expression
 
 argument_expression_list
   : assignment_expression
-  | argument_expression_list ',' assignment_expression
+  | argument_expression_list indent ',' indent assignment_expression
   ;
 
 unary_expression
@@ -270,22 +273,30 @@ constant_expression
 declaration
   /* Defines just a type */
   : declaration_specifiers ';'
-  | declaration_specifiers indent init_declarator_list indent ';'
+  | declaration_specifiers indent init_declarator_list indent ';' {
+
+    }
   /* Static assertion */
   | static_assert_declaration
   ;
 
-declaration_specifiers
-  : storage_class_specifier declaration_specifiers
+nontype_declaration_specifiers
+  : storage_class_specifier indent declaration_specifiers
   | storage_class_specifier
-  | type_specifier declaration_specifiers
-  | type_specifier
-  | type_qualifier declaration_specifiers
+  | type_qualifier indent declaration_specifiers
   | type_qualifier
-  | function_specifier declaration_specifiers
+  | function_specifier indent declaration_specifiers
   | function_specifier
-  | alignment_specifier declaration_specifiers
+  | alignment_specifier indent declaration_specifiers
   | alignment_specifier
+  ;
+
+declaration_specifiers
+  : nontype_declaration_specifiers
+  | nontype_declaration_specifiers type_specifier nontype_declaration_specifiers
+  | type_specifier nontype_declaration_specifiers
+  | nontype_declaration_specifiers type_specifier
+  | type_specifier
   ;
 
 init_declarator_list
@@ -324,7 +335,7 @@ init_declarator
   ;
 
 storage_class_specifier
-  : TYPEDEF	/* identifiers must be flagged as TYPEDEF_NAME */
+  : TYPEDEF/* identifiers must be flagged as TYPEDEF_NAME */
   | EXTERN
   | STATIC
   | THREAD_LOCAL
@@ -349,6 +360,7 @@ type_specifier
   | struct_or_union_specifier
   | enum_specifier
   | TYPEDEF_NAME		/* after it has been defined as such */
+  | IDENTIFIER /* Allow arbitrary ids to be used as types */
   ;
 
 struct_or_union_specifier
@@ -471,18 +483,18 @@ type_qualifier_list
 
 
 parameter_type_list
-  : parameter_list ',' ELLIPSIS
+  : parameter_list indent ',' indent ELLIPSIS
   | parameter_list
   ;
 
 parameter_list
   : parameter_declaration
-  | parameter_list ',' parameter_declaration
+  | parameter_list indent ',' indent parameter_declaration
   ;
 
 parameter_declaration
-  : declaration_specifiers declarator
-  | declaration_specifiers abstract_declarator
+  : declaration_specifiers indent declarator
+  | declaration_specifiers indent abstract_declarator
   | declaration_specifiers
   ;
 
@@ -578,8 +590,8 @@ compound_statement
   ;
 
 block_item_list
-  : block_item
-  | block_item_list block_item
+  : block_item indent
+  | block_item_list indent block_item
   ;
 
 block_item
@@ -638,11 +650,11 @@ iteration_statement
   ;
 
 jump_statement
-  : GOTO IDENTIFIER ';'
-  | CONTINUE ';'
-  | BREAK ';'
-  | RETURN ';'
-  | RETURN expression ';'
+  : GOTO IDENTIFIER indent ';'
+  | CONTINUE indent ';'
+  | BREAK indent ';'
+  | RETURN indent ';'
+  | RETURN indent expression ';'
   ;
 
 translation_unit
@@ -687,6 +699,7 @@ external_declaration
   | ENDIF {
       define_list.emplace_back(DefineType::ENDIF, "", @1.first_line-1);
     }
+  | indent
   ;
 
 function_definition
@@ -700,10 +713,11 @@ function_definition
   | declaration_specifiers indent declarator {
       //printf("start function\n");
       in_function = true;
-    } compound_statement {
+    } indent compound_statement {
       //printf("end function\n");
       in_function = false;
       delete $2;
+      delete $5;
     }
   ;
 
@@ -726,8 +740,8 @@ bool in_function = false;
 int better_lineno;
 
 int yyerror(struct YYLTYPE * yylloc_param, const char *s) {
-    printf("*** Lexical Error %s %d.%d-%d.%d\n", s, 
-         yylloc_param->first_line, yylloc_param->first_column, 
+    printf("*** Lexical Error %s %d.%d-%d.%d\n", s,
+         yylloc_param->first_line, yylloc_param->first_column,
          yylloc_param->last_line, yylloc_param->last_column);
 }
 

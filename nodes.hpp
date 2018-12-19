@@ -61,4 +61,9 @@ struct Define {
     type(type), identifier(identifier), line(line) {}
 };
 
+struct Type {
+  bool is_alias;
+  Type(bool is_alias = false) : is_alias(is_alias) {}
+};
+
 #endif  // NODES_HPP
