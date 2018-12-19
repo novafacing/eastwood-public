@@ -291,7 +291,7 @@ declaration_specifiers
 init_declarator_list
   : init_declarator
   | init_declarator_list indent ',' indent init_declarator {
-    error_list.emplace_back(Rule::R_12_B, "");
+    error_list.emplace_back(Rule::R_12_B, "Place each variable initialization on its own line");
     delete $2;
     delete $4;
   }

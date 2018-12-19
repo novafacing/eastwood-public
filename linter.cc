@@ -181,10 +181,10 @@ void check_header_guard(void) {
 void check_constant_name(std::string id, int lineno) {
   std::vector<Error> errors;
 
-  std::regex constant_regex{R"([A-Z][A-Z_]*)"};
+  std::regex constant_regex{R"([A-Z0-9][A-Z0-9_]*)"};
   std::smatch results;
   if (!std::regex_match(id, results, constant_regex)) {
-    error_list.emplace_back(Rule::R_1_B,
+    error_list.emplace_back(Rule::R_1_C,
         "\"" + id + "\": Doesn't match the required format",
         lineno);
   }
