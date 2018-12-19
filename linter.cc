@@ -177,6 +177,30 @@ void check_header_guard(void) {
   }
 }
 
+void check_constant_body(std::string constant, int lineno) {
+  // trim whitespace
+  constant.erase(constant.begin(),
+      std::find_if(constant.begin(), constant.end(), [](int ch) {
+      return !std::isspace(ch);
+  }));
+
+  if (constant.empty()) {
+    return;
+  }
+
+  // Check that it is either
+  // (<num>)
+  // or
+  // "string"
+  std::regex constant_regex{R"((\(-?[0-9]*(\.[0-9]*)?\))|("[^"]"))"};
+  std::smatch results;
+  if (!std::regex_match(constant, results, constant_regex)) {
+    error_list.emplace_back(Rule::R_1_C,
+        "\"" + constant + "\": Doesn't match the required format",
+        lineno);
+  }
+}
+
 void check_constant_name(std::string id, int lineno) {
   std::vector<Error> errors;
 
