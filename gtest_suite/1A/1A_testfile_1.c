@@ -1,5 +1,5 @@
 #include <stdio.h>
 
 int main(void) {
-  int globalish = 0;
+  int variable_named_properly = 0;
 }

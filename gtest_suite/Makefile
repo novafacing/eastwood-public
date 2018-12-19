@@ -10,7 +10,7 @@ linter_test.o:
 	$(CC) $(CCFLAGS) $(WARNFLAGS) -DTESTING -c ../linter.cc -o linter_test.o
 
 1A_test: linter_test.o
-	$(CC) $(CCFLAGS) $(GTESTFLAGS) linter_test.o ../y.tab.o ../lex.yy.o ../error.o 1A_unittest.cc libgtest.a gtest_main.cc -o 1A_test $(LDFLAGS)
+	$(CC) $(CCFLAGS) $(GTESTFLAGS) linter_test.o ../y.tab.o ../lex.yy.o ../error.o ./1A/1A_unittest.cc libgtest.a gtest_main.cc -o 1A_test $(LDFLAGS)
 
 .PHONY: clean
 clean:
