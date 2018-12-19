@@ -444,14 +444,11 @@ alignment_specifier
 
 declarator
   : pointer direct_declarator
-  | direct_declarator {
-    //printf("%s\n", $1->name.c_str());
-  }
+  | direct_declarator
   ;
 
 direct_declarator
   : IDENTIFIER {
-    //printf("%s\n", $1);
     $$ = new Declarator($1);
   }
   | '(' declarator ')'
@@ -650,11 +647,11 @@ iteration_statement
   ;
 
 jump_statement
-  : GOTO IDENTIFIER indent ';'
+  : GOTO indent IDENTIFIER indent ';'
   | CONTINUE indent ';'
   | BREAK indent ';'
   | RETURN indent ';'
-  | RETURN indent expression ';'
+  | RETURN indent expression indent ';'
   ;
 
 translation_unit
@@ -663,8 +660,12 @@ translation_unit
   ;
 
 external_declaration
-  : function_definition
-  | declaration
+  : function_definition {
+      statement_list.emplace_back(StatementType::OTHER);
+    }
+  | declaration {
+      statement_list.emplace_back(StatementType::OTHER);
+    }
   | DEFINE indent IDENTIFIER indent expression {
       define_list.emplace_back(DefineType::DEFINE, std::string($3), better_lineno-1);
       check_constant_name(std::string($3), @1.first_line-1);
@@ -673,6 +674,7 @@ external_declaration
   | DEFINE indent IDENTIFIER {
       define_list.emplace_back(DefineType::DEFINE, std::string($3), @1.first_line-1);
       check_constant_name(std::string($3), @1.first_line-1);
+      statement_list.emplace_back(StatementType::CONSTANT_DEFINITION, $3);
       free($2);
     }
   | INCLUDE indent STRING_LITERAL {
