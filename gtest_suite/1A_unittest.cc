@@ -83,7 +83,10 @@ TEST(OneATest, Zero) {
   check_for_errors(filepath);
 
   std::vector<Error> error_list = get_errors();
+  std::cout << error_list.size() << std::endl;
+
   for(auto& error : error_list) {
+    std::cout << "In loop" << std::endl;
     if(error.rule == test_rule) {
       found = true;
     }
