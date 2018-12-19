@@ -30,6 +30,7 @@ FileType linted_file_type;
 std::vector<Error> error_list;
 std::vector<Include> include_list;
 std::vector<Define> define_list;
+std::vector<Statement> statement_list;
 
 std::vector<Error> check_variable(Declarator * decl) {
   std::regex local_regex{R"([a-z][a-z_]*)"};
@@ -230,7 +231,7 @@ int main(int argc, char **argv) {
   if (argc > 2) {
     yydebug = 1;
   }
- 
+
   std::vector<std::string> file_lines = check_for_errors(std::string(argv[1]));
 
   std::sort(error_list.begin(), error_list.end(), [](auto& x, auto& y) {return x.line < y.line;});

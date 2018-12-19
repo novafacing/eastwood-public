@@ -19,5 +19,6 @@ void check_constant_name(std::string id, int lineno);
 extern std::vector<Error> error_list;
 extern std::vector<Include> include_list;
 extern std::vector<Define> define_list;
+extern std::vector<Statement> statement_list;
 
 #endif  // LINTER_HPP
