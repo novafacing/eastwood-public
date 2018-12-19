@@ -1,0 +1,17 @@
+CC= clang++
+CCFLAGS= -std=c++17
+GTESTFLAGS= -isystem ${GTEST_DIR}/include -pthread
+LDFLAGS= -lstdc++fs
+WARNFLAGS= -Wall -Wextra -pedantic
+
+all: 1A_test
+
+linter_test.o:
+	$(CC) $(CCFLAGS) $(WARNFLAGS) -DTESTING -c ../linter.cc -o linter_test.o
+
+1A_test: linter_test.o
+	$(CC) $(CCFLAGS) $(GTESTFLAGS) linter_test.o ../y.tab.o ../lex.yy.o ../error.o 1A_unittest.cc libgtest.a gtest_main.cc -o 1A_test $(LDFLAGS)
+
+.PHONY: clean
+clean:
+	rm -f *.o *_test

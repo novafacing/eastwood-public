@@ -43,7 +43,7 @@
 #include <string>
 #include <vector>
 
-#include "linter.hpp"
+#include "../linter.hpp"
 #include "gtest/gtest.h"
 
 namespace {
@@ -76,23 +76,21 @@ namespace {
 // Tests Factorial().
 
 // Tests factorial of negative numbers.
-TEST(OneATest, Zero) {
+TEST(OneATest, SimpleCorrect) {
   std::string filepath = "./1A_testfile_1.c";
   Rule test_rule = Rule::R_1_A;
   bool found = false;
   check_for_errors(filepath);
 
   std::vector<Error> error_list = get_errors();
-  std::cout << error_list.size() << std::endl;
 
   for(auto& error : error_list) {
-    std::cout << "In loop" << std::endl;
     if(error.rule == test_rule) {
       found = true;
     }
   }
 
-  EXPECT_TRUE(found);
+  EXPECT_FALSE(found);
 
   // <TechnicalDetails>
   //
@@ -111,8 +109,23 @@ TEST(OneATest, Zero) {
 }
 
 // Tests factorial of 0.
-TEST(OneATest, One) {
-  EXPECT_TRUE(true);
+TEST(OneATest, AllCaps) {
+  std::string filepath = "./1A_testfile_1.c";
+  Rule test_rule = Rule::R_1_A;
+  bool found = false;
+  check_for_errors(filepath);
+
+  std::vector<Error> error_list = get_errors();
+
+  for(auto& error : error_list) {
+    std::cout << (error.rule == Rule::R_1_A) << std::endl;
+    std::cout << error.msg << std::endl;
+    if(error.rule == test_rule) {
+      found = true;
+    }
+  }
+
+  EXPECT_TRUE(found);
 }
 
 // Tests factorial of positive numbers.
