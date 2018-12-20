@@ -385,11 +385,26 @@ struct_declaration
   | static_assert_declaration
   ;
 
+type_qualifier_list
+  : type_qualifier indent specifier_qualifier_list
+  | type_qualifier
+  ;
+
 specifier_qualifier_list
-  : type_specifier indent specifier_qualifier_list
+  : type_specifier
+  | type_qualifier_list
+  | type_qualifier_list type_specifier
+  | type_specifier type_qualifier_list
+  | type_qualifier_list type_specifier type_qualifier_list {
+  /*
+  : type_specifier indent specifier_qualifier_list {
+    }
   | type_specifier
   | type_qualifier indent specifier_qualifier_list
   | type_qualifier
+  ;
+  */
+    }
   ;
 
 struct_declarator_list
