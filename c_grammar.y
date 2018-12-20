@@ -692,8 +692,14 @@ external_declaration
       define_list.emplace_back(DefineType::IFNDEF, $3, @1.first_line-1);
       free($2);
     }
+  | IFNDEF indent I_CONSTANT {
+      free($2);
+    }
   | IFDEF indent IDENTIFIER {
       define_list.emplace_back(DefineType::IFDEF, $3, @1.first_line-1);
+      free($2);
+    }
+  | IFDEF indent I_CONSTANT {
       free($2);
     }
   | ENDIF {
