@@ -66,7 +66,7 @@ primary_expression
   : IDENTIFIER
   | constant
   | string
-  | '(' expression ')'
+  | '(' indent expression indent ')'
   | generic_selection
   ;
 
@@ -86,30 +86,30 @@ string
   ;
 
 generic_selection
-  : GENERIC '(' assignment_expression ',' generic_assoc_list ')'
+  : GENERIC indent '(' indent assignment_expression indent ',' indent generic_assoc_list indent ')'
   ;
 
 generic_assoc_list
   : generic_association
-  | generic_assoc_list ',' generic_association
+  | generic_assoc_list indent ',' indent generic_association
   ;
 
 generic_association
-  : type_name ':' assignment_expression
-  | DEFAULT ':' assignment_expression
+  : type_name indent ':' indent assignment_expression
+  | DEFAULT indent ':' indent assignment_expression
   ;
 
 postfix_expression
   : primary_expression
-  | postfix_expression '[' expression ']'
-  | postfix_expression '(' ')'
-  | postfix_expression '(' argument_expression_list ')'
-  | postfix_expression '.' IDENTIFIER
-  | postfix_expression PTR_OP IDENTIFIER
-  | postfix_expression INC_OP
-  | postfix_expression DEC_OP
-  | '(' type_name ')' '{' initializer_list '}'
-  | '(' type_name ')' '{' initializer_list ',' '}'
+  | postfix_expression indent '[' indent expression indent ']'
+  | postfix_expression indent '(' indent ')'
+  | postfix_expression indent '(' indent argument_expression_list indent ')'
+  | postfix_expression indent '.' indent IDENTIFIER
+  | postfix_expression indent PTR_OP indent IDENTIFIER
+  | postfix_expression indent INC_OP
+  | postfix_expression indent DEC_OP
+  | '(' indent type_name indent ')' indent '{' indent initializer_list indent '}'
+  | '(' indent type_name indent ')' indent '{' indent initializer_list indent ',' indent '}'
   ;
 
 argument_expression_list
@@ -119,12 +119,12 @@ argument_expression_list
 
 unary_expression
   : postfix_expression
-  | INC_OP unary_expression
-  | DEC_OP unary_expression
-  | unary_operator cast_expression
-  | SIZEOF unary_expression
-  | SIZEOF '(' type_name ')'
-  | ALIGNOF '(' type_name ')'
+  | INC_OP indent unary_expression
+  | DEC_OP indent unary_expression
+  | unary_operator indent cast_expression
+  | SIZEOF indent unary_expression
+  | SIZEOF indent '(' indent type_name indent ')'
+  | ALIGNOF indent '(' indent type_name indent ')'
   ;
 
 unary_operator
@@ -138,7 +138,7 @@ unary_operator
 
 cast_expression
   : unary_expression
-  | '(' type_name ')' cast_expression
+  | '(' indent type_name indent ')' indent cast_expression
   ;
 
 multiplicative_expression
@@ -237,7 +237,7 @@ logical_or_expression
 
 conditional_expression
   : logical_or_expression
-  | logical_or_expression '?' expression ':' conditional_expression
+  | logical_or_expression indent '?' indent expression indent ':' indent conditional_expression
   ;
 
 assignment_expression
@@ -263,7 +263,7 @@ assignment_operator
 
 expression
   : assignment_expression
-  | expression ',' assignment_expression
+  | expression indent ',' indent assignment_expression
   ;
 
 constant_expression
@@ -272,7 +272,7 @@ constant_expression
 
 declaration
   /* Defines just a type */
-  : declaration_specifiers ';'
+  : declaration_specifiers indent ';'
   | declaration_specifiers indent init_declarator_list indent ';' {
 
     }
@@ -293,9 +293,9 @@ nontype_declaration_specifiers
 
 declaration_specifiers
   : nontype_declaration_specifiers
-  | nontype_declaration_specifiers type_specifier nontype_declaration_specifiers
-  | type_specifier nontype_declaration_specifiers
-  | nontype_declaration_specifiers type_specifier
+  | nontype_declaration_specifiers indent type_specifier indent nontype_declaration_specifiers
+  | type_specifier indent nontype_declaration_specifiers
+  | nontype_declaration_specifiers indent type_specifier
   | type_specifier
   ;
 
@@ -364,9 +364,9 @@ type_specifier
   ;
 
 struct_or_union_specifier
-  : struct_or_union '{' struct_declaration_list '}'
-  | struct_or_union IDENTIFIER '{' struct_declaration_list '}'
-  | struct_or_union IDENTIFIER
+  : struct_or_union indent '{' indent struct_declaration_list indent '}'
+  | struct_or_union indent IDENTIFIER indent '{' indent struct_declaration_list indent '}'
+  | struct_or_union indent IDENTIFIER
   ;
 
 struct_or_union
@@ -376,53 +376,53 @@ struct_or_union
 
 struct_declaration_list
   : struct_declaration
-  | struct_declaration_list struct_declaration
+  | struct_declaration_list indent struct_declaration
   ;
 
 struct_declaration
-  : specifier_qualifier_list ';'	/* for anonymous struct/union */
-  | specifier_qualifier_list struct_declarator_list ';'
+  : specifier_qualifier_list indent ';'	/* for anonymous struct/union */
+  | specifier_qualifier_list indent struct_declarator_list indent ';'
   | static_assert_declaration
   ;
 
 specifier_qualifier_list
-  : type_specifier specifier_qualifier_list
+  : type_specifier indent specifier_qualifier_list
   | type_specifier
-  | type_qualifier specifier_qualifier_list
+  | type_qualifier indent specifier_qualifier_list
   | type_qualifier
   ;
 
 struct_declarator_list
   : struct_declarator
-  | struct_declarator_list ',' struct_declarator
+  | struct_declarator_list indent ',' indent struct_declarator
   ;
 
 struct_declarator
-  : ':' constant_expression
-  | declarator ':' constant_expression
+  : ':' indent constant_expression
+  | declarator indent ':' indent constant_expression
   | declarator
   ;
 
 enum_specifier
-  : ENUM '{' enumerator_list '}'
-  | ENUM '{' enumerator_list ',' '}'
-  | ENUM IDENTIFIER '{' enumerator_list '}'
-  | ENUM IDENTIFIER '{' enumerator_list ',' '}'
-  | ENUM IDENTIFIER
+  : ENUM indent '{' indent enumerator_list indent '}'
+  | ENUM indent '{' indent enumerator_list indent ',' indent '}'
+  | ENUM indent IDENTIFIER '{' indent enumerator_list indent '}'
+  | ENUM indent IDENTIFIER '{' indent enumerator_list indent ',' indent '}'
+  | ENUM indent IDENTIFIER
   ;
 
 enumerator_list
   : enumerator
-  | enumerator_list ',' enumerator
+  | enumerator_list indent ',' indent enumerator
   ;
 
 enumerator	/* identifiers must be flagged as ENUMERATION_CONSTANT */
-  : enumeration_constant '=' constant_expression
+  : enumeration_constant indent '=' indent constant_expression
   | enumeration_constant
   ;
 
 atomic_type_specifier
-  : ATOMIC '(' type_name ')'
+  : ATOMIC indent '(' indent type_name indent ')'
   ;
 
 type_qualifier
@@ -438,8 +438,8 @@ function_specifier
   ;
 
 alignment_specifier
-  : ALIGNAS '(' type_name ')'
-  | ALIGNAS '(' constant_expression ')'
+  : ALIGNAS indent '(' indent type_name indent ')'
+  | ALIGNAS indent '(' indent constant_expression indent ')'
   ;
 
 declarator
@@ -451,31 +451,31 @@ direct_declarator
   : IDENTIFIER {
     $$ = new Declarator($1);
   }
-  | '(' declarator ')'
-  | direct_declarator '[' ']'
-  | direct_declarator '[' '*' ']'
-  | direct_declarator '[' STATIC type_qualifier_list assignment_expression ']'
-  | direct_declarator '[' STATIC assignment_expression ']'
-  | direct_declarator '[' type_qualifier_list '*' ']'
-  | direct_declarator '[' type_qualifier_list STATIC assignment_expression ']'
-  | direct_declarator '[' type_qualifier_list assignment_expression ']'
-  | direct_declarator '[' type_qualifier_list ']'
-  | direct_declarator '[' assignment_expression ']'
-  | direct_declarator '(' parameter_type_list ')'
-  | direct_declarator '(' ')'
-  | direct_declarator '(' identifier_list ')'
+  | '(' indent declarator indent ')'
+  | direct_declarator indent '[' indent ']'
+  | direct_declarator indent '[' indent '*' indent ']'
+  | direct_declarator indent '[' indent STATIC indent type_qualifier_list indent assignment_expression indent ']'
+  | direct_declarator indent '[' indent STATIC indent assignment_expression indent ']'
+  | direct_declarator indent '[' indent type_qualifier_list indent '*' indent ']'
+  | direct_declarator indent '[' indent type_qualifier_list indent STATIC indent assignment_expression indent ']'
+  | direct_declarator indent '[' indent type_qualifier_list indent assignment_expression indent ']'
+  | direct_declarator indent '[' indent type_qualifier_list indent ']'
+  | direct_declarator indent '[' indent assignment_expression indent ']'
+  | direct_declarator indent '(' indent parameter_type_list indent ')'
+  | direct_declarator indent '(' indent indent ')'
+  | direct_declarator indent '(' indent identifier_list indent ')'
   ;
 
 pointer
-  : '*' type_qualifier_list pointer
-  | '*' type_qualifier_list
-  | '*' pointer
+  : '*' indent type_qualifier_list pointer
+  | '*' indent type_qualifier_list
+  | '*' indent pointer
   | '*'
   ;
 
 type_qualifier_list
   : type_qualifier
-  | type_qualifier_list type_qualifier
+  | type_qualifier_list indent type_qualifier
   ;
 
 
@@ -497,11 +497,11 @@ parameter_declaration
 
 identifier_list
   : IDENTIFIER
-  | identifier_list ',' IDENTIFIER
+  | identifier_list indent ',' indent IDENTIFIER
   ;
 
 type_name
-  : specifier_qualifier_list abstract_declarator
+  : specifier_qualifier_list indent abstract_declarator
   | specifier_qualifier_list
   ;
 
@@ -512,58 +512,58 @@ abstract_declarator
   ;
 
 direct_abstract_declarator
-  : '(' abstract_declarator ')'
-  | '[' ']'
-  | '[' '*' ']'
-  | '[' STATIC type_qualifier_list assignment_expression ']'
-  | '[' STATIC assignment_expression ']'
-  | '[' type_qualifier_list STATIC assignment_expression ']'
-  | '[' type_qualifier_list assignment_expression ']'
-  | '[' type_qualifier_list ']'
-  | '[' assignment_expression ']'
-  | direct_abstract_declarator '[' ']'
-  | direct_abstract_declarator '[' '*' ']'
-  | direct_abstract_declarator '[' STATIC type_qualifier_list assignment_expression ']'
-  | direct_abstract_declarator '[' STATIC assignment_expression ']'
-  | direct_abstract_declarator '[' type_qualifier_list assignment_expression ']'
-  | direct_abstract_declarator '[' type_qualifier_list STATIC assignment_expression ']'
-  | direct_abstract_declarator '[' type_qualifier_list ']'
-  | direct_abstract_declarator '[' assignment_expression ']'
-  | '(' ')'
-  | '(' parameter_type_list ')'
-  | direct_abstract_declarator '(' ')'
-  | direct_abstract_declarator '(' parameter_type_list ')'
+  : '(' indent abstract_declarator indent ')'
+  | '[' indent ']'
+  | '[' indent '*' indent ']'
+  | '[' indent STATIC indent type_qualifier_list indent assignment_expression indent ']'
+  | '[' indent STATIC indent assignment_expression indent ']'
+  | '[' indent type_qualifier_list indent STATIC assignment_expression indent ']'
+  | '[' indent type_qualifier_list indent assignment_expression ']'
+  | '[' indent type_qualifier_list indent ']'
+  | '[' indent assignment_expression indent ']'
+  | direct_abstract_declarator indent '[' indent ']'
+  | direct_abstract_declarator indent '[' indent '*' indent ']'
+  | direct_abstract_declarator indent '[' indent STATIC indent type_qualifier_list indent assignment_expression indent ']'
+  | direct_abstract_declarator indent '[' indent STATIC indent assignment_expression indent ']'
+  | direct_abstract_declarator indent '[' indent type_qualifier_list indent assignment_expression indent ']'
+  | direct_abstract_declarator indent '[' indent type_qualifier_list indent STATIC indent assignment_expression indent ']'
+  | direct_abstract_declarator indent '[' indent type_qualifier_list indent ']'
+  | direct_abstract_declarator indent '[' indent assignment_expression indent ']'
+  | '(' indent ')'
+  | '(' indent parameter_type_list indent indent ')'
+  | direct_abstract_declarator indent '(' indent ')'
+  | direct_abstract_declarator indent '(' indent parameter_type_list indent ')'
   ;
 
 initializer
-  : '{' initializer_list '}'
-  | '{' initializer_list ',' '}'
+  : '{' indent initializer_list indent '}'
+  | '{' indent initializer_list indent ',' indent '}'
   | assignment_expression
   ;
 
 initializer_list
-  : designation initializer
+  : designation indent initializer
   | initializer
-  | initializer_list ',' designation initializer
-  | initializer_list ',' initializer
+  | initializer_list indent ',' indent designation indent initializer
+  | initializer_list indent ',' indent initializer
   ;
 
 designation
-  : designator_list '='
+  : designator_list indent '='
   ;
 
 designator_list
   : designator
-  | designator_list designator
+  | designator_list indent designator
   ;
 
 designator
-  : '[' constant_expression ']'
-  | '.' IDENTIFIER
+  : '[' indent constant_expression indent ']'
+  | '.' indent IDENTIFIER
   ;
 
 static_assert_declaration
-  : STATIC_ASSERT '(' constant_expression ',' STRING_LITERAL ')' ';'
+  : STATIC_ASSERT indent '(' indent constant_expression indent ',' indent STRING_LITERAL indent ')' indent ';'
   ;
 
 statement
@@ -576,18 +576,18 @@ statement
   ;
 
 labeled_statement
-  : IDENTIFIER ':' statement
-  | CASE constant_expression ':' statement
-  | DEFAULT ':' statement
+  : IDENTIFIER indent ':' indent statement
+  | CASE constant_expression indent ':' indent statement
+  | DEFAULT indent ':' indent statement
   ;
 
 compound_statement
-  : '{' '}'
-  | '{'  block_item_list '}'
+  : '{' indent '}'
+  | '{' indent block_item_list indent '}'
   ;
 
 block_item_list
-  : block_item indent
+  : block_item
   | block_item_list indent block_item
   ;
 
@@ -597,8 +597,8 @@ block_item
   ;
 
 expression_statement
-  : ';'
-  | expression ';'
+  : indent ';'
+  | expression indent ';'
   ;
 
 selection_statement
@@ -614,32 +614,34 @@ selection_statement
     delete $2;
     delete $6;
   }
-  | SWITCH '(' expression ')' statement
+  | SWITCH indent '(' indent expression indent ')' indent statement
   ;
 
 iteration_statement
-  : WHILE indent '(' expression ')' indent statement {
+  : WHILE indent '(' indent expression indent ')' indent statement {
     check_control_flow_spacing($2);
     delete $2;
     delete $6;
   }
-  | DO statement WHILE '(' expression ')' ';'
-  | FOR indent '(' expression_statement expression_statement ')' indent statement {
+  | DO indent statement indent WHILE indent '(' indent expression indent ')' indent ';' {
+    // TODO check control flow spacing here
+  }
+  | FOR indent '(' indent expression_statement indent expression_statement indent ')' indent statement {
     check_control_flow_spacing($2);
     delete $2;
     // TODO add more indentation between statements
   }
-  | FOR indent '(' expression_statement expression_statement expression ')' indent statement {
+  | FOR indent '(' indent expression_statement indent expression_statement indent expression indent ')' indent statement {
     check_control_flow_spacing($2);
     delete $2;
     // TODO add more indentation between statements
   }
-  | FOR indent '(' declaration expression_statement ')' indent statement {
+  | FOR indent '(' indent declaration indent expression_statement indent ')' indent statement {
     check_control_flow_spacing($2);
     delete $2;
     // TODO add more indentation between statements
   }
-  | FOR indent '(' declaration expression_statement expression ')' indent statement {
+  | FOR indent '(' indent declaration indent expression_statement indent expression indent ')' indent statement {
     check_control_flow_spacing($2);
     delete $2;
     // TODO add more indentation between statements
@@ -701,10 +703,10 @@ external_declaration
   ;
 
 function_definition
-  : declaration_specifiers declarator declaration_list {
+  : declaration_specifiers indent declarator indent declaration_list {
       //printf("start function\n");
       in_function = true;
-    } compound_statement {
+    } indent compound_statement {
       //printf("end function\n");
       in_function = false;
     }
@@ -721,7 +723,7 @@ function_definition
 
 declaration_list
   : declaration
-  | declaration_list declaration
+  | declaration_list indent declaration
   ;
 
 indent
