@@ -47,4 +47,4 @@ linter_test.o:
 
 .PHONY: clean
 clean:
-	rm -f *.o ./1A/1A_test ./1C/1C_test ./1D/1D_test ./2A/2A_test ./3A/3A_test ./3B/3B_test ./8A/8A_test ./8C/8C_test ./8E/8E_test ./8G/8G_test ./12A/12A_test ./12B/12B_test
+	rm -f *.o ./*/*_test 
