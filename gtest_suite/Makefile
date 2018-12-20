@@ -10,41 +10,41 @@ linter_test.o:
 	$(CC) $(CCFLAGS) $(WARNFLAGS) -DTESTING -c ../linter.cc -o linter_test.o
 
 1A_test: linter_test.o
-	$(CC) $(CCFLAGS) $(WARNFLAGS)  $(GTESTFLAGS) linter_test.o ../y.tab.o ../lex.yy.o ../error.o ./1A/1A_unittest.cc libgtest.a gtest_main.cc -o 1A_test $(LDFLAGS)
+	$(CC) $(CCFLAGS) $(WARNFLAGS)  $(GTESTFLAGS) linter_test.o ../y.tab.o ../lex.yy.o ../error.o ./1A/1A_unittest.cc libgtest.a gtest_main.cc -o ./1A/1A_test $(LDFLAGS)
 
 1C_test: linter_test.o
-	$(CC) $(CCFLAGS) $(WARNFLAGS)  $(GTESTFLAGS) linter_test.o ../y.tab.o ../lex.yy.o ../error.o ./1C/1C_unittest.cc libgtest.a gtest_main.cc -o 1C_test $(LDFLAGS)
+	$(CC) $(CCFLAGS) $(WARNFLAGS)  $(GTESTFLAGS) linter_test.o ../y.tab.o ../lex.yy.o ../error.o ./1C/1C_unittest.cc libgtest.a gtest_main.cc -o ./1C/1C_test $(LDFLAGS)
 
 1D_test: linter_test.o
-	$(CC) $(CCFLAGS) $(WARNFLAGS)  $(GTESTFLAGS) linter_test.o ../y.tab.o ../lex.yy.o ../error.o ./1D/1D_unittest.cc libgtest.a gtest_main.cc -o 1D_test $(LDFLAGS)
+	$(CC) $(CCFLAGS) $(WARNFLAGS)  $(GTESTFLAGS) linter_test.o ../y.tab.o ../lex.yy.o ../error.o ./1D/1D_unittest.cc libgtest.a gtest_main.cc -o ./1D/1D_test $(LDFLAGS)
 
 2A_test: linter_test.o
-	$(CC) $(CCFLAGS) $(WARNFLAGS)  $(GTESTFLAGS) linter_test.o ../y.tab.o ../lex.yy.o ../error.o ./2A/2A_unittest.cc libgtest.a gtest_main.cc -o 2A_test $(LDFLAGS)
+	$(CC) $(CCFLAGS) $(WARNFLAGS)  $(GTESTFLAGS) linter_test.o ../y.tab.o ../lex.yy.o ../error.o ./2A/2A_unittest.cc libgtest.a gtest_main.cc -o ./2A/2A_test $(LDFLAGS)
 
 3A_test: linter_test.o
-	$(CC) $(CCFLAGS) $(WARNFLAGS)  $(GTESTFLAGS) linter_test.o ../y.tab.o ../lex.yy.o ../error.o ./3A/3A_unittest.cc libgtest.a gtest_main.cc -o 3A_test $(LDFLAGS)
+	$(CC) $(CCFLAGS) $(WARNFLAGS)  $(GTESTFLAGS) linter_test.o ../y.tab.o ../lex.yy.o ../error.o ./3A/3A_unittest.cc libgtest.a gtest_main.cc -o ./3A/3A_test $(LDFLAGS)
 
 3B_test: linter_test.o
-	$(CC) $(CCFLAGS) $(WARNFLAGS)  $(GTESTFLAGS) linter_test.o ../y.tab.o ../lex.yy.o ../error.o ./3B/3B_unittest.cc libgtest.a gtest_main.cc -o 3B_test $(LDFLAGS)
+	$(CC) $(CCFLAGS) $(WARNFLAGS)  $(GTESTFLAGS) linter_test.o ../y.tab.o ../lex.yy.o ../error.o ./3B/3B_unittest.cc libgtest.a gtest_main.cc -o ./3B/3B_test $(LDFLAGS)
 
 8A_test: linter_test.o
-	$(CC) $(CCFLAGS) $(WARNFLAGS)  $(GTESTFLAGS) linter_test.o ../y.tab.o ../lex.yy.o ../error.o ./8A/8A_unittest.cc libgtest.a gtest_main.cc -o 8A_test $(LDFLAGS)
+	$(CC) $(CCFLAGS) $(WARNFLAGS)  $(GTESTFLAGS) linter_test.o ../y.tab.o ../lex.yy.o ../error.o ./8A/8A_unittest.cc libgtest.a gtest_main.cc -o ./8A/8A_test $(LDFLAGS)
 
 8C_test: linter_test.o
-	$(CC) $(CCFLAGS) $(WARNFLAGS)  $(GTESTFLAGS) linter_test.o ../y.tab.o ../lex.yy.o ../error.o ./8C/8C_unittest.cc libgtest.a gtest_main.cc -o 8C_test $(LDFLAGS)
+	$(CC) $(CCFLAGS) $(WARNFLAGS)  $(GTESTFLAGS) linter_test.o ../y.tab.o ../lex.yy.o ../error.o ./8C/8C_unittest.cc libgtest.a gtest_main.cc -o ./8C/8C_test $(LDFLAGS)
 
 8E_test: linter_test.o
-	$(CC) $(CCFLAGS) $(WARNFLAGS)  $(GTESTFLAGS) linter_test.o ../y.tab.o ../lex.yy.o ../error.o ./8E/8E_unittest.cc libgtest.a gtest_main.cc -o 8E_test $(LDFLAGS)
+	$(CC) $(CCFLAGS) $(WARNFLAGS)  $(GTESTFLAGS) linter_test.o ../y.tab.o ../lex.yy.o ../error.o ./8E/8E_unittest.cc libgtest.a gtest_main.cc -o ./8E/8E_test $(LDFLAGS)
 
 8G_test: linter_test.o
-	$(CC) $(CCFLAGS) $(WARNFLAGS)  $(GTESTFLAGS) linter_test.o ../y.tab.o ../lex.yy.o ../error.o ./8G/8G_unittest.cc libgtest.a gtest_main.cc -o 8G_test $(LDFLAGS)
+	$(CC) $(CCFLAGS) $(WARNFLAGS)  $(GTESTFLAGS) linter_test.o ../y.tab.o ../lex.yy.o ../error.o ./8G/8G_unittest.cc libgtest.a gtest_main.cc -o ./8G/8G_test $(LDFLAGS)
 
 12A_test: linter_test.o
-	$(CC) $(CCFLAGS) $(WARNFLAGS)  $(GTESTFLAGS) linter_test.o ../y.tab.o ../lex.yy.o ../error.o ./12A/12A_unittest.cc libgtest.a gtest_main.cc -o 12A_test $(LDFLAGS)
+	$(CC) $(CCFLAGS) $(WARNFLAGS)  $(GTESTFLAGS) linter_test.o ../y.tab.o ../lex.yy.o ../error.o ./12A/12A_unittest.cc libgtest.a gtest_main.cc -o ./12A/12A_test $(LDFLAGS)
 
 12B_test: linter_test.o
-	$(CC) $(CCFLAGS) $(WARNFLAGS)  $(GTESTFLAGS) linter_test.o ../y.tab.o ../lex.yy.o ../error.o ./12B/12B_unittest.cc libgtest.a gtest_main.cc -o 12B_test $(LDFLAGS)
+	$(CC) $(CCFLAGS) $(WARNFLAGS)  $(GTESTFLAGS) linter_test.o ../y.tab.o ../lex.yy.o ../error.o ./12B/12B_unittest.cc libgtest.a gtest_main.cc -o ./12B/12B_test $(LDFLAGS)
 
 .PHONY: clean
 clean:
-	rm -f *.o *_test
+	rm -f *.o ./1A/1A_test ./1C/1C_test ./1D/1D_test ./2A/2A_test ./3A/3A_test ./3B/3B_test ./8A/8A_test ./8C/8C_test ./8E/8E_test ./8G/8G_test ./12A/12A_test ./12B/12B_test

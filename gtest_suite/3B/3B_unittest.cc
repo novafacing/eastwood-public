@@ -8,7 +8,7 @@ namespace {
 
 // Runs test for a given file and returns if Rule 1A was violated
 bool execute_test_3B(std::string filepath) {
-  check_for_errors("./3B/" + filepath);
+  check_for_errors(filepath);
 
   for(auto& error : error_list) {
     if(error.rule == Rule::R_3_B) {
