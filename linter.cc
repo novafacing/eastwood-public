@@ -105,7 +105,11 @@ void check_headers(void) {
   for (auto& incl : include_list) {
     if (incl.local) {
       if (!fs::exists(incl.file)) {
-        error_list.emplace_back(Rule::R_8_G, "Locally included file not found in the project directory", incl.line);
+        if(incl.file == fs::path(impl_header)) {
+          error_list.emplace_back(Rule::R_8_A, "The .c file you are implementing should have an associated .h file", incl.line);
+        } else {
+          error_list.emplace_back(Rule::R_8_G, "Locally included file not found in the project directory", incl.line);
+        }
       }
     }
   }
