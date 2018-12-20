@@ -196,7 +196,7 @@ void check_constant_body(std::string constant, int lineno) {
   // (<num>)
   // or
   // "string"
-  std::regex constant_regex{R"((\(-?[0-9]*(\.[0-9]*)?\))|("[^"]"))"};
+  std::regex constant_regex{R"((\(-?[0-9]*(\.[0-9]*)?\))|(\"[^"]*\"))"};
   std::smatch results;
   if (!std::regex_match(constant, results, constant_regex)) {
     error_list.emplace_back(Rule::R_1_C,
