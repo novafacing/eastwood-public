@@ -210,7 +210,7 @@ void check_constant_name(std::string id, int lineno) {
 
   std::regex constant_regex{R"([A-Z0-9][A-Z0-9_]*)"};
   std::smatch results;
-  if (!std::regex_match(id, results, constant_regex)) {
+  if (!std::regex_match(id, results, constant_regex) || id.length() < 2) {
     error_list.emplace_back(Rule::R_1_C,
         "\"" + id + "\": Doesn't match the required format",
         lineno);
