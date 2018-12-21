@@ -43,4 +43,17 @@ TEST(TwoATest, ComplexIncorrect) {
   EXPECT_TRUE(execute_test_2A(filepath));
 }
 
+TEST(TwoATest, StructCorrect) {
+  std::string filepath = "./2A_testfile_4.c";
+
+  EXPECT_FALSE(execute_test_2A(filepath));
+}
+
+TEST(TwoATest, StructIncorrect) {
+  std::string filepath = "./2A_testfile_5.c";
+
+  EXPECT_TRUE(execute_test_2A(filepath));
+}
+
+
 }  // namespace
