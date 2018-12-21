@@ -6,17 +6,17 @@
 
 namespace {
 
-// Runs test for a given file and returns if Rule 1A was violated
+// Runs test for a given file and returns if Rule 3A was violated
 bool execute_test_3A(std::string filepath) {
   check_for_errors(filepath);
 
   for(auto& error : error_list) {
     if(error.rule == Rule::R_3_A) {
-      return true;  // Indicates that error 1C was detected
+      return true;
     }
   }
 
-  return false;     // Indicates that error 1C was not detected
+  return false;
 }
 
 TEST(ThreeATest, SimpleCorrect) {
@@ -54,5 +54,18 @@ TEST(ThreeATest, MixedIncorrect) {
 
   EXPECT_TRUE(execute_test_3A(filepath));
 }
+
+TEST(ThreeATest, TernaryCorrect) {
+  std::string filepath = "./3A_testfile_6.c";
+
+  EXPECT_FALSE(execute_test_3A(filepath));
+}
+
+TEST(ThreeATest, TernaryIncorrect) {
+  std::string filepath = "./3A_testfile_7.c";
+
+  EXPECT_TRUE(execute_test_3A(filepath));
+}
+
 
 }  // namespace

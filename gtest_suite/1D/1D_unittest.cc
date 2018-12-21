@@ -6,17 +6,17 @@
 
 namespace {
 
-// Runs test for a given file and returns if Rule 1A was violated
+// Runs test for a given file and returns if Rule 1D was violated
 bool execute_test_1D(std::string filepath) {
   check_for_errors(filepath);
 
   for(auto& error : error_list) {
     if(error.rule == Rule::R_1_D) {
-      return true;  // Indicates that error 1C was detected
+      return true;
     }
   }
 
-  return false;     // Indicates that error 1C was not detected
+  return false;
 }
 
 TEST(OneDTest, SingleCorrect) {
