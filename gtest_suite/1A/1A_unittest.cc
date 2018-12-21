@@ -61,4 +61,11 @@ TEST(OneATest, NumbersInName) {
   EXPECT_TRUE(execute_test_1A(filepath));
 }
 
+// Tests that camelcase is flagged as bad
+TEST(OneATest, ArrayIncorrect) {
+  std::string filepath = "./1A_testfile_6.c";
+
+  EXPECT_TRUE(execute_test_1A(filepath));
+}
+
 }  // namespace

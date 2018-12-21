@@ -43,6 +43,18 @@ TEST(OneCTest, MultipleWordCorrectString) {
   EXPECT_FALSE(execute_test_1C(filepath));
 }
 
+TEST(OneCTest, ShortestCorrectInt) {
+  std::string filepath = "./1C_testfile_8.c";
+
+  EXPECT_FALSE(execute_test_1C(filepath));
+}
+
+TEST(OneCTest, ShortestCorrectString) {
+  std::string filepath = "./1C_testfile_9.c";
+
+  EXPECT_FALSE(execute_test_1C(filepath));
+}
+
 TEST(OneCTest, NoParentheses) {
   std::string filepath = "./1C_testfile_4.c";
 
@@ -63,6 +75,18 @@ TEST(OneCTest, NotAllCaps) {
 
 TEST(OneCTest, QuotesAndParentheses) {
   std::string filepath = "./1C_testfile_7.c";
+
+  EXPECT_TRUE(execute_test_1C(filepath));
+}
+
+TEST(OneCTest, TooShortInt) {
+  std::string filepath = "./1C_testfile_10.c";
+
+  EXPECT_TRUE(execute_test_1C(filepath));
+}
+
+TEST(OneCTest, TooShortString) {
+  std::string filepath = "./1C_testfile_11.c";
 
   EXPECT_TRUE(execute_test_1C(filepath));
 }
