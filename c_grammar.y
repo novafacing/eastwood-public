@@ -122,8 +122,9 @@ unary_expression
   | INC_OP indent unary_expression
   | DEC_OP indent unary_expression
   | unary_operator indent cast_expression
-  | SIZEOF indent unary_expression
-  | SIZEOF indent '(' indent type_name indent ')'
+  | SIZEOF indent unary_expression {
+      //| SIZEOF indent '(' indent type_name indent ')'
+    }
   | ALIGNOF indent '(' indent type_name indent ')'
   ;
 
@@ -393,9 +394,9 @@ type_qualifier_list
 specifier_qualifier_list
   : type_specifier
   | type_qualifier_list
-  | type_qualifier_list type_specifier
-  | type_specifier type_qualifier_list
-  | type_qualifier_list type_specifier type_qualifier_list {
+  | type_qualifier_list indent type_specifier
+  | type_specifier indent type_qualifier_list
+  | type_qualifier_list indent type_specifier indent type_qualifier_list {
   /*
   : type_specifier indent specifier_qualifier_list {
     }
@@ -458,7 +459,7 @@ alignment_specifier
   ;
 
 declarator
-  : pointer direct_declarator
+  : pointer indent direct_declarator
   | direct_declarator
   ;
 
