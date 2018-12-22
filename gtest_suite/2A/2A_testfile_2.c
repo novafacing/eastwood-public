@@ -9,8 +9,7 @@ int main(void) {
   // A comment that is also too longggggggggggggggggggggggggggggggggggggggggggggg
 
   
-  fread(&abcd, sizeof(double),
-        1, stdin);
+  fread(&abcd, sizeof(double), 1,                                         stdin);
 
   return 0;
 }
