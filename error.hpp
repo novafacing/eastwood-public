@@ -31,7 +31,7 @@ enum class Rule {
   R_5_D,
   R_5_E,
 
-  R_5,
+  R_6,
 
   R_7,
 
