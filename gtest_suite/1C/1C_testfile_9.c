@@ -1,6 +1,6 @@
 #include <stdio.h>
 
-#define TEMPERATURE (10)
+#define TM "String here"
 
 int main(void) {
   return 0;

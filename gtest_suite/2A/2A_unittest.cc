@@ -6,17 +6,17 @@
 
 namespace {
 
-// Runs test for a given file and returns if Rule 1A was violated
+// Runs test for a given file and returns if Rule 2A was violated
 bool execute_test_2A(std::string filepath) {
   check_for_errors(filepath);
 
   for(auto& error : error_list) {
     if(error.rule == Rule::R_2_A) {
-      return true;  // Indicates that error 1C was detected
+      return true;
     }
   }
 
-  return false;     // Indicates that error 1C was not detected
+  return false;
 }
 
 TEST(TwoATest, SimpleCorrect) {
@@ -42,5 +42,18 @@ TEST(TwoATest, ComplexIncorrect) {
 
   EXPECT_TRUE(execute_test_2A(filepath));
 }
+
+TEST(TwoATest, StructCorrect) {
+  std::string filepath = "./2A_testfile_4.c";
+
+  EXPECT_FALSE(execute_test_2A(filepath));
+}
+
+TEST(TwoATest, StructIncorrect) {
+  std::string filepath = "./2A_testfile_5.c";
+
+  EXPECT_TRUE(execute_test_2A(filepath));
+}
+
 
 }  // namespace

@@ -1,6 +1,6 @@
 #include <stdio.h>
 
-#define TEMPERATURE (10)
+#define T (10)
 
 int main(void) {
   return 0;
