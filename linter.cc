@@ -176,6 +176,11 @@ void check_header_guard(void) {
     error_list.emplace_back(Rule::R_8_C, "#define line should be the second line in the file", it->line);
   }
 
+  // Check that there is an
+  //
+  // #endif
+  //
+  // line at the end of the file
   if (define_list.empty() || define_list.back().type != DefineType::ENDIF) {
     error_list.emplace_back(Rule::R_8_C, "Header file should end with #endif closing out the header guard", 0);
   }
