@@ -5,6 +5,7 @@
 #include <iostream>
 #include <experimental/filesystem>
 #include <cstring>
+#include <variant>
 
 namespace fs = std::experimental::filesystem;
 
@@ -77,6 +78,55 @@ struct Statement {
   std::string name;
   Statement(StatementType type, std::string name = "") :
     type(type), name(name) {}
+};
+
+struct FunctionDefinition {
+};
+
+struct Declaration {
+};
+
+struct PoundInclude {
+};
+
+struct PoundDefine {
+};
+
+struct PoundIfDef {
+};
+
+struct PoundIfNDef {
+};
+
+struct PoundEndIf {
+};
+
+struct ExternalDeclaration {
+  /*
+   * One of a variety of declaration types in a C Program
+   * Roughly they are
+   * - Preprocessor Directives
+   * - Global declarations
+   * - Function Definitions
+   */
+  std::variant<Declaration *, PoundDefine *, PoundInclude *,
+    PoundIfDef *, PoundIfNDef *, PoundEndIf *, FunctionDefinition *> decl;
+  template<class T>
+  ExternalDeclaration(T decl) : decl(decl) { }
+};
+
+struct NonCode {
+};
+
+struct TranslationUnit {
+  /*
+   * This is a list of declarations and non_code blocks, which make up the file
+   */
+  std::vector<std::variant<ExternalDeclaration *>> decls;
+  TranslationUnit* add_declaration(ExternalDeclaration * decl) {
+    decls.push_back(decl);
+    return this;
+  }
 };
 
 #endif  // NODES_HPP
