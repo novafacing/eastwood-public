@@ -20,37 +20,37 @@ bool execute_test_8C(std::string filepath) {
 }
 
 TEST(EightCTest, SimpleCorrect) {
-  std::string filepath = "./8C_testfile_0.h";
+  std::string filepath = "./EightC_testfile_0.h";
 
   EXPECT_FALSE(execute_test_8C(filepath));
 }
 
 TEST(EightCTest, NotCaps) {
-  std::string filepath = "./8C_testfile_1.h";
+  std::string filepath = "./EightC_testfile_1.h";
 
   EXPECT_TRUE(execute_test_8C(filepath));
 }
 
 TEST(EightCTest, NoUnderscores) {
-  std::string filepath = "./8C_testfile_2.h";
+  std::string filepath = "./EightC_testfile_2.h";
   
   EXPECT_TRUE(execute_test_8C(filepath));
 }
 
 TEST(EightCTest, NoUnderscoreH) {
-  std::string filepath = "./8C_testfile_3.h";
+  std::string filepath = "./EightC_testfile_3.h";
 
   EXPECT_TRUE(execute_test_8C(filepath));
 }
 
 TEST(EightCTest, PlainWrongGuardName) {
-  std::string filepath = "./8C_testfile_4.h";
+  std::string filepath = "./EightC_testfile_4.h";
 
   EXPECT_TRUE(execute_test_8C(filepath));
 }
 
 TEST(EightCTest, NoGuards) {
-  std::string filepath = "./8C_testfile_5.h";
+  std::string filepath = "./EightC_testfile_5.h";
 
   EXPECT_TRUE(execute_test_8C(filepath));
 }
