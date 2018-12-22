@@ -32,6 +32,10 @@
   Declarator * declarator;
   Indent * indent;
   Type * type;
+  TranslationUnit * translation_unit;
+  ExternalDeclaration * external_declaration;
+  Declaration * declaration;
+  FunctionDefinition * function_definition;
 }
 
 %token  <chars> IDENTIFIER GLOBAL_INCLUDE STRING_LITERAL DEFINE_ID DEFINE_BODY SL_COMMENT ML_COMMENT
@@ -55,9 +59,13 @@
 
 %token	SPACE TAB
 
+%type <declaration> declaration
+%type <function_definition> function_definition
 %type <declarator> direct_declarator
 %type <declarator> declarator
 %type <indent> non_code
+%type <translation_unit> translation_unit
+%type <external_declaration> external_declaration
 
 %start translation_unit
 %%
@@ -273,12 +281,16 @@ constant_expression
 
 declaration
   /* Defines just a type */
-  : declaration_specifiers non_code ';'
+  : declaration_specifiers non_code ';' {
+      $$ = new Declaration();
+    }
   | declaration_specifiers non_code init_declarator_list non_code ';' {
-
+      $$ = new Declaration();
     }
   /* Static assertion */
-  | static_assert_declaration
+  | static_assert_declaration {
+      $$ = new Declaration();
+    }
   ;
 
 nontype_declaration_specifiers
@@ -673,16 +685,27 @@ jump_statement
   ;
 
 translation_unit
-  :
-  | translation_unit non_code external_declaration
+  : {
+      // Create a new translation unit
+      $$ = new TranslationUnit();
+    }
+  | translation_unit non_code external_declaration {
+      // Add the new declaration to the current translation unit
+      // TODO add the non_code as well
+      $$ = $1->add_declaration(NULL);
+    }
   ;
 
 external_declaration
   : function_definition {
       statement_list.emplace_back(StatementType::OTHER);
+
+      $$ = new ExternalDeclaration($1);
     }
   | declaration {
       statement_list.emplace_back(StatementType::OTHER);
+
+      $$ = new ExternalDeclaration($1);
     }
   | DEFINE_ID DEFINE_BODY {
       define_list.emplace_back(DefineType::DEFINE, std::string($1), @1.first_line-1);
@@ -690,6 +713,8 @@ external_declaration
       char * body = $2;
       body[strlen(body)-1] = '\0';
       check_constant_body(body, @1.first_line-1);
+
+      $$ = new ExternalDeclaration(new PoundDefine());
     }
   | INCLUDE non_code STRING_LITERAL {
       std::size_t len = strlen($3);
@@ -699,27 +724,41 @@ external_declaration
       }
       include_list.emplace_back(true, $3, @1.first_line-1);
       free($2);
+
+      $$ = new ExternalDeclaration(new PoundInclude());
     }
   | INCLUDE non_code GLOBAL_INCLUDE {
       include_list.emplace_back(false, $3, @1.first_line-1);
       free($2);
+
+      $$ = new ExternalDeclaration(new PoundInclude());
     }
   | IFNDEF non_code IDENTIFIER {
       define_list.emplace_back(DefineType::IFNDEF, $3, @1.first_line-1);
       free($2);
+
+      $$ = new ExternalDeclaration(new PoundIfNDef());
     }
   | IFNDEF non_code I_CONSTANT {
       free($2);
+
+      $$ = new ExternalDeclaration(new PoundIfNDef());
     }
   | IFDEF non_code IDENTIFIER {
       define_list.emplace_back(DefineType::IFDEF, $3, @1.first_line-1);
       free($2);
+
+      $$ = new ExternalDeclaration(new PoundIfDef());
     }
   | IFDEF non_code I_CONSTANT {
       free($2);
+
+      $$ = new ExternalDeclaration(new PoundIfDef());
     }
   | ENDIF {
       define_list.emplace_back(DefineType::ENDIF, "", @1.first_line-1);
+
+      $$ = new ExternalDeclaration(new PoundEndIf());
     }
   ;
 
@@ -730,6 +769,8 @@ function_definition
     } non_code compound_statement {
       //printf("end function\n");
       in_function = false;
+
+      $$ = new FunctionDefinition();
     }
   | declaration_specifiers non_code declarator {
       //printf("start function\n");
@@ -739,6 +780,8 @@ function_definition
       in_function = false;
       delete $2;
       delete $5;
+
+      $$ = new FunctionDefinition();
     }
   ;
 
