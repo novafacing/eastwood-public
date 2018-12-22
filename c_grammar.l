@@ -37,22 +37,22 @@ extern int sym_type(const char *);  /* returns type from symbol table */
 #define sym_type(identifier) IDENTIFIER /* with no symbol table, fake it */
 #define YY_USER_ACTION yylloc->first_line = yylloc->last_line = yylineno;
 
-static void comment(void);
 static int check_type(void);
 %}
 
 %x define define_body ml_comment sl_comment
 %%
-"/*"                 { comment(); }
+"/*"                     BEGIN(ml_comment);
+<ml_comment>([^*][*]+)+"/" BEGIN(INITIAL); { yylval->chars = strdup(yytext); return ML_COMMENT; }
 
-"//"                 BEGIN(sl_comment); {}
-<sl_comment>[^\n]*\n  BEGIN(INITIAL); { }
+"//"                     BEGIN(sl_comment); {}
+<sl_comment>[^\n]*\n     BEGIN(INITIAL); { yylval->chars = strdup(yytext); return SL_COMMENT; }
 
-"#define"            BEGIN(define);
-<define>[ \t]*       { }
-<define>{L}{A}*      BEGIN(define_body); { yylval->chars = strdup(yytext); return DEFINE_ID; }
+"#define"                BEGIN(define);
+<define>[ \t]*           { }
+<define>{L}{A}*          BEGIN(define_body); { yylval->chars = strdup(yytext); return DEFINE_ID; }
 
-<define_body>[^\n]*\n BEGIN(INITIAL); { yylval->chars = strdup(yytext); return DEFINE_BODY; }
+<define_body>[^\n]*\n    BEGIN(INITIAL); { yylval->chars = strdup(yytext); return DEFINE_BODY; }
 
 "#include"           { return(INCLUDE); }
 "#ifndef"            { return(IFNDEF); }
@@ -180,25 +180,6 @@ static int check_type(void);
 //{
 //    return 1;           /* terminate now */
 //}
-
-static void comment(void)
-{
-    int c;
-
-    while ((c = yyinput()) != 0)
-        if (c == '*')
-        {
-            while ((c = yyinput()) == '*')
-                ;
-
-            if (c == '/')
-                return;
-
-            if (c == 0)
-                break;
-        }
-    //yyerror("unterminated comment");
-}
 
 std::map<std::string, int> symtab;
 
