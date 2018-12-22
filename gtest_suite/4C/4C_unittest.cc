@@ -28,7 +28,7 @@ TEST(FourCTest, Correct) {
 TEST(FourCTest, Incorrect) {
   std::string filepath = "./4C_testfile_1.c";
 
-  EXPECT_FALSE(execute_test_4C(filepath));
+  EXPECT_TRUE(execute_test_4C(filepath));
 }
 
 }  // namespace
