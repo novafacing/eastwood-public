@@ -11,11 +11,6 @@ namespace fs = std::experimental::filesystem;
 
 extern int yylineno;
 
-struct Declarator {
-  std::string name;
-  inline explicit Declarator(std::string name) : name(name) { }
-};
-
 struct Indent {
   std::uint64_t level = 0;
   bool contains_tabs = false;
@@ -54,6 +49,10 @@ enum class DefineType {
   ENDIF,
 };
 
+struct Printable {
+  virtual void print(void) const = 0;
+};
+
 struct Define {
   DefineType type;
   std::string identifier;
@@ -80,28 +79,470 @@ struct Statement {
     type(type), name(name) {}
 };
 
+struct Expression {
+};
+
+struct PrimaryExpression : Expression {
+  enum class Type {
+    ID,
+    CONSTANT,
+    STRING,
+    PAREN,
+    GENERIC,
+  } type;
+  std::string expr;
+
+  PrimaryExpression(Type type, std::string expr) : type(type), expr(expr) {}
+};
+
+struct ParenExpression : Expression {
+  Expression * expr;
+  ParenExpression(Expression * expr) : expr(expr) {}
+};
+
+struct PostfixExpression : Expression {
+  Expression * nested_expr;
+  PostfixExpression(Expression * nested_expr) : nested_expr(nested_expr) {}
+};
+
+struct StructInitExpr : PostfixExpression {
+  StructInitExpr(void) : PostfixExpression(NULL) {}
+};
+
+struct FunctionCall : PostfixExpression {
+  std::vector<Expression *> * args;
+  FunctionCall(Expression * expr, std::vector<Expression *> * args) :
+    PostfixExpression(expr), args(args) {}
+};
+
+struct ArrayAccess : PostfixExpression {
+  ArrayAccess(Expression * expr) : PostfixExpression(expr) {}
+};
+
+struct StructAccess : PostfixExpression {
+  std::string field;
+  bool pointer;
+  StructAccess(Expression * expr, std::string field, bool pointer) :
+    PostfixExpression(expr), field(field), pointer(pointer) {}
+};
+
+struct IncPostfixExpr : PostfixExpression {
+  IncPostfixExpr(Expression * expr) : PostfixExpression(expr) {}
+};
+
+struct DecPostfixExpr : PostfixExpression {
+  DecPostfixExpr(Expression * expr) : PostfixExpression(expr) {}
+};
+
+struct UnaryExpression : Expression {
+  Expression * nested_expr;
+  UnaryExpression(Expression * expr) : nested_expr(expr) {}
+};
+
+struct IncUnaryExpr : UnaryExpression {
+  IncUnaryExpr(Expression * expr) : UnaryExpression(expr) {}
+};
+
+struct DecUnaryExpr : UnaryExpression {
+  DecUnaryExpr(Expression * expr) : UnaryExpression(expr) {}
+};
+
+struct UnaryOpExpr : UnaryExpression {
+  enum class Op {
+    REFERENCE,
+    DEREFERENCE,
+    POSITIVE,
+    NEGATIVE,
+    BIT_NEGATION,
+    LOG_NEGATION,
+  } op;
+  UnaryOpExpr(Expression * expr, Op op) : UnaryExpression(expr), op(op) {}
+};
+
+struct SizeofExpr : UnaryExpression {
+  SizeofExpr(Expression * expr) : UnaryExpression(expr) {}
+};
+
+struct BinaryExpression : Expression{
+  Expression * left;
+  Expression * right;
+  BinaryExpression(Expression * left, Expression * right) : left(left),
+    right(right) {}
+};
+
+struct CastExpression : Expression {
+  // TODO create vector of type names
+  Expression * nested_expr;
+  CastExpression(Expression * expr) : nested_expr(expr) {}
+};
+
+struct MultExpression : BinaryExpression {
+  enum class Op {
+    MULT,
+    DIV,
+    MOD,
+  } op;
+  MultExpression(Op op, Expression * left, Expression * right) :
+    BinaryExpression(left, right), op(op) {}
+};
+
+struct AddExpression : BinaryExpression {
+  enum class Op {
+    ADD,
+    SUB,
+  } op;
+  AddExpression(Op op, Expression * left, Expression * right) :
+    BinaryExpression(left, right), op(op) {}
+};
+
+struct ShiftExpression : BinaryExpression {
+  enum class Op {
+    RIGHT,
+    LEFT,
+  } op;
+  ShiftExpression(Op op, Expression * left, Expression * right) :
+    BinaryExpression(left, right), op(op) {}
+};
+
+struct RelationalExpression : BinaryExpression {
+  enum class Op {
+    LT,
+    LE,
+    GE,
+    GT,
+  } op;
+  RelationalExpression(Op op, Expression * left, Expression * right) :
+    BinaryExpression(left, right), op(op) {}
+};
+
+struct EqualityExpression : BinaryExpression {
+  enum class Op {
+    EQ,
+    NEQ,
+  } op;
+  EqualityExpression(Op op, Expression * left, Expression * right) :
+    BinaryExpression(left, right), op(op) {}
+};
+
+struct AndExpression : BinaryExpression {
+  AndExpression(Expression * left, Expression * right) :
+    BinaryExpression(left, right) {}
+};
+
+struct XorExpression : BinaryExpression {
+  XorExpression(Expression * left, Expression * right) :
+    BinaryExpression(left, right) {}
+};
+
+struct OrExpression : BinaryExpression {
+  OrExpression(Expression * left, Expression * right) :
+    BinaryExpression(left, right) {}
+};
+
+struct LogAndExpression : BinaryExpression {
+  LogAndExpression(Expression * left, Expression * right) :
+    BinaryExpression(left, right) {}
+};
+
+struct LogOrExpression : BinaryExpression {
+  LogOrExpression(Expression * left, Expression * right) :
+    BinaryExpression(left, right) {}
+};
+
+struct ConditionalExpression : Expression {
+  Expression * condition;
+  Expression * left;
+  Expression * right;
+  ConditionalExpression(Expression * condition, Expression * left,
+    Expression * right) : condition(condition), left(left), right(right) {}
+};
+
+struct ComaExpression : Expression {
+  std::vector<Expression *> expressions;
+  ComaExpression(Expression * expr) {
+    expressions.push_back(expr);
+  }
+};
+
+struct AssignmentExpression : BinaryExpression {
+  enum class Op {
+    ASSIGN,
+    MUL_ASSIGN,
+    DIV_ASSIGN,
+    MOD_ASSIGN,
+    ADD_ASSIGN,
+    SUB_ASSIGN,
+    LEFT_ASSIGN,
+    RIGHT_ASSIGN,
+    AND_ASSIGN,
+    XOR_ASSIGN,
+    OR_ASSIGN,
+  } op;
+  AssignmentExpression(Op op, Expression * left, Expression * right) :
+    BinaryExpression(left, right), op(op) {}
+};
+
+struct DeclarationSpecifier {
+  enum class SpecType {
+    STORAGE_CLASS,
+    TYPE_SPECIFIER,
+    TYPE_QUALIFIER,
+    FUNCTION_SPECIFIER,
+    ALIGNMENT_SPECIFIER,
+  };
+
+  enum class Spec {
+    /* Storage Class */
+    TYPEDEF,
+    EXTERN,
+    STATIC,
+    THREAD_LOCAL,
+    AUTO,
+    REGISTER,
+
+    /* Type Spec */
+    VOID,
+    CHAR,
+    SHORT,
+    INT,
+    LONG,
+    FLOAT,
+    DOUBLE,
+    SIGNED,
+    UNSIGNED,
+    BOOL,
+    COMPLEX,
+    IMAGINARY,
+    USER_DEFINED,
+
+    /* Type Qual */
+    CONST,
+    RESTRICT,
+    VOLATILE,
+    ATOMIC,
+
+    /* Function Spec */
+    INLINE,
+    NORETURN,
+
+    /* Alignment Spec */
+    ALIGNAS,
+  };
+
+  Spec spec;
+
+  SpecType get_spec_group(void) {
+    switch (spec) {
+      case Spec::TYPEDEF:
+      case Spec::EXTERN:
+      case Spec::STATIC:
+      case Spec::THREAD_LOCAL:
+      case Spec::AUTO:
+      case Spec::REGISTER:
+        return SpecType::STORAGE_CLASS;
+
+      case Spec::VOID:
+      case Spec::CHAR:
+      case Spec::SHORT:
+      case Spec::INT:
+      case Spec::LONG:
+      case Spec::FLOAT:
+      case Spec::DOUBLE:
+      case Spec::SIGNED:
+      case Spec::UNSIGNED:
+      case Spec::BOOL:
+      case Spec::COMPLEX:
+      case Spec::IMAGINARY:
+      case Spec::USER_DEFINED:
+        return SpecType::TYPE_SPECIFIER;
+
+      case Spec::CONST:
+      case Spec::RESTRICT:
+      case Spec::VOLATILE:
+      case Spec::ATOMIC:
+        return SpecType::TYPE_QUALIFIER;
+
+      case Spec::INLINE:
+      case Spec::NORETURN:
+        return SpecType::FUNCTION_SPECIFIER;
+
+      case Spec::ALIGNAS:
+        return SpecType::ALIGNMENT_SPECIFIER;
+    }
+  }
+
+  DeclarationSpecifier(Spec spec) : spec(spec) {}
+};
+
+struct Statement_ {
+};
+
+struct ExpressionStatement : Statement_ {
+  Expression * expr;
+  ExpressionStatement(Expression * expr) : expr(expr) {}
+};
+
+struct LabeledStatement : Statement_ {
+  Statement_ * nested_stmt;
+  LabeledStatement(Statement_ * stmt) : nested_stmt(stmt) {}
+};
+
+struct GotoLabelStatement : LabeledStatement {
+  std::string id;
+  GotoLabelStatement(std::string id, Statement_ * stmt) :
+    LabeledStatement(stmt), id(id) {}
+};
+
+struct CaseLabelStatement : LabeledStatement {
+  Expression * expr;
+  CaseLabelStatement(Expression * expr, Statement_ * stmt) :
+    LabeledStatement(stmt), expr(expr) {}
+};
+
+struct DefaultLabelStatement : LabeledStatement {
+  DefaultLabelStatement(Statement_ * stmt) : LabeledStatement(stmt) {}
+};
+
+struct GotoStatement : Statement_ {
+  std::string id;
+  GotoStatement(std::string id) : id(id) {}
+};
+
+struct JumpStatement : Statement_ {
+  enum class Type {
+    BREAK,
+    CONTINUE,
+  } type;
+  JumpStatement(Type type) : type(type) {}
+};
+
+struct ReturnStatement : Statement_ {
+  Expression * expr;
+  ReturnStatement(Expression * expr) : expr(expr) {}
+};
+
+struct SelectionStatement : Statement_ {
+  Expression * condition;
+  SelectionStatement(Expression * condition) : condition(condition) {}
+};
+
+struct IfStatement : SelectionStatement {
+  Statement_ * left;
+  Statement_ * right;
+  IfStatement(Expression * condition, Statement_ * left, Statement_ * right) :
+    SelectionStatement(condition), left(left), right(right) {}
+};
+
+struct CaseStatement : SelectionStatement {
+  Statement_ * body;
+  CaseStatement(Expression * condition,  Statement_ * body) :
+    SelectionStatement(condition), body(body) {}
+};
+
+struct IterationStatement : Statement_ {
+  Expression * condition;
+  Statement_ * body;
+  IterationStatement(Expression * condition, Statement_ * body) :
+    condition(condition), body(body) {}
+};
+
+struct WhileStatement : IterationStatement {
+  enum class Type {
+    DO_WHILE,
+    WHILE,
+  } type;
+  WhileStatement(Expression * condition, Statement_ * body, Type type) :
+    IterationStatement(condition, body), type(type) {}
+};
+
+struct ForStatement : IterationStatement {
+  Statement_ * initialization;
+  Expression * increment;
+  ForStatement(Statement_ * initialization, Expression * condition,
+    Expression * increment, Statement_ * body) :
+    IterationStatement(condition, body), initialization(initialization),
+    increment(increment) {}
+};
+
+struct CompoundStatement : Statement_ {
+  std::vector<Statement_ *> * statements;
+  CompoundStatement(std::vector<Statement_ *> * statements) :
+    statements(statements) {}
+};
+
+struct Pointer {
+  std::vector<std::vector<DeclarationSpecifier *> *> * qualifiers;
+  Pointer(std::vector<std::vector<DeclarationSpecifier *> *> * qualifiers) :
+    qualifiers(qualifiers) {}
+};
+
+struct Declarator {
+  std::string name;
+  Pointer * pointer;
+  inline explicit Declarator(std::string name) : name(name) { }
+  inline explicit Declarator(std::string name, Pointer * pointer) :
+    name(name), pointer(pointer) { }
+};
+
 struct FunctionDefinition {
 };
 
 struct Declaration {
+  std::vector<DeclarationSpecifier *> * decl_specs;
+
+  Declaration * add_spec(DeclarationSpecifier * spec) {
+    decl_specs->push_back(spec);
+    return this;
+  }
 };
 
-struct PoundInclude {
+struct PoundInclude : Printable {
+  std::string include;
+  bool local;
+  PoundInclude(std::string include, bool local) : include(include),
+    local(local) {}
+
+  void print(void) const {
+    std::cout << "#include " << (local ? "\"" : "<") << include <<
+      (local ? "\"" : ">") << "\n";
+  }
 };
 
-struct PoundDefine {
+struct PoundDefine : Printable {
+  std::string id;
+  std::string body;
+  PoundDefine(std::string id, std::string body) : id(id), body(body) {}
+
+  void print(void) const {
+    std::cout << "#define " << id << " " << body << "\n";
+  }
 };
 
-struct PoundIfDef {
+struct PoundIfDef : Printable {
+  std::string id;
+  PoundIfDef(std::string id) : id(id) {}
+
+  void print(void) const {
+    std::cout << "#ifdef " << id << "\n";
+  }
 };
 
-struct PoundIfNDef {
+struct PoundIfNDef : Printable {
+  std::string id;
+  PoundIfNDef(std::string id) : id(id) {}
+
+  void print(void) const {
+    std::cout << "#ifndef " << id << "\n";
+  }
 };
 
-struct PoundEndIf {
+struct PoundEndIf : Printable {
+  void print(void) const {
+    std::cout << "#endif\n";
+  }
 };
 
-struct ExternalDeclaration {
+struct ExternalDeclaration : Printable {
   /*
    * One of a variety of declaration types in a C Program
    * Roughly they are
@@ -113,12 +554,28 @@ struct ExternalDeclaration {
     PoundIfDef *, PoundIfNDef *, PoundEndIf *, FunctionDefinition *> decl;
   template<class T>
   ExternalDeclaration(T decl) : decl(decl) { }
+
+  void print(void) const {
+    if (std::holds_alternative<PoundDefine *>(decl)) {
+      std::get<PoundDefine *>(decl)->print();
+    } else if (std::holds_alternative<PoundInclude *>(decl)) {
+      std::get<PoundInclude *>(decl)->print();
+    } else if (std::holds_alternative<PoundIfDef *>(decl)) {
+      std::get<PoundIfDef *>(decl)->print();
+    } else if (std::holds_alternative<PoundIfNDef *>(decl)) {
+      std::get<PoundIfNDef *>(decl)->print();
+    } else if (std::holds_alternative<PoundEndIf *>(decl)) {
+      std::get<PoundEndIf *>(decl)->print();
+    } else {
+      std::cout << "Other external declaration\n";
+    }
+  }
 };
 
 struct NonCode {
 };
 
-struct TranslationUnit {
+struct TranslationUnit : Printable {
   /*
    * This is a list of declarations and non_code blocks, which make up the file
    */
@@ -126,6 +583,13 @@ struct TranslationUnit {
   TranslationUnit* add_declaration(ExternalDeclaration * decl) {
     decls.push_back(decl);
     return this;
+  }
+  void print(void) const {
+    for (const auto& decl : decls) {
+      if (std::holds_alternative<ExternalDeclaration *>(decl)) {
+        std::get<ExternalDeclaration *>(decl)->print();
+      }
+    }
   }
 };
 

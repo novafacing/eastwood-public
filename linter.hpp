@@ -21,5 +21,6 @@ extern std::vector<Error> error_list;
 extern std::vector<Include> include_list;
 extern std::vector<Define> define_list;
 extern std::vector<Statement> statement_list;
+extern TranslationUnit * tu;
 
 #endif  // LINTER_HPP
