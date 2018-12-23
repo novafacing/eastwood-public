@@ -1,4 +1,4 @@
-#ifndef eightc_testfile_0_h
-#define eightc_testfile_0_h
+#ifndef eightc_testfile_1_h
+#define eightc_testfile_1_h
 
 #endif
