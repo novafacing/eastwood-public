@@ -21,7 +21,7 @@ std::map<Rule, std::string> rules {
   {Rule::R_3_A, "One space must be placed after all structure control, and flow commands."},
   {Rule::R_3_B, "One space must be placed before and after all logical, and arithmetic operators; except for unary and data reference operators (i.e. [], ., &, *, ->)."},
   {Rule::R_8_A, "In general, every .c file should have an associated .h file."},
-  {Rule::R_8_A, "All header files should have #define guards to prevent multiple inclusions. The format of the symbol name should be <FILE>_H."},
+  {Rule::R_8_C, "All header files should have #define guards to prevent multiple inclusions. The format of the symbol name should be <FILE>_H."},
   {Rule::R_8_E, "Includes should be ordered per the following example. Suppose dir/foo.c implements things in dir2/foo.h. Your includes should be ordered as follows:"},
   {Rule::R_8_G, "Non-local includes (standard libraries, etc) must be surrounded by < and >. Double quotes should only be used for include files that exist in the local directory structure."},
   {Rule::R_12_A, "All variables must be initialized at the time they are declared."},
