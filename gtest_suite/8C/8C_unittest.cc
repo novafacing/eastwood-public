@@ -9,16 +9,14 @@ namespace {
 // Runs test for a given file and returns if Rule 8C was violated
 bool execute_test_8C(std::string filepath) {
   check_for_errors(filepath);
-  bool ret = false;
 
   for(auto& error : error_list) {
-    std::cout << error.msg << " " << (error.rule == Rule::R_8_C) << std::endl;
     if(error.rule == Rule::R_8_C) {
-      ret = true;  // Indicates that error 8C was detected
+      return true;  // Indicates that error 8C was detected
     }
   }
 
-  return ret;     // Indicates that error 8C was not detected
+  return false;     // Indicates that error 8C was not detected
 }
 
 TEST(EightCTest, SimpleCorrect) {
