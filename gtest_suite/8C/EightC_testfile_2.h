@@ -1,0 +1,4 @@
+#ifndef EIGHTCTESTFILE2H
+#define EIGHTCTESTFILE2H
+
+#endif
