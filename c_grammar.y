@@ -36,16 +36,36 @@
   ExternalDeclaration * external_declaration;
   Declaration * declaration;
   FunctionDefinition * function_definition;
+  DeclarationSpecifier * declaration_specifier;
+  std::vector<DeclarationSpecifier *> * declaration_specifiers;
+  Pointer * pointer;
+  PrimaryExpression * primary_expression;
+  PostfixExpression * postfix_expression;
+  UnaryOpExpr::Op unary_op;
+  MultExpression::Op mult_op;
+  AddExpression::Op add_op;
+  ShiftExpression::Op shift_op;
+  RelationalExpression::Op rel_op;
+  AssignmentExpression::Op assign_op;
+  EqualityExpression::Op eq_op;
+  UnaryExpression * unary_expression;
+  CastExpression * cast_expression;
+  Expression * expression;
+  ComaExpression * coma_expression;
+  std::vector<Expression *> * expressions;
+  Statement_ * statement;
+  std::vector<Statement_ *> * statements;
 }
 
 %token  <chars> IDENTIFIER GLOBAL_INCLUDE STRING_LITERAL DEFINE_ID DEFINE_BODY SL_COMMENT ML_COMMENT
+%token <chars> I_CONSTANT F_CONSTANT ENUMERATION_CONSTANT FUNC_NAME
 %token  INCLUDE DEFINE ENDIF IFDEF IFNDEF
-%token  I_CONSTANT F_CONSTANT FUNC_NAME SIZEOF
+%token  SIZEOF
 %token	PTR_OP INC_OP DEC_OP LEFT_OP RIGHT_OP LE_OP GE_OP EQ_OP NE_OP
 %token	AND_OP OR_OP MUL_ASSIGN DIV_ASSIGN MOD_ASSIGN ADD_ASSIGN
 %token	SUB_ASSIGN LEFT_ASSIGN RIGHT_ASSIGN AND_ASSIGN
 %token	XOR_ASSIGN OR_ASSIGN
-%token	TYPEDEF_NAME ENUMERATION_CONSTANT
+%token	TYPEDEF_NAME
 
 %token	TYPEDEF EXTERN STATIC AUTO REGISTER INLINE
 %token	CONST RESTRICT VOLATILE
@@ -66,22 +86,67 @@
 %type <indent> non_code
 %type <translation_unit> translation_unit
 %type <external_declaration> external_declaration
+%type <declaration_specifier> storage_class_specifier function_specifier alignment_specifier type_qualifier type_specifier
+%type <declaration_specifiers> declaration_specifiers nontype_declaration_specifiers type_qualifier_list specifier_qualifier_list
+%type <pointer> pointer
+%type <chars> constant string
+
+%type <unary_op> unary_operator
+%type <mult_op> multiplicative_operator
+%type <add_op> additive_operator
+%type <shift_op> shift_operator
+%type <rel_op> relational_operator
+%type <eq_op> equality_operation
+%type <assign_op> assignment_operator
+
+%type <expression> primary_expression postfix_expression unary_expression
+%type <expression> cast_expression multiplicative_expression additive_expression
+%type <expression> shift_expression relational_expression and_expression
+%type <expression> exclusive_or_expression inclusive_or_expression
+%type <expression> logical_and_expression logical_or_expression
+%type <expression> assignment_expression conditional_expression
+%type <expression> equality_expression constant_expression
+%type <expressions> argument_expression_list
+%type <coma_expression> expression
+
+%type <statement> expression_statement labeled_statement compound_statement
+%type <statement> selection_statement iteration_statement jump_statement
+%type <statement> statement block_item
+%type <statements> block_item_list
+
+
 
 %start translation_unit
 %%
 
 primary_expression
-  : IDENTIFIER
-  | constant
-  | string
-  | '(' non_code expression non_code ')'
-  | generic_selection
+  : IDENTIFIER {
+      $$ = new PrimaryExpression(PrimaryExpression::Type::ID, $1);
+    }
+  | constant {
+      $$ = new PrimaryExpression(PrimaryExpression::Type::CONSTANT, $1);
+    }
+  | string {
+      $$ = new PrimaryExpression(PrimaryExpression::Type::STRING, $1);
+    }
+  | '(' non_code expression non_code ')' {
+      $$ = new ParenExpression($3);
+    }
+  | generic_selection {
+      $$ = new PrimaryExpression(PrimaryExpression::Type::GENERIC, "TODO");
+    }
   ;
 
 constant
-  : I_CONSTANT		/* includes character_constant */
-  | F_CONSTANT
-  | ENUMERATION_CONSTANT	/* after it has been defined as such */
+  : I_CONSTANT {		/* includes character_constant */
+      $$ = $1;
+    }
+  | F_CONSTANT {
+      $$ = $1;
+    }
+  | ENUMERATION_CONSTANT {	/* after it has been defined as such */
+      $$ = $1;
+    }
   ;
 
 enumeration_constant		/* before it has been defined as such */
@@ -89,8 +154,12 @@ enumeration_constant		/* before it has been defined as such */
   ;
 
 string
-  : STRING_LITERAL
-  | FUNC_NAME
+  : STRING_LITERAL {
+      $$ = $1;
+    }
+  | FUNC_NAME {
+      $$ = $1;
+    }
   ;
 
 generic_selection
@@ -108,175 +177,264 @@ generic_association
   ;
 
 postfix_expression
-  : primary_expression
-  | postfix_expression non_code '[' non_code expression non_code ']'
-  | postfix_expression non_code '(' non_code ')'
-  | postfix_expression non_code '(' non_code argument_expression_list non_code ')'
-  | postfix_expression non_code '.' non_code IDENTIFIER
-  | postfix_expression non_code PTR_OP non_code IDENTIFIER
-  | postfix_expression non_code INC_OP
-  | postfix_expression non_code DEC_OP
-  | '(' non_code type_name non_code ')' non_code '{' non_code initializer_list non_code '}'
-  | '(' non_code type_name non_code ')' non_code '{' non_code initializer_list non_code ',' non_code '}'
+  : primary_expression {
+      $$ = $1;
+    }
+  | postfix_expression non_code '[' non_code expression non_code ']' {
+      $$ = new ArrayAccess($1);
+    }
+  | postfix_expression non_code '(' non_code ')' {
+      $$ = new FunctionCall($1, new std::vector<Expression *>());
+    }
+  | postfix_expression non_code '(' non_code argument_expression_list non_code ')' {
+      $$ = new FunctionCall($1, $5);
+    }
+  | postfix_expression non_code '.' non_code IDENTIFIER {
+      $$ = new StructAccess($1, $5, false);
+    }
+  | postfix_expression non_code PTR_OP non_code IDENTIFIER {
+      $$ = new StructAccess($1, $5, true);
+    }
+  | postfix_expression non_code INC_OP {
+      $$ = new IncPostfixExpr($1);
+    }
+  | postfix_expression non_code DEC_OP {
+      $$ = new DecPostfixExpr($1);
+    }
+  | '(' non_code type_name non_code ')' non_code '{' non_code initializer_list non_code '}' {
+      $$ = new StructInitExpr();
+    }
+  | '(' non_code type_name non_code ')' non_code '{' non_code initializer_list non_code ',' non_code '}' {
+      $$ = new StructInitExpr();
+    }
   ;
 
 argument_expression_list
-  : assignment_expression
-  | argument_expression_list non_code ',' non_code assignment_expression
+  : assignment_expression {
+      $$ = new std::vector<Expression *>();
+      $$->push_back($1);
+    }
+  | argument_expression_list non_code ',' non_code assignment_expression {
+      $$ = $1;
+      $$->push_back($5);
+    }
   ;
 
 unary_expression
-  : postfix_expression
-  | INC_OP non_code unary_expression
-  | DEC_OP non_code unary_expression
-  | unary_operator non_code cast_expression
+  : postfix_expression {
+      $$ = $1;
+    }
+  | INC_OP non_code unary_expression {
+      $$ = new IncUnaryExpr($3);
+    }
+  | DEC_OP non_code unary_expression {
+      $$ = new DecUnaryExpr($3);
+    }
+  | unary_operator non_code cast_expression {
+      $$ = new UnaryOpExpr($3, $1);
+    }
   | SIZEOF non_code unary_expression {
       //| SIZEOF non_code '(' non_code type_name non_code ')'
+      $$ = new SizeofExpr($3);
     }
-  | ALIGNOF non_code '(' non_code type_name non_code ')'
+  | ALIGNOF non_code '(' non_code type_name non_code ')' {
+      // TODO handle alignment later
+      $$ = NULL;
+    }
   ;
 
 unary_operator
-  : '&'
-  | '*'
-  | '+'
-  | '-'
-  | '~'
-  | '!'
+  : '&' { $$ = UnaryOpExpr::Op::REFERENCE; }
+  | '*' { $$ = UnaryOpExpr::Op::DEREFERENCE; }
+  | '+' { $$ = UnaryOpExpr::Op::POSITIVE; }
+  | '-' { $$ = UnaryOpExpr::Op::NEGATIVE; }
+  | '~' { $$ = UnaryOpExpr::Op::BIT_NEGATION; }
+  | '!' { $$ = UnaryOpExpr::Op::LOG_NEGATION; }
   ;
 
 cast_expression
-  : unary_expression
-  | '(' non_code type_name non_code ')' non_code cast_expression
+  : unary_expression {
+      $$ = new CastExpression($1);
+    }
+  | '(' non_code type_name non_code ')' non_code cast_expression {
+      $$ = $7;
+    }
+  ;
+
+multiplicative_operator
+  : '*' { $$ = MultExpression::Op::MULT; }
+  | '/' { $$ = MultExpression::Op::DIV; }
+  | '%' { $$ = MultExpression::Op::MOD; }
   ;
 
 multiplicative_expression
-  : cast_expression
-  | multiplicative_expression non_code '*' non_code cast_expression {
+  : cast_expression {
+      $$ = $1;
+    }
+  | multiplicative_expression non_code multiplicative_operator non_code cast_expression {
     check_space_arithmetic($2, $4);
+    $$ = new MultExpression($3, $1, $5);
   }
-  | multiplicative_expression non_code '/' non_code cast_expression {
-    check_space_arithmetic($2, $4);
-  }
-  | multiplicative_expression non_code '%' non_code cast_expression {
-    check_space_arithmetic($2, $4);
-  }
+  ;
+
+additive_operator
+  : '+' { $$ = AddExpression::Op::ADD; }
+  | '-' { $$ = AddExpression::Op::SUB; }
   ;
 
 additive_expression
-  : multiplicative_expression
-  | additive_expression non_code '+' non_code multiplicative_expression {
-    check_space_arithmetic($2, $4);
-  }
-  | additive_expression non_code '-' non_code multiplicative_expression {
-    check_space_arithmetic($2, $4);
-  }
+  : multiplicative_expression {
+      $$ = $1;
+    }
+  | additive_expression non_code additive_operator non_code multiplicative_expression {
+      check_space_arithmetic($2, $4);
+      $$ = new AddExpression($3, $1, $5);
+    }
+  ;
+
+shift_operator
+  : LEFT_OP { $$ = ShiftExpression::Op::LEFT; }
+  | RIGHT_OP { $$ = ShiftExpression::Op::RIGHT; }
   ;
 
 shift_expression
-  : additive_expression
-  | shift_expression non_code LEFT_OP non_code additive_expression {
+  : additive_expression {
+      $$ = $1;
+    }
+  | shift_expression non_code shift_operator non_code additive_expression {
     check_space_arithmetic($2, $4);
-  }
-  | shift_expression non_code RIGHT_OP non_code additive_expression {
-    check_space_arithmetic($2, $4);
+    $$ = new ShiftExpression($3, $1, $5);
   }
   ;
 
+relational_operator
+  : '<' { $$ = RelationalExpression::Op::LT; }
+  | '>' { $$ = RelationalExpression::Op::GT; }
+  | LE_OP { $$ = RelationalExpression::Op::LE; }
+  | GE_OP { $$ = RelationalExpression::Op::GE; }
+
 relational_expression
-  : shift_expression
-  | relational_expression non_code '<' non_code shift_expression {
-    check_space_arithmetic($2, $4);
-  }
-  | relational_expression non_code '>' non_code shift_expression {
-    check_space_arithmetic($2, $4);
-  }
-  | relational_expression non_code LE_OP non_code shift_expression {
-    check_space_arithmetic($2, $4);
-  }
-  | relational_expression non_code GE_OP non_code shift_expression {
-    check_space_arithmetic($2, $4);
-  }
+  : shift_expression {
+      $$ = $1;
+    }
+  | relational_expression non_code relational_operator non_code shift_expression {
+      check_space_arithmetic($2, $4);
+      $$ = new RelationalExpression($3, $1, $5);
+    }
+  ;
+
+equality_operation
+  : EQ_OP { $$ = EqualityExpression::Op::EQ; }
+  | NE_OP { $$ = EqualityExpression::Op::NEQ; }
   ;
 
 equality_expression
-  : relational_expression
-  | equality_expression non_code EQ_OP non_code relational_expression {
+  : relational_expression {
+      $$ = $1;
+    }
+  | equality_expression non_code equality_operation non_code relational_expression {
     check_space_arithmetic($2, $4);
-  }
-  | equality_expression non_code NE_OP non_code relational_expression {
-    check_space_arithmetic($2, $4);
+    $$ = new EqualityExpression($3, $1, $5);
   }
   ;
 
 and_expression
-  : equality_expression
+  : equality_expression {
+      $$ = $1;
+    }
   | and_expression non_code '&' non_code equality_expression {
-    check_space_arithmetic($2, $4);
-  }
+      check_space_arithmetic($2, $4);
+      $$ = new AndExpression($1, $5);
+    }
   ;
 
 exclusive_or_expression
-  : and_expression
+  : and_expression {
+      $$ = $1;
+    }
   | exclusive_or_expression non_code '^' non_code and_expression {
-    check_space_arithmetic($2, $4);
-  }
+      check_space_arithmetic($2, $4);
+      $$ = new XorExpression($1, $5);
+    }
   ;
 
 inclusive_or_expression
-  : exclusive_or_expression
+  : exclusive_or_expression {
+      $$ = $1;
+    }
   | inclusive_or_expression non_code '|' non_code exclusive_or_expression {
-    check_space_arithmetic($2, $4);
-  }
+      check_space_arithmetic($2, $4);
+      $$ = new OrExpression($1, $5);
+    }
   ;
 
 logical_and_expression
-  : inclusive_or_expression
+  : inclusive_or_expression {
+      $$ = $1;
+    }
   | logical_and_expression non_code AND_OP non_code inclusive_or_expression {
-    check_space_arithmetic($2, $4);
-  }
+      check_space_arithmetic($2, $4);
+      $$ = new LogAndExpression($1, $5);
+    }
   ;
 
 logical_or_expression
-  : logical_and_expression
+  : logical_and_expression {
+      $$ = $1;
+    }
   | logical_or_expression non_code OR_OP non_code logical_and_expression {
-    check_space_arithmetic($2, $4);
-  }
+      check_space_arithmetic($2, $4);
+      $$ = new LogOrExpression($1, $5);
+    }
   ;
 
 conditional_expression
-  : logical_or_expression
-  | logical_or_expression non_code '?' non_code expression non_code ':' non_code conditional_expression
+  : logical_or_expression {
+      $$ = $1;
+    }
+  | logical_or_expression non_code '?' non_code expression non_code ':' non_code conditional_expression {
+      $$ = new ConditionalExpression($1, $5, $9);
+    }
   ;
 
 assignment_expression
-  : conditional_expression
+  : conditional_expression {
+      $$ = $1;
+    }
   | unary_expression non_code assignment_operator non_code assignment_expression {
-    check_space_arithmetic($2, $4);
-  }
+      check_space_arithmetic($2, $4);
+      AssignmentExpression($3, $1, $5);
+    }
   ;
 
 assignment_operator
-  : '='
-  | MUL_ASSIGN
-  | DIV_ASSIGN
-  | MOD_ASSIGN
-  | ADD_ASSIGN
-  | SUB_ASSIGN
-  | LEFT_ASSIGN
-  | RIGHT_ASSIGN
-  | AND_ASSIGN
-  | XOR_ASSIGN
-  | OR_ASSIGN
+  : '=' { $$ = AssignmentExpression::Op::ASSIGN; }
+  | MUL_ASSIGN { $$ = AssignmentExpression::Op::MUL_ASSIGN; }
+  | DIV_ASSIGN { $$ = AssignmentExpression::Op::DIV_ASSIGN; }
+  | MOD_ASSIGN { $$ = AssignmentExpression::Op::MOD_ASSIGN; }
+  | ADD_ASSIGN { $$ = AssignmentExpression::Op::ADD_ASSIGN; }
+  | SUB_ASSIGN { $$ = AssignmentExpression::Op::SUB_ASSIGN; }
+  | LEFT_ASSIGN { $$ = AssignmentExpression::Op::LEFT_ASSIGN; }
+  | RIGHT_ASSIGN { $$ = AssignmentExpression::Op::RIGHT_ASSIGN; }
+  | AND_ASSIGN { $$ = AssignmentExpression::Op::AND_ASSIGN; }
+  | XOR_ASSIGN { $$ = AssignmentExpression::Op::XOR_ASSIGN; }
+  | OR_ASSIGN { $$ = AssignmentExpression::Op::OR_ASSIGN; }
   ;
 
 expression
-  : assignment_expression
-  | expression non_code ',' non_code assignment_expression
+  : assignment_expression {
+      $$ = new ComaExpression($1);
+    }
+  | expression non_code ',' non_code assignment_expression {
+      $$ = $1;
+      $$->expressions.push_back($5);
+    }
   ;
 
 constant_expression
-  : conditional_expression	/* with constraints */
+  : conditional_expression {	/* with constraints */
+      $$ = $1;
+    }
   ;
 
 declaration
@@ -294,22 +452,72 @@ declaration
   ;
 
 nontype_declaration_specifiers
-  : storage_class_specifier non_code declaration_specifiers
-  | storage_class_specifier
-  | type_qualifier non_code declaration_specifiers
-  | type_qualifier
-  | function_specifier non_code declaration_specifiers
-  | function_specifier
-  | alignment_specifier non_code declaration_specifiers
-  | alignment_specifier
+  : storage_class_specifier non_code declaration_specifiers {
+      $$ = $3;
+      $$->insert($$->begin(), $1);
+    }
+  | storage_class_specifier {
+      $$ = new std::vector<DeclarationSpecifier *>();
+      $$->push_back($1);
+    }
+  | type_qualifier non_code declaration_specifiers {
+      $$ = $3;
+      $$->insert($$->begin(), $1);
+    }
+  | type_qualifier {
+      $$ = new std::vector<DeclarationSpecifier *>();
+      $$->push_back($1);
+    }
+  | function_specifier non_code declaration_specifiers {
+      $$ = $3;
+      $$->insert($$->begin(), $1);
+    }
+  | function_specifier {
+      $$ = new std::vector<DeclarationSpecifier *>();
+      $$->push_back($1);
+    }
+  | alignment_specifier non_code declaration_specifiers {
+      $$ = $3;
+      $$->insert($$->begin(), $1);
+    }
+  | alignment_specifier {
+      $$ = new std::vector<DeclarationSpecifier *>();
+      $$->push_back($1);
+    }
   ;
 
 declaration_specifiers
-  : nontype_declaration_specifiers
-  | nontype_declaration_specifiers non_code type_specifier non_code nontype_declaration_specifiers
-  | type_specifier non_code nontype_declaration_specifiers
-  | nontype_declaration_specifiers non_code type_specifier
-  | type_specifier
+  : nontype_declaration_specifiers {
+      $$ = $1;
+    }
+  | nontype_declaration_specifiers non_code type_specifier non_code nontype_declaration_specifiers {
+      $$ = $1;
+
+      // Add the type specifier
+      $$->push_back($3);
+
+      // Add the second list of nontype specs
+      for (const auto& spec : *$5) {
+        $$->push_back(spec);
+      }
+      delete $5;
+    }
+  | type_specifier non_code nontype_declaration_specifiers {
+      $$ = $3;
+
+      // prepend the type spec
+      $$->insert($$->begin(), $1);
+    }
+  | nontype_declaration_specifiers non_code type_specifier {
+      $$ = $1;
+
+      // append the type spec
+      $$->push_back($3);
+    }
+  | type_specifier {
+      $$ = new std::vector<DeclarationSpecifier *>();
+      $$->push_back($1);
+    }
   ;
 
 init_declarator_list
@@ -348,32 +556,72 @@ init_declarator
   ;
 
 storage_class_specifier
-  : TYPEDEF/* identifiers must be flagged as TYPEDEF_NAME */
-  | EXTERN
-  | STATIC
-  | THREAD_LOCAL
-  | AUTO
-  | REGISTER
+  : TYPEDEF {/* identifiers must be flagged as TYPEDEF_NAME */
+      $$ = new DeclarationSpecifier(DeclarationSpecifier::Spec::TYPEDEF);
+    }
+  | EXTERN {
+      $$ = new DeclarationSpecifier(DeclarationSpecifier::Spec::EXTERN);
+    }
+  | STATIC {
+      $$ = new DeclarationSpecifier(DeclarationSpecifier::Spec::STATIC);
+    }
+  | THREAD_LOCAL {
+      $$ = new DeclarationSpecifier(DeclarationSpecifier::Spec::THREAD_LOCAL);
+    }
+  | AUTO {
+      $$ = new DeclarationSpecifier(DeclarationSpecifier::Spec::AUTO);
+    }
+  | REGISTER {
+      $$ = new DeclarationSpecifier(DeclarationSpecifier::Spec::REGISTER);
+    }
   ;
 
 type_specifier
-  : VOID
-  | CHAR
-  | SHORT
-  | INT
-  | LONG
-  | FLOAT
-  | DOUBLE
-  | SIGNED
-  | UNSIGNED
-  | BOOL
-  | COMPLEX
-  | IMAGINARY	  	/* non-mandated extension */
+  : VOID {
+      $$ = new DeclarationSpecifier(DeclarationSpecifier::Spec::VOID);
+    }
+  | CHAR {
+      $$ = new DeclarationSpecifier(DeclarationSpecifier::Spec::CHAR);
+    }
+  | SHORT {
+      $$ = new DeclarationSpecifier(DeclarationSpecifier::Spec::SHORT);
+    }
+  | INT {
+      $$ = new DeclarationSpecifier(DeclarationSpecifier::Spec::INT);
+    }
+  | LONG {
+      $$ = new DeclarationSpecifier(DeclarationSpecifier::Spec::LONG);
+    }
+  | FLOAT {
+      $$ = new DeclarationSpecifier(DeclarationSpecifier::Spec::FLOAT);
+    }
+  | DOUBLE {
+      $$ = new DeclarationSpecifier(DeclarationSpecifier::Spec::DOUBLE);
+    }
+  | SIGNED {
+      $$ = new DeclarationSpecifier(DeclarationSpecifier::Spec::SIGNED);
+    }
+  | UNSIGNED {
+      $$ = new DeclarationSpecifier(DeclarationSpecifier::Spec::UNSIGNED);
+    }
+  | BOOL {
+      $$ = new DeclarationSpecifier(DeclarationSpecifier::Spec::BOOL);
+    }
+  | COMPLEX {
+      $$ = new DeclarationSpecifier(DeclarationSpecifier::Spec::COMPLEX);
+    }
+  | IMAGINARY {	  	/* non-mandated extension */
+      $$ = new DeclarationSpecifier(DeclarationSpecifier::Spec::IMAGINARY);
+    }
   | atomic_type_specifier
   | struct_or_union_specifier
   | enum_specifier
-  | TYPEDEF_NAME		/* after it has been defined as such */
-  | IDENTIFIER /* Allow arbitrary ids to be used as types */
+  | TYPEDEF_NAME {		/* after it has been defined as such */
+      $$ = new DeclarationSpecifier(DeclarationSpecifier::Spec::USER_DEFINED);
+    }
+  | IDENTIFIER {/* Allow arbitrary ids to be used as types */
+      $$ = new DeclarationSpecifier(DeclarationSpecifier::Spec::USER_DEFINED);
+    }
   ;
 
 struct_or_union_specifier
@@ -399,16 +647,39 @@ struct_declaration
   ;
 
 type_qualifier_list
-  : type_qualifier non_code specifier_qualifier_list
-  | type_qualifier
+  : type_qualifier non_code specifier_qualifier_list {
+      $$ = $3;
+      $$->insert($$->begin(), $1);
+    }
+  | type_qualifier {
+      $$ = new std::vector<DeclarationSpecifier *>;
+      $$->push_back($1);
+    }
   ;
 
 specifier_qualifier_list
-  : type_specifier
-  | type_qualifier_list
-  | type_qualifier_list non_code type_specifier
-  | type_specifier non_code type_qualifier_list
+  : type_specifier {
+      $$ = new std::vector<DeclarationSpecifier *>();
+      $$->push_back($1);
+    }
+  | type_qualifier_list {
+      $$ = $1;
+    }
+  | type_qualifier_list non_code type_specifier {
+      $$ = $1;
+      $$->push_back($3);
+    }
+  | type_specifier non_code type_qualifier_list {
+      $$ = $3;
+      $$->insert($$->begin(), $1);
+    }
   | type_qualifier_list non_code type_specifier non_code type_qualifier_list {
+    $$ = $1;
+    $$->push_back($3);
+    for (const auto& spec : *$5) {
+      $$->push_back(spec);
+    }
+    delete $5;
   /*
   : type_specifier non_code specifier_qualifier_list {
     }
@@ -454,20 +725,38 @@ atomic_type_specifier
   ;
 
 type_qualifier
-  : CONST
-  | RESTRICT
-  | VOLATILE
-  | ATOMIC
+  : CONST {
+      $$ = new DeclarationSpecifier(DeclarationSpecifier::Spec::CONST);
+    }
+  | RESTRICT {
+      $$ = new DeclarationSpecifier(DeclarationSpecifier::Spec::RESTRICT);
+    }
+  | VOLATILE {
+      $$ = new DeclarationSpecifier(DeclarationSpecifier::Spec::VOLATILE);
+    }
+  | ATOMIC {
+      $$ = new DeclarationSpecifier(DeclarationSpecifier::Spec::ATOMIC);
+    }
   ;
 
 function_specifier
-  : INLINE
-  | NORETURN
+  : INLINE {
+      $$ = new DeclarationSpecifier(DeclarationSpecifier::Spec::INLINE);
+    }
+  | NORETURN {
+      $$ = new DeclarationSpecifier(DeclarationSpecifier::Spec::NORETURN);
+    }
   ;
 
 alignment_specifier
-  : ALIGNAS non_code '(' non_code type_name non_code ')'
-  | ALIGNAS non_code '(' non_code constant_expression non_code ')'
+  : ALIGNAS non_code '(' non_code type_name non_code ')' {
+      // TODO maybe actually do something with this, but how common is this?
+      $$ = new DeclarationSpecifier(DeclarationSpecifier::Spec::ALIGNAS);
+    }
+  | ALIGNAS non_code '(' non_code constant_expression non_code ')' {
+      // TODO maybe actually do something with this, but how common is this?
+      $$ = new DeclarationSpecifier(DeclarationSpecifier::Spec::ALIGNAS);
+    }
   ;
 
 declarator
@@ -495,10 +784,22 @@ direct_declarator
   ;
 
 pointer
-  : '*' non_code type_qualifier_list pointer
-  | '*' non_code type_qualifier_list
-  | '*' non_code pointer
-  | '*'
+  : '*' non_code type_qualifier_list pointer {
+      $$ = $4;
+      $$->qualifiers->push_back($3);
+    }
+  | '*' non_code type_qualifier_list {
+      $$ = new Pointer(new std::vector<std::vector<DeclarationSpecifier *> *>());
+      $$->qualifiers->push_back($3);
+    }
+  | '*' non_code pointer {
+      $$ = $3;
+      $$->qualifiers->push_back(new std::vector<DeclarationSpecifier *>());
+    }
+  | '*' {
+      $$ = new Pointer(new std::vector<std::vector<DeclarationSpecifier *> *>());
+      $$->qualifiers->push_back(new std::vector<DeclarationSpecifier *>());
+    }
   ;
 
 type_qualifier_list
@@ -595,104 +896,164 @@ static_assert_declaration
   ;
 
 statement
-  : labeled_statement
-  | compound_statement
-  | expression_statement
-  | selection_statement
-  | iteration_statement
-  | jump_statement
+  : labeled_statement {
+      $$ = $1;
+    }
+  | compound_statement {
+      $$ = $1;
+    }
+  | expression_statement {
+      $$ = $1;
+    }
+  | selection_statement {
+      $$ = $1;
+    }
+  | iteration_statement {
+      $$ = $1;
+    }
+  | jump_statement {
+      $$ = $1;
+    }
   ;
 
 labeled_statement
-  : IDENTIFIER non_code ':' non_code statement
-  | CASE constant_expression non_code ':' non_code statement
-  | DEFAULT non_code ':' non_code statement
+  : IDENTIFIER non_code ':' non_code statement {
+      $$ = new GotoLabelStatement($1, $5);
+    }
+  | CASE constant_expression non_code ':' non_code statement {
+      $$ = new CaseLabelStatement($2, $6);
+    }
+  | DEFAULT non_code ':' non_code statement {
+      $$ = new DefaultLabelStatement($5);
+    }
   ;
 
 compound_statement
-  : '{' non_code '}'
-  | '{' non_code block_item_list non_code '}'
+  : '{' non_code '}' {
+      $$ = new CompoundStatement(new std::vector<Statement_ *>());
+    }
+  | '{' non_code block_item_list non_code '}' {
+      $$ = new CompoundStatement($3);
+    }
   ;
 
 block_item_list
-  : block_item
-  | block_item_list non_code block_item
+  : block_item {
+      $$ = new std::vector<Statement_ *>();
+      $$->push_back($1);
+    }
+  | block_item_list non_code block_item {
+      $$ = $1;
+      $$->push_back($3);
+    }
   ;
 
 block_item
-  : declaration
-  | statement
+  : declaration {
+      // TODO handle declaration
+      $$ = NULL;
+    }
+  | statement {
+      $$ = $1;
+    }
   ;
 
 expression_statement
-  : non_code ';'
-  | expression non_code ';'
+  : non_code ';' {
+      $$ = new ExpressionStatement(NULL);
+    }
+  | expression non_code ';' {
+      $$ = new ExpressionStatement($1);
+    }
   ;
 
 selection_statement
-  : IF non_code '(' expression ')' non_code statement non_code ELSE non_code statement {
+  : IF non_code '(' non_code expression non_code ')' non_code statement non_code ELSE non_code statement {
     check_control_flow_spacing($2);
+    $$ = new IfStatement($5, $9, $13);
     delete $2;
     delete $6;
     delete $8;
     delete $10;
   }
-  | IF non_code '(' expression ')' non_code statement {
+  | IF non_code '(' non_code expression non_code ')' non_code statement {
     check_control_flow_spacing($2);
+    $$ = new IfStatement($5, $9, NULL);
     delete $2;
     delete $6;
   }
-  | SWITCH non_code '(' non_code expression non_code ')' non_code statement
+  | SWITCH non_code '(' non_code expression non_code ')' non_code statement {
+      $$ = new CaseLabelStatement($5, $9);
+    }
   ;
 
 iteration_statement
   : WHILE non_code '(' non_code expression non_code ')' non_code statement {
     check_control_flow_spacing($2);
+    $$ = new WhileStatement($5, $9, WhileStatement::Type::WHILE);
     delete $2;
     delete $6;
   }
   | DO non_code statement non_code WHILE non_code '(' non_code expression non_code ')' non_code ';' {
     // TODO check control flow spacing here
+    $$ = new WhileStatement($9, $3, WhileStatement::Type::DO_WHILE);
   }
   | FOR non_code '(' non_code expression_statement non_code expression_statement non_code ')' non_code statement {
     check_control_flow_spacing($2);
+    $$ = new ForStatement($5, static_cast<ExpressionStatement *>($7)->expr, NULL, $11);
     delete $2;
     // TODO add more indentation between statements
   }
   | FOR non_code '(' non_code expression_statement non_code expression_statement non_code expression non_code ')' non_code statement {
     check_control_flow_spacing($2);
+    $$ = new ForStatement($5, static_cast<ExpressionStatement *>($7)->expr, $9, $13);
     delete $2;
     // TODO add more indentation between statements
   }
   | FOR non_code '(' non_code declaration non_code expression_statement non_code ')' non_code statement {
     check_control_flow_spacing($2);
+    // TODO handle declaration
+    $$ = new ForStatement(NULL, static_cast<ExpressionStatement *>($7)->expr, NULL, $11);
     delete $2;
     // TODO add more indentation between statements
   }
   | FOR non_code '(' non_code declaration non_code expression_statement non_code expression non_code ')' non_code statement {
     check_control_flow_spacing($2);
+    // TODO handle declaration
+    $$ = new ForStatement(NULL, static_cast<ExpressionStatement *>($7)->expr, $9, $13);
     delete $2;
     // TODO add more indentation between statements
   }
   ;
 
 jump_statement
-  : GOTO non_code IDENTIFIER non_code ';'
-  | CONTINUE non_code ';'
-  | BREAK non_code ';'
-  | RETURN non_code ';'
-  | RETURN non_code expression non_code ';'
+  : GOTO non_code IDENTIFIER non_code ';' {
+      $$ = new GotoStatement($3);
+    }
+  | CONTINUE non_code ';' {
+      $$ = new JumpStatement(JumpStatement::Type::CONTINUE);
+    }
+  | BREAK non_code ';' {
+      $$ = new JumpStatement(JumpStatement::Type::BREAK);
+    }
+  | RETURN non_code ';' {
+      $$ = new ReturnStatement(NULL);
+    }
+  | RETURN non_code expression non_code ';' {
+      $$ = new ReturnStatement($3);
+    }
   ;
 
 translation_unit
   : {
       // Create a new translation unit
-      $$ = new TranslationUnit();
+      tu = new TranslationUnit();
+      $$ = tu;
     }
   | translation_unit non_code external_declaration {
       // Add the new declaration to the current translation unit
       // TODO add the non_code as well
-      $$ = $1->add_declaration(NULL);
+      $$ = $1->add_declaration($3);
     }
   ;
 
@@ -714,7 +1075,7 @@ external_declaration
       body[strlen(body)-1] = '\0';
       check_constant_body(body, @1.first_line-1);
 
-      $$ = new ExternalDeclaration(new PoundDefine());
+      $$ = new ExternalDeclaration(new PoundDefine($1, body));
     }
   | INCLUDE non_code STRING_LITERAL {
       std::size_t len = strlen($3);
@@ -725,35 +1086,37 @@ external_declaration
       include_list.emplace_back(true, $3, @1.first_line-1);
       free($2);
 
-      $$ = new ExternalDeclaration(new PoundInclude());
+      $$ = new ExternalDeclaration(new PoundInclude($3+1, true));
     }
   | INCLUDE non_code GLOBAL_INCLUDE {
       include_list.emplace_back(false, $3, @1.first_line-1);
       free($2);
 
-      $$ = new ExternalDeclaration(new PoundInclude());
+      $$ = new ExternalDeclaration(new PoundInclude($3+1, false));
     }
   | IFNDEF non_code IDENTIFIER {
       define_list.emplace_back(DefineType::IFNDEF, $3, @1.first_line-1);
       free($2);
 
-      $$ = new ExternalDeclaration(new PoundIfNDef());
+      $$ = new ExternalDeclaration(new PoundIfNDef($3));
     }
   | IFNDEF non_code I_CONSTANT {
       free($2);
 
-      $$ = new ExternalDeclaration(new PoundIfNDef());
+      // TODO handle int constants
+      $$ = new ExternalDeclaration(new PoundIfNDef("TODO"));
     }
   | IFDEF non_code IDENTIFIER {
       define_list.emplace_back(DefineType::IFDEF, $3, @1.first_line-1);
       free($2);
 
-      $$ = new ExternalDeclaration(new PoundIfDef());
+      $$ = new ExternalDeclaration(new PoundIfDef($3));
     }
   | IFDEF non_code I_CONSTANT {
       free($2);
 
-      $$ = new ExternalDeclaration(new PoundIfDef());
+      // TODO handle int constants
+      $$ = new ExternalDeclaration(new PoundIfDef("TODO"));
     }
   | ENDIF {
       define_list.emplace_back(DefineType::ENDIF, "", @1.first_line-1);
@@ -764,19 +1127,15 @@ external_declaration
 
 function_definition
   : declaration_specifiers non_code declarator non_code declaration_list {
-      //printf("start function\n");
       in_function = true;
     } non_code compound_statement {
-      //printf("end function\n");
       in_function = false;
 
       $$ = new FunctionDefinition();
     }
   | declaration_specifiers non_code declarator {
-      //printf("start function\n");
       in_function = true;
     } non_code compound_statement {
-      //printf("end function\n");
       in_function = false;
       delete $2;
       delete $5;

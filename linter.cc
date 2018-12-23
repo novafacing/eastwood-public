@@ -31,6 +31,7 @@ std::vector<Error> error_list;
 std::vector<Include> include_list;
 std::vector<Define> define_list;
 std::vector<Statement> statement_list;
+TranslationUnit * tu;
 
 std::vector<Error> check_variable(Declarator * decl) {
   std::regex local_regex{R"([a-z][a-z_]*)"};
