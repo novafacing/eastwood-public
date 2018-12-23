@@ -222,6 +222,22 @@ void check_constant_name(std::string id, int lineno) {
   }
 }
 
+void check_for_tabs(std::vector<std::string> file_lines) {
+  int lineno = 0;
+  for (auto& line : file_lines) {
+    if (line.back() == ' ' || line.back() == '\t') {
+      error_list.emplace_back(Rule::R_3_E, "Trailing whitespace is not allowed", lineno);
+    }
+
+    for (char& c : line) {
+      if (c == '\t') {
+        error_list.emplace_back(Rule::R_11_A, "Tabs should not be used", lineno);
+      }
+    }
+    lineno++;
+  }
+}
+
 std::vector<std::string> check_for_errors(std::string filepath) {
   error_list.clear();                 //CONNOR ADDED
   include_list.clear();
@@ -229,6 +245,15 @@ std::vector<std::string> check_for_errors(std::string filepath) {
   statement_list.clear();
   
   file_to_check = fs::path(filepath);
+
+  if (std::string ext = file_to_check.extension(); ext == ".c") {
+    linted_file_type = FileType::C_SOURCE;
+  } else if (ext == ".h") {
+    linted_file_type = FileType::C_HEADER;
+  } else {
+    std::cout << "Unsupported file type" << ext << "\n";
+    exit(1);
+  }
 
   std::vector<std::string> file_lines;
   std::string line;
@@ -240,6 +265,7 @@ std::vector<std::string> check_for_errors(std::string filepath) {
 
   check_headers();
   check_header_guard();
+  check_for_tabs(file_lines);
   return file_lines;
 }
 
@@ -250,18 +276,6 @@ std::vector<Error> get_errors() {
 #ifndef TESTING
 int main(int argc, char **argv) {
   if (argc == 1) {
-    exit(1);
-  }
-
-  // Create a path object to the file being parsed
-  file_to_check = fs::path(argv[1]);
-
-  if (std::string ext = file_to_check.extension(); ext == ".c") {
-    linted_file_type = FileType::C_SOURCE;
-  } else if (ext == ".h") {
-    linted_file_type = FileType::C_HEADER;
-  } else {
-    std::cout << "Unsupported file type" << ext << "\n";
     exit(1);
   }
 
