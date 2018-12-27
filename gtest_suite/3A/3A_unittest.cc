@@ -55,17 +55,4 @@ TEST(ThreeATest, MixedIncorrect) {
   EXPECT_TRUE(execute_test_3A(filepath));
 }
 
-TEST(ThreeATest, TernaryCorrect) {
-  std::string filepath = "./3A_testfile_6.c";
-
-  EXPECT_FALSE(execute_test_3A(filepath));
-}
-
-TEST(ThreeATest, TernaryIncorrect) {
-  std::string filepath = "./3A_testfile_7.c";
-
-  EXPECT_TRUE(execute_test_3A(filepath));
-}
-
-
 }  // namespace
