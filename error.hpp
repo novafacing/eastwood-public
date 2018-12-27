@@ -76,10 +76,10 @@ class Error {
   inline Error(Rule rule, std::string msg, std::uint64_t line) : rule(rule), msg(msg), line(line) {};
 
   void print(void) const {
-    std::cout << "[" << rule_codes.at(rule) << " at line: " << line << "] " << msg << "\n";
+    std::cout << "[" << rule_codes.at(rule) << " at line: " << (line + 1) << "] " << msg << "\n";
   }
   void print(const std::vector<std::string>& file_lines) const {
-    std::cout << "[" << rule_codes.at(rule) << " at line: " << line << "] " << msg << "\n";
+    std::cout << "[" << rule_codes.at(rule) << " at line: " << (line + 1) << "] " << msg << "\n";
     if (line < file_lines.size()) {
       std::cout << file_lines[line] << "\n";
     }
