@@ -1175,8 +1175,8 @@ declaration_list
 non_code
   : non_code SPACE {$1->add(true); $$ = $1;}
   | non_code TAB {$1->add(false); $$ = $1;}
-  | non_code SL_COMMENT { printf("single liner\n"); /* TODO use comments */ $$ = $1;}
-  | non_code ML_COMMENT { printf("double liner\n"); /* TODO use comments */ $$ = $1;}
+  | non_code SL_COMMENT { /* TODO use comments */ $$ = $1;}
+  | non_code ML_COMMENT { /* TODO use comments */ $$ = $1;}
   | {$$ = new Indent();}
   ;
 
