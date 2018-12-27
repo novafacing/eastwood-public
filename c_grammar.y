@@ -163,12 +163,16 @@ string
   ;
 
 generic_selection
-  : GENERIC non_code '(' non_code assignment_expression non_code ',' non_code generic_assoc_list non_code ')'
+  : GENERIC non_code '(' non_code assignment_expression non_code ',' non_code generic_assoc_list non_code ')' {
+      check_internal_spacing($6);
+    }
   ;
 
 generic_assoc_list
   : generic_association
-  | generic_assoc_list non_code ',' non_code generic_association
+  | generic_assoc_list non_code ',' non_code generic_association {
+      check_internal_spacing($4);
+    }
   ;
 
 generic_association
@@ -215,6 +219,7 @@ argument_expression_list
       $$->push_back($1);
     }
   | argument_expression_list non_code ',' non_code assignment_expression {
+      check_internal_spacing($4);
       $$ = $1;
       $$->push_back($5);
     }
@@ -426,6 +431,7 @@ expression
       $$ = new ComaExpression($1);
     }
   | expression non_code ',' non_code assignment_expression {
+      check_internal_spacing($4);
       $$ = $1;
       $$->expressions.push_back($5);
     }
@@ -809,13 +815,17 @@ type_qualifier_list
 
 
 parameter_type_list
-  : parameter_list non_code ',' non_code ELLIPSIS
+  : parameter_list non_code ',' non_code ELLIPSIS {
+      check_internal_spacing($4);
+    }
   | parameter_list
   ;
 
 parameter_list
   : parameter_declaration
-  | parameter_list non_code ',' non_code parameter_declaration
+  | parameter_list non_code ',' non_code parameter_declaration {
+      check_internal_spacing($4);
+    }
   ;
 
 parameter_declaration
@@ -826,7 +836,9 @@ parameter_declaration
 
 identifier_list
   : IDENTIFIER
-  | identifier_list non_code ',' non_code IDENTIFIER
+  | identifier_list non_code ',' non_code IDENTIFIER {
+      check_internal_spacing($4);
+    }
   ;
 
 type_name
@@ -892,7 +904,9 @@ designator
   ;
 
 static_assert_declaration
-  : STATIC_ASSERT non_code '(' non_code constant_expression non_code ',' non_code STRING_LITERAL non_code ')' non_code ';'
+  : STATIC_ASSERT non_code '(' non_code constant_expression non_code ',' non_code STRING_LITERAL non_code ')' non_code ';' {
+      check_internal_spacing($6);
+    }
   ;
 
 statement
@@ -997,6 +1011,7 @@ iteration_statement
   | DO non_code statement non_code WHILE non_code '(' non_code expression non_code ')' non_code ';' {
     check_control_flow_spacing($2);
     check_control_flow_spacing($4);
+    // TODO 4C check that $4 doesn't have a newline
     check_control_flow_spacing($6);
     $$ = new WhileStatement($9, $3, WhileStatement::Type::DO_WHILE);
   }
@@ -1008,12 +1023,16 @@ iteration_statement
   }
   | FOR non_code '(' non_code expression_statement non_code expression_statement non_code expression non_code ')' non_code statement {
     check_control_flow_spacing($2);
+    check_internal_spacing($6);
+    check_internal_spacing($8);
     $$ = new ForStatement($5, static_cast<ExpressionStatement *>($7)->expr, $9, $13);
     delete $2;
     // TODO add more indentation between statements
   }
   | FOR non_code '(' non_code declaration non_code expression_statement non_code ')' non_code statement {
     check_control_flow_spacing($2);
+    check_internal_spacing($6);
+    check_internal_spacing($8);
     // TODO handle declaration
     $$ = new ForStatement(NULL, static_cast<ExpressionStatement *>($7)->expr, NULL, $11);
     delete $2;
@@ -1021,6 +1040,8 @@ iteration_statement
   }
   | FOR non_code '(' non_code declaration non_code expression_statement non_code expression non_code ')' non_code statement {
     check_control_flow_spacing($2);
+    check_internal_spacing($6);
+    check_internal_spacing($8);
     // TODO handle declaration
     $$ = new ForStatement(NULL, static_cast<ExpressionStatement *>($7)->expr, $9, $13);
     delete $2;

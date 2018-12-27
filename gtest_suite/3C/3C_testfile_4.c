@@ -5,7 +5,7 @@ int main(void) {
   int b = 6;
   int c = 12;
 
-  for(int i = (a, b); i < c; i = (b, c)) {
+  for(int i = (a,b); i < c; i = (b, c)) {
     printf("%d,%f,%d\n", (a, c), 3.2, 14);
   }
 
