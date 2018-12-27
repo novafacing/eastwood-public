@@ -995,7 +995,9 @@ iteration_statement
     delete $6;
   }
   | DO non_code statement non_code WHILE non_code '(' non_code expression non_code ')' non_code ';' {
-    // TODO check control flow spacing here
+    check_control_flow_spacing($2);
+    check_control_flow_spacing($4);
+    check_control_flow_spacing($6);
     $$ = new WhileStatement($9, $3, WhileStatement::Type::DO_WHILE);
   }
   | FOR non_code '(' non_code expression_statement non_code expression_statement non_code ')' non_code statement {
@@ -1152,8 +1154,8 @@ declaration_list
 non_code
   : non_code SPACE {$1->add(true); $$ = $1;}
   | non_code TAB {$1->add(false); $$ = $1;}
-  | non_code SL_COMMENT { /* TODO use comments */ $$ = $1;}
-  | non_code ML_COMMENT { /* TODO use comments */ $$ = $1;}
+  | non_code SL_COMMENT { printf("single liner\n"); /* TODO use comments */ $$ = $1;}
+  | non_code ML_COMMENT { printf("double liner\n"); /* TODO use comments */ $$ = $1;}
   | {$$ = new Indent();}
   ;
 
