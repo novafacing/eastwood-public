@@ -69,6 +69,12 @@ std::vector<Error> check_global_variable(Declarator * decl) {
   return errors;
 }
 
+void check_internal_spacing(Indent * indent) {
+  if (!indent->single_space()) {
+    error_list.emplace_back(Rule::R_3_C, "");
+  }
+}
+
 void check_operation_spacing(Indent * indent) {
   if (!indent->single_space()) {
     error_list.emplace_back(Rule::R_3_B, "");
