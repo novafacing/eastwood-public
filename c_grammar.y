@@ -240,12 +240,10 @@ unary_expression
     }
   | SIZEOF non_code unary_expression {
       $$ = new SizeofExpr($3);
-      /*
     }
-  | SIZEOF non_code '(' non_code type_name non_code ')' {
+  | SIZEOF non_code '(' non_code non_user_def_type_specifier non_code ')' {
       // TODO 
       $$ = new SizeofExpr(new TypeExpression(NULL));
-      */
   }
   | ALIGNOF non_code '(' non_code non_user_def_type_specifier non_code ')' {
       // TODO handle alignment later
@@ -1113,6 +1111,13 @@ define
     }
   ;
 
+cond_def
+  : IFDEF {
+    }
+  | IFNDEF {
+    }
+  ;
+
 external_declaration
   : function_definition {
       statement_list.emplace_back(StatementType::OTHER);
@@ -1149,8 +1154,14 @@ external_declaration
       $$ = new ExternalDeclaration(new PoundInclude($3+1, true));
     }
   | INCLUDE non_code GLOBAL_INCLUDE {
-  }
-  | IFDEF non_code I_CONSTANT {
+    }
+  | cond_def non_code IDENTIFIER {
+      free($2);
+
+      // TODO handle int constants
+      $$ = new ExternalDeclaration(new PoundIfDef("TODO"));
+    }
+  | cond_def non_code I_CONSTANT {
       free($2);
 
       // TODO handle int constants
