@@ -84,9 +84,9 @@
 %type <declarator> direct_declarator
 %type <declarator> declarator
 %type <indent> non_code
-%type <translation_unit> translation_unit
+%type <translation_unit> translation_unit translation_unit_no_trailing_noncode
 %type <external_declaration> external_declaration
-%type <declaration_specifier> storage_class_specifier function_specifier alignment_specifier type_qualifier type_specifier
+%type <declaration_specifier> storage_class_specifier function_specifier alignment_specifier type_qualifier type_specifier non_user_def_type_specifier
 %type <declaration_specifiers> declaration_specifiers nontype_declaration_specifiers type_qualifier_list specifier_qualifier_list
 %type <pointer> pointer
 %type <chars> constant string
@@ -239,9 +239,12 @@ unary_expression
       $$ = new UnaryOpExpr($3, $1);
     }
   | SIZEOF non_code unary_expression {
-      //| SIZEOF non_code '(' non_code type_name non_code ')'
       $$ = new SizeofExpr($3);
     }
+  | SIZEOF non_code '(' non_code type_name non_code ')' {
+      // TODO 
+      $$ = new SizeofExpr(new TypeExpression(NULL));
+  }
   | ALIGNOF non_code '(' non_code type_name non_code ')' {
       // TODO handle alignment later
       $$ = NULL;
@@ -582,7 +585,7 @@ storage_class_specifier
     }
   ;
 
-type_specifier
+non_user_def_type_specifier
   : VOID {
       $$ = new DeclarationSpecifier(DeclarationSpecifier::Spec::VOID);
     }
@@ -625,6 +628,12 @@ type_specifier
   | TYPEDEF_NAME {		/* after it has been defined as such */
       $$ = new DeclarationSpecifier(DeclarationSpecifier::Spec::USER_DEFINED);
     }
+  ;
+
+type_specifier
+  : non_user_def_type_specifier {
+      $$ = $1;
+  }
   | IDENTIFIER {/* Allow arbitrary ids to be used as types */
       $$ = new DeclarationSpecifier(DeclarationSpecifier::Spec::USER_DEFINED);
     }
@@ -654,6 +663,7 @@ struct_declaration
 
 type_qualifier_list
   : type_qualifier non_code specifier_qualifier_list {
+      // TODO should the rightmost nonterminal be a type_qual_list???
       $$ = $3;
       $$->insert($$->begin(), $1);
     }
@@ -1067,16 +1077,22 @@ jump_statement
     }
   ;
 
-translation_unit
+translation_unit_no_trailing_noncode
   : {
       // Create a new translation unit
       tu = new TranslationUnit();
       $$ = tu;
     }
-  | translation_unit non_code external_declaration {
+  | translation_unit_no_trailing_noncode non_code external_declaration {
       // Add the new declaration to the current translation unit
       // TODO add the non_code as well
       $$ = $1->add_declaration($3);
+    }
+  ;
+
+translation_unit
+  : translation_unit_no_trailing_noncode non_code {
+      $$ = $1;
     }
   ;
 
@@ -1112,29 +1128,7 @@ external_declaration
       $$ = new ExternalDeclaration(new PoundInclude($3+1, true));
     }
   | INCLUDE non_code GLOBAL_INCLUDE {
-      include_list.emplace_back(false, $3, @1.first_line-1);
-      free($2);
-
-      $$ = new ExternalDeclaration(new PoundInclude($3+1, false));
-    }
-  | IFNDEF non_code IDENTIFIER {
-      define_list.emplace_back(DefineType::IFNDEF, $3, @1.first_line-1);
-      free($2);
-
-      $$ = new ExternalDeclaration(new PoundIfNDef($3));
-    }
-  | IFNDEF non_code I_CONSTANT {
-      free($2);
-
-      // TODO handle int constants
-      $$ = new ExternalDeclaration(new PoundIfNDef("TODO"));
-    }
-  | IFDEF non_code IDENTIFIER {
-      define_list.emplace_back(DefineType::IFDEF, $3, @1.first_line-1);
-      free($2);
-
-      $$ = new ExternalDeclaration(new PoundIfDef($3));
-    }
+  }
   | IFDEF non_code I_CONSTANT {
       free($2);
 

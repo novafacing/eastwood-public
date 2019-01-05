@@ -159,6 +159,11 @@ struct UnaryOpExpr : UnaryExpression {
   UnaryOpExpr(Expression * expr, Op op) : UnaryExpression(expr), op(op) {}
 };
 
+struct TypeExpression : Expression {
+  std::string * type;
+  TypeExpression(std::string * type) : type(type) {}
+};
+
 struct SizeofExpr : UnaryExpression {
   SizeofExpr(Expression * expr) : UnaryExpression(expr) {}
 };
@@ -482,6 +487,12 @@ struct Declarator {
   inline explicit Declarator(std::string name) : name(name) { }
   inline explicit Declarator(std::string name, Pointer * pointer) :
     name(name), pointer(pointer) { }
+};
+
+struct DirectDeclarator {
+};
+
+struct ArrayDeclarator {
 };
 
 struct FunctionDefinition {
