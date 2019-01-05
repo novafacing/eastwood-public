@@ -85,7 +85,7 @@
 %type <declarator> declarator
 %type <indent> non_code
 %type <translation_unit> translation_unit translation_unit_no_trailing_noncode
-%type <external_declaration> external_declaration
+%type <external_declaration> external_declaration define
 %type <declaration_specifier> storage_class_specifier function_specifier alignment_specifier type_qualifier type_specifier non_user_def_type_specifier
 %type <declaration_specifiers> declaration_specifiers nontype_declaration_specifiers type_qualifier_list specifier_qualifier_list
 %type <pointer> pointer
@@ -240,12 +240,14 @@ unary_expression
     }
   | SIZEOF non_code unary_expression {
       $$ = new SizeofExpr($3);
+      /*
     }
   | SIZEOF non_code '(' non_code type_name non_code ')' {
       // TODO 
       $$ = new SizeofExpr(new TypeExpression(NULL));
+      */
   }
-  | ALIGNOF non_code '(' non_code type_name non_code ')' {
+  | ALIGNOF non_code '(' non_code non_user_def_type_specifier non_code ')' {
       // TODO handle alignment later
       $$ = NULL;
     }
@@ -980,6 +982,9 @@ block_item
   | statement {
       $$ = $1;
     }
+  | define {
+      $$ = NULL;
+    }
   ;
 
 expression_statement
@@ -1096,6 +1101,18 @@ translation_unit
     }
   ;
 
+define
+  : DEFINE_ID DEFINE_BODY {
+      define_list.emplace_back(DefineType::DEFINE, std::string($1), @1.first_line-1);
+      check_constant_name(std::string($1), @1.first_line-1);
+      char * body = $2;
+      body[strlen(body)-1] = '\0';
+      check_constant_body(body, @1.first_line-1);
+
+      $$ = new ExternalDeclaration(new PoundDefine($1, body));
+    }
+  ;
+
 external_declaration
   : function_definition {
       statement_list.emplace_back(StatementType::OTHER);
@@ -1107,7 +1124,10 @@ external_declaration
 
       $$ = new ExternalDeclaration($1);
     }
-  | DEFINE_ID DEFINE_BODY {
+  | define {
+    $$ = $1;
+    /*
+  DEFINE_ID DEFINE_BODY {
       define_list.emplace_back(DefineType::DEFINE, std::string($1), @1.first_line-1);
       check_constant_name(std::string($1), @1.first_line-1);
       char * body = $2;
@@ -1115,6 +1135,7 @@ external_declaration
       check_constant_body(body, @1.first_line-1);
 
       $$ = new ExternalDeclaration(new PoundDefine($1, body));
+    */
     }
   | INCLUDE non_code STRING_LITERAL {
       std::size_t len = strlen($3);
