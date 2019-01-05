@@ -776,7 +776,9 @@ alignment_specifier
   ;
 
 declarator
-  : pointer non_code direct_declarator
+  : pointer non_code direct_declarator {
+      $$ = $3;
+    }
   | direct_declarator
   ;
 
