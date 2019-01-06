@@ -646,18 +646,32 @@ struct TranslationUnit : Printable {
   /*
    * This is a list of declarations and non_code blocks, which make up the file
    */
-  std::vector<std::variant<ExternalDeclaration *>> decls;
+  std::vector<ExternalDeclaration *> decls;
+  std::vector<NonCode *> non_codes;
+
   TranslationUnit* add_declaration(ExternalDeclaration * decl) {
     decls.push_back(decl);
     return this;
   }
+
+  TranslationUnit * add_non_code(NonCode * non_code) {
+    non_codes.push_back(non_code);
+    return this;
+  }
+
   void print(void) const {
     for (const auto& decl : decls) {
-      if (std::holds_alternative<ExternalDeclaration *>(decl)) {
-        std::get<ExternalDeclaration *>(decl)->print();
-      }
+      decl->print();
     }
   }
+
+  void dump_non_code(void) const {
+    for (const auto& nc : non_codes) {
+      for (const auto& cm : nc->comments) {
+        std::cout << cm << "\n";
+      }
+    }
+  };
 };
 
 #endif  // NODES_HPP
