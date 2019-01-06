@@ -121,10 +121,12 @@ struct Define {
     type(type), identifier(identifier), line(line) {}
 };
 
+/*
 struct Type {
   bool is_alias;
   Type(bool is_alias = false) : is_alias(is_alias) {}
 };
+*/
 
 enum class StatementType {
   CONSTANT_DEFINITION,
@@ -140,6 +142,8 @@ struct Statement {
 };
 
 struct Expression {
+  virtual void print(void) {
+  }
 };
 
 struct PrimaryExpression : Expression {
@@ -153,6 +157,10 @@ struct PrimaryExpression : Expression {
   std::string expr;
 
   PrimaryExpression(Type type, std::string expr) : type(type), expr(expr) {}
+
+  virtual void print(void) {
+    std::cout << expr;
+  }
 };
 
 struct ParenExpression : Expression {
@@ -233,6 +241,12 @@ struct BinaryExpression : Expression{
   Expression * right;
   BinaryExpression(Expression * left, Expression * right) : left(left),
     right(right) {}
+
+  virtual void print(void) {
+    left->print();
+    std::cout << " + ";
+    right->print();
+  }
 };
 
 struct CastExpression : Expression {
@@ -327,6 +341,13 @@ struct ComaExpression : Expression {
   ComaExpression(Expression * expr) {
     expressions.push_back(expr);
   }
+  virtual void print(void) {
+    expressions[0]->print();
+    for (std::size_t i = 1; i < expressions.size(); i++) {
+      std::cout << ", ";
+      expressions[i]->print();
+    }
+  }
 };
 
 struct AssignmentExpression : BinaryExpression {
@@ -345,6 +366,11 @@ struct AssignmentExpression : BinaryExpression {
   } op;
   AssignmentExpression(Op op, Expression * left, Expression * right) :
     BinaryExpression(left, right), op(op) {}
+  virtual void print(void) {
+    left->print();
+    std::cout << " = ";
+    right->print();
+  }
 };
 
 struct DeclarationSpecifier {
@@ -541,6 +567,7 @@ struct Pointer {
     qualifiers(qualifiers) {}
 };
 
+/*
 struct Declarator {
   std::string name;
   Pointer * pointer;
@@ -548,17 +575,78 @@ struct Declarator {
   inline explicit Declarator(std::string name, Pointer * pointer) :
     name(name), pointer(pointer) { }
 };
+*/
 
-struct DirectDeclarator {
+struct PostfixDeclarator {
+  virtual ~PostfixDeclarator() {}
 };
 
-struct ArrayDeclarator {
+struct ArrayDeclarator : PostfixDeclarator {
+  bool is_static;
+  std::vector<DeclarationSpecifier *> * type_qual_list;
+  Expression * assignment;
+
+  ArrayDeclarator(bool is_static,
+                  std::vector<DeclarationSpecifier *> * type_qual_list,
+                  Expression * assignment) : is_static(is_static),
+    type_qual_list(type_qual_list), assignment(assignment) { }
 };
 
-struct FunctionDefinition {
+struct FunctionParamDeclarator : PostfixDeclarator {
 };
 
-struct Declaration {
+struct FunctionPointerDeclarator : PostfixDeclarator {
+};
+
+struct IdentifierDeclarator : PostfixDeclarator {
+  std::string name;
+  IdentifierDeclarator(std::string name) : name(name) {}
+};
+
+struct Declarator {
+  std::vector<PostfixDeclarator *> * postfix_declarators;
+  Pointer * pointer;
+  std::string name;
+  bool abstract;
+
+  Declarator(std::vector<PostfixDeclarator *> * postfix_declarators,
+  Pointer * pointer) : postfix_declarators(postfix_declarators), pointer(pointer)
+  {
+    PostfixDeclarator * decl = postfix_declarators->front();
+    auto id = dynamic_cast<IdentifierDeclarator *>(decl);
+    if (id != NULL) {
+      name = id->name;
+      abstract = false;
+    } else {
+      abstract = true;
+    }
+  }
+};
+
+struct TypeName {
+  std::vector<DeclarationSpecifier *> * spec_qual_list;
+  Declarator * abstract_decl;
+
+  TypeName(std::vector<DeclarationSpecifier *> * spec_qual_list,
+    Declarator * abstract_decl) : spec_qual_list(spec_qual_list),
+    abstract_decl(abstract_decl) {}
+};
+
+struct ExternalDeclaration : Printable {
+//  std::size_t line;
+// ExternalDeclaration(std::size_t line) {
+//
+//  }
+  virtual void print(void) const {
+    std::cout << "Not supported\n";
+  };
+};
+
+struct FunctionDefinition : ExternalDeclaration {
+
+};
+
+struct Declaration : ExternalDeclaration {
   std::vector<DeclarationSpecifier *> * decl_specs;
 
   Declaration * add_spec(DeclarationSpecifier * spec) {
@@ -567,7 +655,7 @@ struct Declaration {
   }
 };
 
-struct PoundInclude : Printable {
+struct PoundInclude : ExternalDeclaration {
   std::string include;
   bool local;
   PoundInclude(std::string include, bool local) : include(include),
@@ -579,7 +667,7 @@ struct PoundInclude : Printable {
   }
 };
 
-struct PoundDefine : Printable {
+struct PoundDefine : ExternalDeclaration {
   std::string id;
   std::string body;
   PoundDefine(std::string id, std::string body) : id(id), body(body) {}
@@ -589,7 +677,7 @@ struct PoundDefine : Printable {
   }
 };
 
-struct PoundIfDef : Printable {
+struct PoundIfDef : ExternalDeclaration {
   std::string id;
   PoundIfDef(std::string id) : id(id) {}
 
@@ -598,7 +686,7 @@ struct PoundIfDef : Printable {
   }
 };
 
-struct PoundIfNDef : Printable {
+struct PoundIfNDef : ExternalDeclaration {
   std::string id;
   PoundIfNDef(std::string id) : id(id) {}
 
@@ -607,20 +695,19 @@ struct PoundIfNDef : Printable {
   }
 };
 
-struct PoundEndIf : Printable {
+struct PoundEndIf : ExternalDeclaration {
   void print(void) const {
     std::cout << "#endif\n";
   }
 };
 
+/*
 struct ExternalDeclaration : Printable {
-  /*
    * One of a variety of declaration types in a C Program
    * Roughly they are
    * - Preprocessor Directives
    * - Global declarations
    * - Function Definitions
-   */
   std::variant<Declaration *, PoundDefine *, PoundInclude *,
     PoundIfDef *, PoundIfNDef *, PoundEndIf *, FunctionDefinition *> decl;
   template<class T>
@@ -642,6 +729,7 @@ struct ExternalDeclaration : Printable {
     }
   }
 };
+*/
 
 struct TranslationUnit : Printable {
   /*
@@ -665,15 +753,6 @@ struct TranslationUnit : Printable {
       decl->print();
     }
   }
-
-  void dump_non_code(void) const {
-    for (const auto& nc : non_codes) {
-      std::cout << "non_code\n";
-      for (const auto& cm : nc->comments) {
-        std::cout << "cm:>" << cm << "<\n";
-      }
-    }
-  };
 };
 
 #endif  // NODES_HPP

@@ -31,7 +31,6 @@
   char * chars;
   Declarator * declarator;
   NonCode * non_code;
-  Type * type;
   TranslationUnit * translation_unit;
   ExternalDeclaration * external_declaration;
   Declaration * declaration;
@@ -55,6 +54,9 @@
   std::vector<Expression *> * expressions;
   Statement_ * statement;
   std::vector<Statement_ *> * statements;
+  PostfixDeclarator * postfix_declarator;
+  std::vector<PostfixDeclarator *> * postfix_declarators;
+  TypeName * type_name;
 }
 
 %token  <chars> IDENTIFIER GLOBAL_INCLUDE STRING_LITERAL DEFINE_ID DEFINE_BODY SL_COMMENT ML_COMMENT
@@ -81,14 +83,19 @@
 
 %type <declaration> declaration
 %type <function_definition> function_definition
-%type <declarator> direct_declarator
-%type <declarator> declarator
 %type <non_code> non_code
 %type <translation_unit> translation_unit translation_unit_no_trailing_noncode
+
 %type <external_declaration> external_declaration define
 %type <declaration_specifier> storage_class_specifier function_specifier alignment_specifier type_qualifier type_specifier non_user_def_type_specifier
 %type <declaration_specifiers> declaration_specifiers nontype_declaration_specifiers type_qualifier_list specifier_qualifier_list
+%type <postfix_declarator> function_param_declarator array_declarator
+%type <postfix_declarators> direct_abstract_declarator direct_declarator
+%type <declarator> declarator abstract_declarator
+%type <type_name> type_name
+
 %type <pointer> pointer
+
 %type <chars> constant string
 
 %type <unary_op> unary_operator
@@ -113,8 +120,6 @@
 %type <statement> selection_statement iteration_statement jump_statement
 %type <statement> statement block_item
 %type <statements> block_item_list
-
-
 
 %start translation_unit
 %%
@@ -262,10 +267,10 @@ unary_operator
 
 cast_expression
   : unary_expression {
-      $$ = new CastExpression($1);
+      $$ = $1;
     }
   | '(' non_code type_name non_code ')' non_code cast_expression {
-      $$ = $7;
+      $$ = new CastExpression($7);
     }
   ;
 
@@ -411,7 +416,7 @@ assignment_expression
     }
   | unary_expression non_code assignment_operator non_code assignment_expression {
       check_space_arithmetic($2, $4);
-      AssignmentExpression($3, $1, $5);
+      $$ = new AssignmentExpression($3, $1, $5);
     }
   ;
 
@@ -777,16 +782,35 @@ alignment_specifier
 
 declarator
   : pointer non_code direct_declarator {
-      $$ = $3;
+      //$$ = $3;
+      $$ = new Declarator($3, $1);
     }
-  | direct_declarator
+  | direct_declarator {
+      $$ = new Declarator($1, NULL);
+    }
   ;
 
 direct_declarator
   : IDENTIFIER {
-    $$ = new Declarator($1);
+      // $$ = new Declarator($1);
+      $$ = new std::vector<PostfixDeclarator *>();
+      $$->push_back(new IdentifierDeclarator($1));
+    }
+  | '(' non_code declarator non_code ')' {
+      // TODO extract declarator
+      $$ = new std::vector<PostfixDeclarator *>();
+      $$->push_back(new FunctionPointerDeclarator());
+    }
+  | direct_declarator non_code array_declarator {
+      $$->push_back($3);
   }
-  | '(' non_code declarator non_code ')'
+  | direct_declarator non_code function_param_declarator {
+      $$->push_back($3);
+    }
+  | direct_declarator non_code '(' non_code identifier_list non_code ')' {
+      $$->push_back(new FunctionParamDeclarator());
+
+    /*
   | direct_declarator non_code '[' non_code ']'
   | direct_declarator non_code '[' non_code '*' non_code ']'
   | direct_declarator non_code '[' non_code STATIC non_code type_qualifier_list non_code assignment_expression non_code ']'
@@ -799,6 +823,8 @@ direct_declarator
   | direct_declarator non_code '(' non_code parameter_type_list non_code ')'
   | direct_declarator non_code '(' non_code ')'
   | direct_declarator non_code '(' non_code identifier_list non_code ')'
+    */
+    }
   ;
 
 pointer
@@ -854,18 +880,73 @@ identifier_list
   ;
 
 type_name
-  : specifier_qualifier_list non_code abstract_declarator
-  | specifier_qualifier_list
+  : specifier_qualifier_list non_code abstract_declarator {
+      $$ = new TypeName($1, $3);
+    }
+  | specifier_qualifier_list {
+      $$ = new TypeName($1, NULL);
+    }
   ;
 
 abstract_declarator
-  : pointer direct_abstract_declarator
-  | pointer
-  | direct_abstract_declarator
+  : pointer direct_abstract_declarator {
+    $$ = new Declarator($2, $1);
+  }
+  | pointer {
+    $$ = new Declarator(NULL, $1);
+  }
+  | direct_abstract_declarator {
+    $$ = new Declarator($1, NULL);
+  }
+  ;
+
+array_declarator
+  : '[' non_code ']' {
+      $$ = new ArrayDeclarator(false, NULL, NULL);
+    }
+  | '[' non_code '*' non_code ']' {
+      $$ = new ArrayDeclarator(false, NULL, NULL);
+    }
+  | '[' non_code STATIC non_code type_qualifier_list non_code assignment_expression non_code ']' {
+      $$ = new ArrayDeclarator(true, $5, $7);
+    }
+  | '[' non_code STATIC non_code assignment_expression non_code ']' {
+      $$ = new ArrayDeclarator(true, NULL, $5);
+    }
+  | '[' non_code type_qualifier_list non_code STATIC non_code assignment_expression non_code ']' {
+      $$ = new ArrayDeclarator(false, $3, $7);
+    }
+  | '[' non_code type_qualifier_list non_code assignment_expression ']' {
+      $$ = new ArrayDeclarator(true, $3, $5);
+    }
+  | '[' non_code type_qualifier_list non_code ']' {
+      $$ = new ArrayDeclarator(false, $3, NULL);
+    }
+  | '[' non_code assignment_expression non_code ']' {
+      $$ = new ArrayDeclarator(false, NULL, $3);
+    }
+  ;
+
+function_param_declarator
+  : '(' non_code ')' {
+    $$ = new FunctionParamDeclarator();
+  }
+  | '(' non_code parameter_type_list non_code ')' {
+    // TODO extract parameter list
+    $$ = new FunctionParamDeclarator();
+  }
   ;
 
 direct_abstract_declarator
-  : '(' non_code abstract_declarator non_code ')'
+  : '(' non_code abstract_declarator non_code ')' {
+      // TODO extract abstract declarator
+      $$ = new std::vector<PostfixDeclarator *>();
+      $$->push_back(new FunctionPointerDeclarator());
+    }
+  | array_declarator {
+      $$ = new std::vector<PostfixDeclarator *>();
+      $$->push_back($1);
+    /*
   | '[' non_code ']'
   | '[' non_code '*' non_code ']'
   | '[' non_code STATIC non_code type_qualifier_list non_code assignment_expression non_code ']'
@@ -874,18 +955,54 @@ direct_abstract_declarator
   | '[' non_code type_qualifier_list non_code assignment_expression ']'
   | '[' non_code type_qualifier_list non_code ']'
   | '[' non_code assignment_expression non_code ']'
-  | direct_abstract_declarator non_code '[' non_code ']'
-  | direct_abstract_declarator non_code '[' non_code '*' non_code ']'
-  | direct_abstract_declarator non_code '[' non_code STATIC non_code type_qualifier_list non_code assignment_expression non_code ']'
-  | direct_abstract_declarator non_code '[' non_code STATIC non_code assignment_expression non_code ']'
-  | direct_abstract_declarator non_code '[' non_code type_qualifier_list non_code assignment_expression non_code ']'
-  | direct_abstract_declarator non_code '[' non_code type_qualifier_list non_code STATIC non_code assignment_expression non_code ']'
-  | direct_abstract_declarator non_code '[' non_code type_qualifier_list non_code ']'
-  | direct_abstract_declarator non_code '[' non_code assignment_expression non_code ']'
+    */
+    }
+  | direct_abstract_declarator non_code array_declarator {
+      $$ = new std::vector<PostfixDeclarator *>();
+      $$->push_back($3);
+
+    /*
+  | direct_abstract_declarator non_code '[' non_code ']' {
+      auto * array_decl = new ArrayDeclarator(false, NULL, NULL);
+    }
+  | direct_abstract_declarator non_code '[' non_code '*' non_code ']' {
+      auto * array_decl = new ArrayDeclarator(false, NULL, NULL);
+    }
+  | direct_abstract_declarator non_code '[' non_code STATIC non_code type_qualifier_list non_code assignment_expression non_code ']' {
+      auto * array_decl = new ArrayDeclarator(true, $7, $9);
+    }
+  | direct_abstract_declarator non_code '[' non_code STATIC non_code assignment_expression non_code ']' {
+      auto * array_decl = new ArrayDeclarator(true, NULL, $7);
+    }
+  | direct_abstract_declarator non_code '[' non_code type_qualifier_list non_code assignment_expression non_code ']' {
+      auto * array_decl = new ArrayDeclarator(false, $5, $7);
+    }
+  | direct_abstract_declarator non_code '[' non_code type_qualifier_list non_code STATIC non_code assignment_expression non_code ']' {
+      auto * array_decl = new ArrayDeclarator(true, $5, $9);
+    }
+  | direct_abstract_declarator non_code '[' non_code type_qualifier_list non_code ']' {
+      auto * array_decl = new ArrayDeclarator(false, $5, NULL);
+    }
+  | direct_abstract_declarator non_code '[' non_code assignment_expression non_code ']' {
+      auto * array_decl = new ArrayDeclarator(false, NULL, $5);
+    }
+    */
+    }
+  | function_param_declarator {
+      $$ = new std::vector<PostfixDeclarator *>();
+      $$->push_back($1);
+    }
+  | direct_abstract_declarator non_code function_param_declarator {
+      $$ = new std::vector<PostfixDeclarator *>();
+      $$->push_back($3);
+
+    /*
   | '(' non_code ')'
   | '(' non_code parameter_type_list non_code ')'
   | direct_abstract_declarator non_code '(' non_code ')'
   | direct_abstract_declarator non_code '(' non_code parameter_type_list non_code ')'
+    */
+    }
   ;
 
 initializer
@@ -993,6 +1110,7 @@ expression_statement
     }
   | expression non_code ';' {
       $$ = new ExpressionStatement($1);
+      std::cout << "\n";
     }
   ;
 
@@ -1108,7 +1226,7 @@ define
       body[strlen(body)-1] = '\0';
       check_constant_body(body, @1.first_line-1);
 
-      $$ = new ExternalDeclaration(new PoundDefine($1, body));
+      $$ = new PoundDefine($1, body);
     }
   ;
 
@@ -1116,12 +1234,12 @@ external_declaration
   : function_definition {
       statement_list.emplace_back(StatementType::OTHER);
 
-      $$ = new ExternalDeclaration($1);
+      $$ = $1;
     }
   | declaration {
       statement_list.emplace_back(StatementType::OTHER);
 
-      $$ = new ExternalDeclaration($1);
+      $$ = $1;
     }
   | define {
     $$ = $1;
@@ -1145,7 +1263,7 @@ external_declaration
       include_list.emplace_back(true, $3, @1.first_line-1);
       free($2);
 
-      $$ = new ExternalDeclaration(new PoundInclude($3+1, true));
+      $$ = new PoundInclude($3+1, true);
     }
   | INCLUDE non_code GLOBAL_INCLUDE {
     }
@@ -1154,33 +1272,33 @@ external_declaration
       define_list.emplace_back(DefineType::IFDEF, $3, @1.first_line-1);
 
       // TODO handle int constants
-      $$ = new ExternalDeclaration(new PoundIfDef($3));
+      $$ = new PoundIfDef($3);
     }
   | IFDEF non_code I_CONSTANT {
       free($2);
       define_list.emplace_back(DefineType::IFDEF, "TODO", @1.first_line-1);
 
       // TODO handle int constants
-      $$ = new ExternalDeclaration(new PoundIfDef("TODO"));
+      $$ = new PoundIfDef("TODO");
     }
   | IFNDEF non_code IDENTIFIER {
       free($2);
       define_list.emplace_back(DefineType::IFNDEF, $3, @1.first_line-1);
 
       // TODO handle int constants
-      $$ = new ExternalDeclaration(new PoundIfNDef($3));
+      $$ = new PoundIfNDef($3);
     }
   | IFNDEF non_code I_CONSTANT {
       free($2);
       define_list.emplace_back(DefineType::IFNDEF, "TODO", @1.first_line-1);
 
       // TODO handle int constants
-      $$ = new ExternalDeclaration(new PoundIfNDef("TODO"));
+      $$ = new PoundIfNDef("TODO");
     }
   | ENDIF {
       define_list.emplace_back(DefineType::ENDIF, "", @1.first_line-1);
 
-      $$ = new ExternalDeclaration(new PoundEndIf());
+      $$ = new PoundEndIf();
     }
   ;
 
@@ -1228,6 +1346,7 @@ int yyerror(struct YYLTYPE * yylloc_param, const char *s) {
     printf("*** Lexical Error %s %d.%d-%d.%d\n", s,
          yylloc_param->first_line, yylloc_param->first_column,
          yylloc_param->last_line, yylloc_param->last_column);
+    exit(1);
 }
 
 /*
