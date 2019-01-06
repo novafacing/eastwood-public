@@ -243,6 +243,7 @@ void check_for_tabs(std::vector<std::string> file_lines) {
     for (char& c : line) {
       if (c == '\t') {
         error_list.emplace_back(Rule::R_11_A, "Tabs should not be used", lineno);
+        break;
       }
     }
     lineno++;
