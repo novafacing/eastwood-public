@@ -96,6 +96,25 @@ void check_space_arithmetic(NonCode * left, NonCode * right) {
   delete right;
 }
 
+bool is_paren_or_primary_or_neg(Expression * expr) {
+  if (dynamic_cast<PrimaryExpression *>(expr) ||
+    dynamic_cast<ParenExpression *>(expr)) {
+    return true;
+  }
+  auto unary = dynamic_cast<UnaryOpExpr *>(expr);
+  if (unary == NULL) {
+    return false;
+  } else {
+    return is_paren_or_primary_or_neg(unary->expr);
+  }
+}
+
+void check_sub_expr_parens(Expression * left, Expression * right, std::size_t line) {
+  if (!is_paren_or_primary_or_neg(left) || !is_paren_or_primary_or_neg(right)) {
+    error_list.emplace_back(Rule::R_6, "Subexpressions must be placed in parens", line);
+  }
+}
+
 void check_headers(void) {
   std::string impl_header = file_to_check.stem().string() + ".h";
 
