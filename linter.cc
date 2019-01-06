@@ -230,6 +230,13 @@ void check_header_guard(void) {
   }
 
   std::string header_name = file_to_check;
+  fs::path abs_path = fs::absolute(fs::path(header_name));
+  std::string command = "gcc -o /dev/null -c " + abs_path.native() + " > /dev/null 2>&1";
+  int status = std::system(command.c_str());
+  if (WEXITSTATUS(status) == EXIT_FAILURE) {
+    error_list.emplace_back(Rule::R_8_B, "Every .h must compile on its own");
+  }
+
   std::transform(header_name.begin(), header_name.end(),
       header_name.begin(), [](auto c) {
         return c == '.' ? '_' : std::toupper(c);});
