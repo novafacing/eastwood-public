@@ -9,9 +9,9 @@
 - [ ] Rule III: Spacing
     - [x] Rule A: space after control flow
     - [x] Rule B: space around arithmetic/logical operators
-    - [ ] Rule C: space between expressions/statements on the same line
+    - [x] Rule C: space between expressions/statements on the same line
     - [ ] Rule D: Group #defines in a function
-    - [ ] Rule E: No end of line whitespace
+    - [x] Rule E: No end of line whitespace
 - [ ] Rule IV: Indentation
     - [ ] Rule A: 2 space indentation
     - [ ] Rule B: parameter alignment
@@ -29,7 +29,7 @@
     - [ ] Rule B: Headers should be self contained
     - [x] Rule C: Header guards
     - [ ] Rule D: Use full project path when including
-    - [x] Rule E: Include order
+    - [ ] Rule E: Include order
     - [ ] Rule F: Include all dependencies
     - [x] Rule G: Non-local includes in <>
 - [ ] Rule IX: Defensive Coding
@@ -40,7 +40,7 @@
     - [ ] Rule E: Proper handling of 0 and NULL
 - [ ] Rule X: Output Handling
 - [ ] Rule XI: Forbidden Statements
-    - [ ] Rule A: No Tabs
+    - [x] Rule A: No Tabs
     - [ ] Rule B: Only one assignment per expression
     - [ ] Rule C: Do not use embedded constants
 - [ ] Rule XII: Variable Declarations
