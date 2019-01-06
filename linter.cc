@@ -236,6 +236,10 @@ void check_for_tabs(std::vector<std::string> file_lines) {
       error_list.emplace_back(Rule::R_3_E, "Trailing whitespace is not allowed", lineno);
     }
 
+    if (line.length() > 80) {
+      error_list.emplace_back(Rule::R_2_A, "Line length should be less than or equal to 80 characters.", lineno);
+    }
+
     for (char& c : line) {
       if (c == '\t') {
         error_list.emplace_back(Rule::R_11_A, "Tabs should not be used", lineno);
