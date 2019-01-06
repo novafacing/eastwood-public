@@ -69,25 +69,25 @@ std::vector<Error> check_global_variable(Declarator * decl) {
   return errors;
 }
 
-void check_internal_spacing(Indent * indent) {
+void check_internal_spacing(NonCode * indent) {
   if (!indent->single_space()) {
     error_list.emplace_back(Rule::R_3_C, "");
   }
 }
 
-void check_operation_spacing(Indent * indent) {
+void check_operation_spacing(NonCode * indent) {
   if (!indent->single_space()) {
     error_list.emplace_back(Rule::R_3_B, "");
   }
 }
 
-void check_control_flow_spacing(Indent * indent) {
+void check_control_flow_spacing(NonCode * indent) {
   if (!indent->single_space()) {
     error_list.emplace_back(Rule::R_3_A, "");
   }
 }
 
-void check_space_arithmetic(Indent * left, Indent * right) {
+void check_space_arithmetic(NonCode * left, NonCode * right) {
   check_operation_spacing(left);
   check_operation_spacing(right);
   delete left;
