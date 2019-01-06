@@ -3,8 +3,11 @@
 ending='_test'
 for dir in */; do
   [ -d "$dir" ] || break
-  cd $dir
-  "./${dir%?}$ending"
-  cd ..
-  echo "\n"
+
+  if [ "$dir" != "gtest_include/" ]; then
+    cd $dir
+    "./${dir%?}$ending"
+    cd ..
+    echo "\n"
+  fi
 done

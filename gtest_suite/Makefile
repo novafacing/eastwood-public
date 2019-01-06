@@ -1,6 +1,6 @@
 CC= clang++
 CCFLAGS= -std=c++17
-GTESTFLAGS= -isystem ${GTEST_DIR}/include -pthread
+GTESTFLAGS= -isystem gtest_include -pthread
 LDFLAGS= -lstdc++fs
 WARNFLAGS= -Wall -Wextra -pedantic
 
