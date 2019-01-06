@@ -146,18 +146,55 @@ void check_headers(void) {
   }
 }
 
-/*
-void check_pre_function_comment(void) {
+void check_pre_function_comment(NonCode * non_code) {
+  std::regex pre_regex{R"([\/][*]([^n]*[\n][ ][*]){2,}[\/])"};
+  std::smatch results;
+  const auto& nc_list = non_code->non_code_list;
+  for (int i = nc_list.size() - 1; i >= 0; i--) {
+    if (nc_list[i] == NonCode::Type::ML_COMMENT) {
+      if (!std::regex_match(non_code->comments[i], results, pre_regex)) {
+        error_list.emplace_back(Rule::R_7,
+          "Function header comment malformed", 1);
+      }
+      return;
+    }
+  }
+
+  error_list.emplace_back(Rule::R_7,
+      "Function missing function header comment", 1);
+}
+
+void check_post_function_comment(NonCode * non_code, std::string name) {
+  std::regex post_regex{R"([\/][*][ ]([^ ]*)[(][)][ ][*][\/])"};
+  std::smatch results;
+  const auto& nc_list = non_code->non_code_list;
+  for (std::size_t i = 0; i < nc_list.size(); i++) {
+    if (nc_list[i] == NonCode::Type::ML_COMMENT) {
+      if (!std::regex_match(non_code->comments[i], results, post_regex) ||
+          results[1] != name) {
+        error_list.emplace_back(Rule::R_7,
+          "Function footer comment malformed", 1);
+      }
+      return;
+    }
+  }
+
+  error_list.emplace_back(Rule::R_7,
+      "Function missing function footer comment", 1);
+
+}
+
+void check_function_comments(void) {
   const auto& decls = tu->decls;
+  const auto& non_codes = tu->non_codes;
   for (std::size_t i = 0; i < decls.size(); i++) {
-    if (std::holds_alternative<FunctionDefinition *>(decls[i])) {
+    if (dynamic_cast<FunctionDefinition *>(decls[i]) != NULL) {
+      check_pre_function_comment(non_codes[i]);
+      // TODO get actual function name
+      check_post_function_comment(non_codes[i+1], "foo");
     }
   }
 }
-
-void check_post_function_comment(void) {
-}
-*/
 
 void check_header_guard(void) {
   if (linted_file_type != FileType::C_HEADER) {
@@ -312,6 +349,8 @@ int main(int argc, char **argv) {
   std::vector<std::string> file_lines = check_for_errors(std::string(argv[1]));
 
   std::sort(error_list.begin(), error_list.end(), [](auto& x, auto& y) {return x.line < y.line;});
+
+  check_function_comments();
 
   for (auto& error : error_list) {
     error.print(file_lines);
