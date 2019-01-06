@@ -411,7 +411,7 @@ assignment_expression
     }
   | unary_expression non_code assignment_operator non_code assignment_expression {
       check_space_arithmetic($2, $4);
-      AssignmentExpression($3, $1, $5);
+      $$ = new AssignmentExpression($3, $1, $5);
     }
   ;
 
@@ -994,6 +994,9 @@ expression_statement
       $$ = new ExpressionStatement(NULL);
     }
   | expression non_code ';' {
+      if ($1->check_assignments_in_expr() > 1) {
+        error_list.emplace_back(Rule::R_11_B, "Cannot have more than one assignment per line.", @1.first_line - 1);
+      }
       $$ = new ExpressionStatement($1);
     }
   ;

@@ -2,7 +2,7 @@ All   Attempted   Done?
 -----------------------
 
 1A    x           x
-1B    -           (Add function to dump all var names)
+1B    -           x (Add function to dump all var names)
 1C    x           x
 1D    x           x
 
@@ -46,7 +46,7 @@ All   Attempted   Done?
 10    0x90
 
 11A   x           x
-11B   x           (One assign per expression)
+11B   x           x
 11C   0x90
 
 12A   x           x

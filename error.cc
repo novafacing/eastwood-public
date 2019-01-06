@@ -13,6 +13,7 @@ std::map<Rule, std::string> rule_codes {
   {Rule::R_8_E, "VIII.E"},
   {Rule::R_8_G, "VIII.G"},
   {Rule::R_11_A, "XI.A"},
+  {Rule::R_11_B, "XI.B"},
   {Rule::R_12_A, "XII.A"},
   {Rule::R_12_B, "XII.B"},
 };
@@ -30,6 +31,7 @@ std::map<Rule, std::string> rules {
   {Rule::R_8_E, "Includes should be ordered per the following example. Suppose dir/foo.c implements things in dir2/foo.h. Your includes should be ordered as follows:"},
   {Rule::R_8_G, "Non-local includes (standard libraries, etc) must be surrounded by < and >. Double quotes should only be used for include files that exist in the local directory structure."},
   {Rule::R_11_A, "There should be no tabs in the file."},
+  {Rule::R_11_B, "There should be at most one assignment per line."},
   {Rule::R_12_A, "All variables must be initialized at the time they are declared."},
   {Rule::R_12_B, "All variables must be initialized at the time they are declared."},
 };
