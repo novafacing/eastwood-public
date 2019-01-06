@@ -17,11 +17,13 @@ void check_control_flow_spacing(NonCode * indent);
 void check_internal_spacing(NonCode * indent);
 void check_constant_name(std::string id, int lineno);
 void check_constant_body(std::string constant, int lineno);
+void dump_variable_names();
 
 extern std::vector<Error> error_list;
 extern std::vector<Include> include_list;
 extern std::vector<Define> define_list;
 extern std::vector<Statement> statement_list;
+extern std::vector<std::string> variable_list;
 extern TranslationUnit * tu;
 
 #endif  // LINTER_HPP
