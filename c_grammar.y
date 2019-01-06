@@ -546,6 +546,7 @@ init_declarator_list
 init_declarator
   : declarator non_code '=' non_code initializer {
     std::vector<Error> errors;
+    variable_list.emplace_back($1->name);
     if (in_function) {
       errors = check_local_variable($1);
     } else {
@@ -558,6 +559,7 @@ init_declarator
   }
   | declarator {
     std::vector<Error> errors;
+    variable_list.emplace_back($1->name);
     if (in_function) {
       errors = check_local_variable($1);
     } else {
@@ -1109,6 +1111,9 @@ expression_statement
       $$ = new ExpressionStatement(NULL);
     }
   | expression non_code ';' {
+      if ($1->check_assignments_in_expr() > 1) {
+        error_list.emplace_back(Rule::R_11_B, "Cannot have more than one assignment per line.", @1.first_line - 1);
+      }
       $$ = new ExpressionStatement($1);
       std::cout << "\n";
     }

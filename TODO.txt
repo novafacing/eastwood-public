@@ -2,7 +2,7 @@ All   Attempted   Done?
 -----------------------
 
 1A    x           x
-1B    -           (Add function to dump all var names)
+1B    -           x (Add function to dump all var names)
 1C    x           x
 1D    x           x
 
@@ -12,7 +12,7 @@ All   Attempted   Done?
 3A    x           x
 3B    x           x
 3C    x           x
-3D    x           (Need to check for blank line above/below
+3D    x           (Need to check for blank line above/below)
 3E    x           x
 
 4A    x           (Need to add indentation etc)
@@ -32,7 +32,7 @@ All   Attempted   Done?
 8A    x           x
 8B    x           (Check that .h compiles on its own using gcc -c and check exit code)
 8C    x           x
-8D    x           (Check for .. and . in #include)
+8D    x           x
 8E    x           (Check for blank_line between the groups)
 8F    x           (Build list of things that you used, check if you included all)
 8G    x           x
@@ -46,7 +46,7 @@ All   Attempted   Done?
 10    0x90
 
 11A   x           x
-11B   x           (One assign per expression)
+11B   x           x
 11C   0x90
 
 12A   x           x
