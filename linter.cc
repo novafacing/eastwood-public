@@ -301,5 +301,7 @@ int main(int argc, char **argv) {
   for (auto& error : error_list) {
     error.print(file_lines);
   }
+
+  tu->dump_non_code();
 }
 #endif

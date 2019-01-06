@@ -43,7 +43,7 @@ static int check_type(void);
 %x define define_body ml_comment sl_comment
 %%
 "/*"                     BEGIN(ml_comment);
-<ml_comment>([^*][*]+)+"/" BEGIN(INITIAL); { yylval->chars = strdup(yytext); return ML_COMMENT; }
+<ml_comment>([^*]*[*]+)+"/" BEGIN(INITIAL); { yylval->chars = strdup(yytext); return ML_COMMENT; }
 
 "//"                     BEGIN(sl_comment); {}
 <sl_comment>[^\n]*\n     BEGIN(INITIAL); { yylval->chars = strdup(yytext); return SL_COMMENT; }

@@ -1090,8 +1090,7 @@ translation_unit_no_trailing_noncode
     }
   | translation_unit_no_trailing_noncode non_code external_declaration {
       // Add the new declaration to the current translation unit
-      // TODO add the non_code as well
-      $$ = $1->add_declaration($3);
+      $$ = $1->add_non_code($2)->add_declaration($3);
     }
   ;
 
@@ -1210,10 +1209,10 @@ declaration_list
   ;
 
 non_code
-  : non_code SPACE {$1->add(true); $$ = $1;}
-  | non_code TAB {$1->add(false); $$ = $1;}
-  | non_code SL_COMMENT { /* TODO use comments */ $$ = $1;}
-  | non_code ML_COMMENT { /* TODO use comments */ $$ = $1;}
+  : non_code SPACE {$1->add(NonCode::Type::SPACE); $$ = $1;}
+  | non_code TAB {$1->add(NonCode::Type::TAB); $$ = $1;}
+  | non_code SL_COMMENT { $1->add(NonCode::Type::SL_COMMENT, $2); $$ = $1;}
+  | non_code ML_COMMENT { $1->add(NonCode::Type::ML_COMMENT, $2); $$ = $1;}
   | {$$ = new NonCode();}
   ;
 
