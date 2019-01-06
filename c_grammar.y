@@ -387,6 +387,7 @@ logical_and_expression
     }
   | logical_and_expression non_code AND_OP non_code inclusive_or_expression {
       check_space_arithmetic($2, $4);
+      check_sub_expr_parens($1, $5, @1.first_line - 1);
       $$ = new LogAndExpression($1, $5);
     }
   ;
@@ -397,6 +398,7 @@ logical_or_expression
     }
   | logical_or_expression non_code OR_OP non_code logical_and_expression {
       check_space_arithmetic($2, $4);
+      check_sub_expr_parens($1, $5, @1.first_line - 1);
       $$ = new LogOrExpression($1, $5);
     }
   ;

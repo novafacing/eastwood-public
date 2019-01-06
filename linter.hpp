@@ -17,6 +17,7 @@ void check_control_flow_spacing(NonCode * indent);
 void check_internal_spacing(NonCode * indent);
 void check_constant_name(std::string id, int lineno);
 void check_constant_body(std::string constant, int lineno);
+void check_sub_expr_parens(Expression * left, Expression * right, std::size_t line);
 void dump_variable_names();
 
 extern std::vector<Error> error_list;
