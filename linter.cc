@@ -123,6 +123,14 @@ void check_headers(void) {
     }
   }
 
+  // Check that there are no unix directory shortcuts (./ and ../)
+  // in the include (if there is a ../ then there is a ./ so only check ./
+  for (auto& incl : include_list) {
+    if (incl.file.native().find("./") != std::string::npos) {
+      error_list.emplace_back(Rule::R_8_D, "There should be no unix path shortcuts in include statements.", incl.line);
+    }
+  }
+
   // Check that the file are included in the proper order
   // file being implemented
   //
@@ -169,6 +177,7 @@ void check_header_guard(void) {
   std::transform(header_name.begin(), header_name.end(),
       header_name.begin(), [](auto c) {
         return c == '.' ? '_' : std::toupper(c);});
+
 
   // Check that there is an
   //
@@ -302,7 +311,8 @@ std::vector<std::string> check_for_errors(std::string filepath) {
   check_headers();
   check_header_guard();
   check_for_tabs(file_lines);
-  dump_variable_names();
+  // TODO add flag to dump variable names when you want them
+  //dump_variable_names();
   return file_lines;
 }
 
