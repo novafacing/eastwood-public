@@ -1113,13 +1113,6 @@ define
     }
   ;
 
-cond_def
-  : IFDEF {
-    }
-  | IFNDEF {
-    }
-  ;
-
 external_declaration
   : function_definition {
       statement_list.emplace_back(StatementType::OTHER);
@@ -1157,17 +1150,33 @@ external_declaration
     }
   | INCLUDE non_code GLOBAL_INCLUDE {
     }
-  | cond_def non_code IDENTIFIER {
+  | IFDEF non_code IDENTIFIER {
       free($2);
+      define_list.emplace_back(DefineType::IFDEF, $3, @1.first_line-1);
+
+      // TODO handle int constants
+      $$ = new ExternalDeclaration(new PoundIfDef($3));
+    }
+  | IFDEF non_code I_CONSTANT {
+      free($2);
+      define_list.emplace_back(DefineType::IFDEF, "TODO", @1.first_line-1);
 
       // TODO handle int constants
       $$ = new ExternalDeclaration(new PoundIfDef("TODO"));
     }
-  | cond_def non_code I_CONSTANT {
+  | IFNDEF non_code IDENTIFIER {
       free($2);
+      define_list.emplace_back(DefineType::IFNDEF, $3, @1.first_line-1);
 
       // TODO handle int constants
-      $$ = new ExternalDeclaration(new PoundIfDef("TODO"));
+      $$ = new ExternalDeclaration(new PoundIfNDef($3));
+    }
+  | IFNDEF non_code I_CONSTANT {
+      free($2);
+      define_list.emplace_back(DefineType::IFNDEF, "TODO", @1.first_line-1);
+
+      // TODO handle int constants
+      $$ = new ExternalDeclaration(new PoundIfNDef("TODO"));
     }
   | ENDIF {
       define_list.emplace_back(DefineType::ENDIF, "", @1.first_line-1);
