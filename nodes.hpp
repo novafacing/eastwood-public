@@ -52,6 +52,7 @@ struct NonCode {
         contains_newlines = true;
         break;
       case Type::ML_COMMENT:
+        comment = "/*" + comment;
         [[fallthrough]];
       case Type::SL_COMMENT:
         contains_comments = true;
@@ -667,8 +668,9 @@ struct TranslationUnit : Printable {
 
   void dump_non_code(void) const {
     for (const auto& nc : non_codes) {
+      std::cout << "non_code\n";
       for (const auto& cm : nc->comments) {
-        std::cout << cm << "\n";
+        std::cout << "cm:>" << cm << "<\n";
       }
     }
   };

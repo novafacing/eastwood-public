@@ -1096,7 +1096,7 @@ translation_unit_no_trailing_noncode
 
 translation_unit
   : translation_unit_no_trailing_noncode non_code {
-      $$ = $1;
+      $$ = $1->add_non_code($2);
     }
   ;
 
