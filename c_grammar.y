@@ -77,7 +77,7 @@
 
 %token	ALIGNAS ALIGNOF ATOMIC GENERIC NORETURN STATIC_ASSERT THREAD_LOCAL
 
-%token	SPACE TAB
+%token	SPACE TAB NEWLINE
 
 %type <declaration> declaration
 %type <function_definition> function_definition
@@ -1211,6 +1211,7 @@ declaration_list
 non_code
   : non_code SPACE {$1->add(NonCode::Type::SPACE); $$ = $1;}
   | non_code TAB {$1->add(NonCode::Type::TAB); $$ = $1;}
+  | non_code NEWLINE {$1->add(NonCode::Type::NEWLINE); $$ = $1;}
   | non_code SL_COMMENT { $1->add(NonCode::Type::SL_COMMENT, $2); $$ = $1;}
   | non_code ML_COMMENT { $1->add(NonCode::Type::ML_COMMENT, $2); $$ = $1;}
   | {$$ = new NonCode();}

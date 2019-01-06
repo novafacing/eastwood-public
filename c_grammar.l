@@ -168,8 +168,9 @@ static int check_type(void);
 "^"                  { return '^'; }
 "|"                  { return '|'; }
 "?"                  { return '?'; }
-" "                  { return SPACE;}
-"\t"                 { return TAB;}
+" "                  { return SPACE; }
+\t                   { return TAB; }
+\n                   { return NEWLINE; }
 
 {WS}+                { /* whitespace separates tokens */ }
 .                    { /* discard bad characters */ }
