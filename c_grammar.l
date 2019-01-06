@@ -19,7 +19,7 @@ IS  (((u|U)(l|L|ll|LL)?)|((l|L|ll|LL)(u|U)?))
 CP  (u|U|L)
 SP  (u8|u|U|L)
 ES  (\\(['"\?\\abfnrtv]|[0-7]{1,3}|x[a-fA-F0-9]+))
-WS  [ \t\v\n\f]
+WS  [\v\f]
 
 %option bison-bridge
 %option yylineno
@@ -168,8 +168,8 @@ static int check_type(void);
 "^"                  { return '^'; }
 "|"                  { return '|'; }
 "?"                  { return '?'; }
-" "                  {return SPACE;}
-"\t"                 {return TAB;}
+" "                  { return SPACE;}
+"\t"                 { return TAB;}
 
 {WS}+                { /* whitespace separates tokens */ }
 .                    { /* discard bad characters */ }

@@ -8,6 +8,7 @@
 #include <fstream>
 #include <cctype>
 #include <functional>
+#include <variant>
 
 #include "error.hpp"
 #include "nodes.hpp"
@@ -144,6 +145,19 @@ void check_headers(void) {
     }
   }
 }
+
+/*
+void check_pre_function_comment(void) {
+  const auto& decls = tu->decls;
+  for (int i = 0; i < decls.size(); i++) {
+    if (std::holds_alternative<FunctionDefinition>(decls[i])) {
+    }
+  }
+}
+
+void check_post_function_comment(void) {
+}
+*/
 
 void check_header_guard(void) {
   if (linted_file_type != FileType::C_HEADER) {
