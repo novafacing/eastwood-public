@@ -541,6 +541,7 @@ init_declarator_list
 init_declarator
   : declarator non_code '=' non_code initializer {
     std::vector<Error> errors;
+    variable_list.emplace_back($1->name);
     if (in_function) {
       errors = check_local_variable($1);
     } else {
@@ -553,6 +554,7 @@ init_declarator
   }
   | declarator {
     std::vector<Error> errors;
+    variable_list.emplace_back($1->name);
     if (in_function) {
       errors = check_local_variable($1);
     } else {

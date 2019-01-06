@@ -32,6 +32,7 @@ std::vector<Error> error_list;
 std::vector<Include> include_list;
 std::vector<Define> define_list;
 std::vector<Statement> statement_list;
+std::vector<std::string> variable_list;
 TranslationUnit * tu;
 
 std::vector<Error> check_variable(Declarator * decl) {
@@ -264,11 +265,20 @@ void check_for_tabs(std::vector<std::string> file_lines) {
   }
 }
 
+void dump_variable_names() {
+  std::cout << "\nVariable List" << std::endl;
+  for (auto s : variable_list) {
+    std::cout << s << std::endl;
+  }
+  std::cout << std::endl;
+}
+
 std::vector<std::string> check_for_errors(std::string filepath) {
-  error_list.clear();                 //CONNOR ADDED
+  error_list.clear();
   include_list.clear();
   define_list.clear();
   statement_list.clear();
+  variable_list.clear();
   
   file_to_check = fs::path(filepath);
 
@@ -292,6 +302,7 @@ std::vector<std::string> check_for_errors(std::string filepath) {
   check_headers();
   check_header_guard();
   check_for_tabs(file_lines);
+  dump_variable_names();
   return file_lines;
 }
 
