@@ -9,12 +9,12 @@
 
 std::vector<Error> check_local_variable(Declarator * decl);
 std::vector<Error> check_global_variable(Declarator * decl);
-std::vector<Error> check_operation_spacing(Indent * indent);
+std::vector<Error> check_operation_spacing(NonCode * indent);
 std::vector<Error> get_errors();
 std::vector<std::string> check_for_errors(std::string filepath);
-void check_space_arithmetic(Indent * left, Indent * right);
-void check_control_flow_spacing(Indent * indent);
-void check_internal_spacing(Indent * indent);
+void check_space_arithmetic(NonCode * left, NonCode * right);
+void check_control_flow_spacing(NonCode * indent);
+void check_internal_spacing(NonCode * indent);
 void check_constant_name(std::string id, int lineno);
 void check_constant_body(std::string constant, int lineno);
 

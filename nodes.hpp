@@ -11,10 +11,24 @@ namespace fs = std::experimental::filesystem;
 
 extern int yylineno;
 
-struct Indent {
+struct NonCode {
+  enum class Type {
+    SPACE,
+    TAB,
+    NEWLINE,
+    ML_COMMENT,
+    SL_COMMENT,
+  } type;
+
   std::uint64_t level = 0;
+  std::vector<Type> non_code_list;
+  std::vector<std::string> comments;
+
   bool contains_tabs = false;
   bool contains_spaces = false;
+  bool contains_newlines = false;
+  bool contains_comments = false;
+
   inline void add(bool is_space) {
     if (is_space) {
       contains_spaces = true;
@@ -23,8 +37,53 @@ struct Indent {
     }
     level++;
   }
+
+  inline void add(Type nc_type, std::string comment = "") {
+    non_code_list.push_back(nc_type);
+    switch (nc_type) {
+      case Type::SPACE:
+        contains_spaces = true;
+        level++;
+        break;
+      case Type::TAB:
+        contains_tabs = true;
+        break;
+      case Type::NEWLINE:
+        contains_newlines = true;
+        break;
+      case Type::ML_COMMENT:
+        [[fallthrough]];
+      case Type::SL_COMMENT:
+        contains_comments = true;
+        comments.push_back(comment);
+        break;
+    }
+  }
+
   inline bool single_space(void) {
-    return 1 == level && !contains_tabs;
+    return 1 == level && !contains_tabs &&
+      !contains_newlines && !contains_comments;
+  }
+
+  inline bool empty_line(void) {
+    return !contains_tabs && !contains_spaces && !contains_comments &&
+      non_code_list.size() == 2;
+  }
+
+  inline bool padded_both(void) {
+    return non_code_list.size() == 5 &&
+      non_code_list[0] == Type::NEWLINE &&
+      non_code_list[1] == Type::NEWLINE &&
+      non_code_list[2] == Type::ML_COMMENT &&
+      non_code_list[3] == Type::NEWLINE &&
+      non_code_list[4] == Type::NEWLINE;
+  }
+
+  inline bool padded_below(void) {
+    return non_code_list.size() == 3 &&
+      non_code_list[0] == Type::ML_COMMENT &&
+      non_code_list[1] == Type::NEWLINE &&
+      non_code_list[2] == Type::NEWLINE;
   }
 };
 
@@ -581,9 +640,6 @@ struct ExternalDeclaration : Printable {
       std::cout << "Other external declaration\n";
     }
   }
-};
-
-struct NonCode {
 };
 
 struct TranslationUnit : Printable {

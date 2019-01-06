@@ -30,7 +30,7 @@
 {
   char * chars;
   Declarator * declarator;
-  Indent * indent;
+  NonCode * non_code;
   Type * type;
   TranslationUnit * translation_unit;
   ExternalDeclaration * external_declaration;
@@ -83,7 +83,7 @@
 %type <function_definition> function_definition
 %type <declarator> direct_declarator
 %type <declarator> declarator
-%type <indent> non_code
+%type <non_code> non_code
 %type <translation_unit> translation_unit translation_unit_no_trailing_noncode
 %type <external_declaration> external_declaration define
 %type <declaration_specifier> storage_class_specifier function_specifier alignment_specifier type_qualifier type_specifier non_user_def_type_specifier
@@ -1214,7 +1214,7 @@ non_code
   | non_code TAB {$1->add(false); $$ = $1;}
   | non_code SL_COMMENT { /* TODO use comments */ $$ = $1;}
   | non_code ML_COMMENT { /* TODO use comments */ $$ = $1;}
-  | {$$ = new Indent();}
+  | {$$ = new NonCode();}
   ;
 
 %%
