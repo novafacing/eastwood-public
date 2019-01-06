@@ -149,8 +149,8 @@ void check_headers(void) {
 /*
 void check_pre_function_comment(void) {
   const auto& decls = tu->decls;
-  for (int i = 0; i < decls.size(); i++) {
-    if (std::holds_alternative<FunctionDefinition>(decls[i])) {
+  for (std::size_t i = 0; i < decls.size(); i++) {
+    if (std::holds_alternative<FunctionDefinition *>(decls[i])) {
     }
   }
 }
@@ -316,7 +316,5 @@ int main(int argc, char **argv) {
   for (auto& error : error_list) {
     error.print(file_lines);
   }
-
-  tu->dump_non_code();
 }
 #endif
