@@ -32,12 +32,8 @@ WS  [\v\f]
 
 extern void yyerror(const char *);  /* prints grammar violation message */
 
-extern int sym_type(const char *);  /* returns type from symbol table */
-
-#define sym_type(identifier) IDENTIFIER /* with no symbol table, fake it */
 #define YY_USER_ACTION yylloc->first_line = yylloc->last_line = yylineno;
 
-static int check_type(void);
 %}
 
 %x define define_body ml_comment sl_comment
@@ -176,27 +172,3 @@ static int check_type(void);
 .                    { /* discard bad characters */ }
 
 %%
-
-//int yywrap(void)        /* called at end of input */
-//{
-//    return 1;           /* terminate now */
-//}
-
-std::map<std::string, int> symtab;
-
-static void add_typedef_name(std::string alias) {
-  symtab[alias] = TYPEDEF_NAME;
-}
-
-static void add_enumeration_constant(std::string constant) {
-  symtab[constant] = ENUMERATION_CONSTANT;
-}
-
-static int check_type(void) {
-  if (auto it = symtab.find(yytext); it != symtab.end()) {
-    return it->second;
-  } else {
-    // typedefs and enum constants must appear before their use so assume id
-    return IDENTIFIER;
-  }
-}

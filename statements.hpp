@@ -1,0 +1,119 @@
+#ifndef STATEMENTS_HPP
+#define STATEMENTS_HPP
+
+#include <string>
+#include <vector>
+
+#include "expressions.hpp"
+
+enum class StatementType {
+  CONSTANT_DEFINITION,
+  VARIABLE_DECLARATION,
+  OTHER,
+};
+
+// TODO remove
+struct Statement {
+  StatementType type;
+  std::string name;
+  Statement(StatementType type, std::string name = "") :
+    type(type), name(name) {}
+};
+
+struct Statement_ {
+};
+
+struct ExpressionStatement : Statement_ {
+  Expression * expr;
+  ExpressionStatement(Expression * expr) : expr(expr) {}
+};
+
+struct LabeledStatement : Statement_ {
+  Statement_ * nested_stmt;
+  LabeledStatement(Statement_ * stmt) : nested_stmt(stmt) {}
+};
+
+struct GotoLabelStatement : LabeledStatement {
+  std::string id;
+  GotoLabelStatement(std::string id, Statement_ * stmt) :
+    LabeledStatement(stmt), id(id) {}
+};
+
+struct CaseLabelStatement : LabeledStatement {
+  Expression * expr;
+  CaseLabelStatement(Expression * expr, Statement_ * stmt) :
+    LabeledStatement(stmt), expr(expr) {}
+};
+
+struct DefaultLabelStatement : LabeledStatement {
+  DefaultLabelStatement(Statement_ * stmt) : LabeledStatement(stmt) {}
+};
+
+struct GotoStatement : Statement_ {
+  std::string id;
+  GotoStatement(std::string id) : id(id) {}
+};
+
+struct JumpStatement : Statement_ {
+  enum class Type {
+    BREAK,
+    CONTINUE,
+  } type;
+  JumpStatement(Type type) : type(type) {}
+};
+
+struct ReturnStatement : Statement_ {
+  Expression * expr;
+  ReturnStatement(Expression * expr) : expr(expr) {}
+};
+
+struct SelectionStatement : Statement_ {
+  Expression * condition;
+  SelectionStatement(Expression * condition) : condition(condition) {}
+};
+
+struct IfStatement : SelectionStatement {
+  Statement_ * left;
+  Statement_ * right;
+  IfStatement(Expression * condition, Statement_ * left, Statement_ * right) :
+    SelectionStatement(condition), left(left), right(right) {}
+};
+
+struct CaseStatement : SelectionStatement {
+  Statement_ * body;
+  CaseStatement(Expression * condition,  Statement_ * body) :
+    SelectionStatement(condition), body(body) {}
+};
+
+struct IterationStatement : Statement_ {
+  Expression * condition;
+  Statement_ * body;
+  IterationStatement(Expression * condition, Statement_ * body) :
+    condition(condition), body(body) {}
+};
+
+struct WhileStatement : IterationStatement {
+  enum class Type {
+    DO_WHILE,
+    WHILE,
+  } type;
+  WhileStatement(Expression * condition, Statement_ * body, Type type) :
+    IterationStatement(condition, body), type(type) {}
+};
+
+struct ForStatement : IterationStatement {
+  Statement_ * initialization;
+  Expression * increment;
+  ForStatement(Statement_ * initialization, Expression * condition,
+    Expression * increment, Statement_ * body) :
+    IterationStatement(condition, body), initialization(initialization),
+    increment(increment) {}
+};
+
+struct CompoundStatement : Statement_ {
+  std::vector<Statement_ *> * statements;
+  CompoundStatement(std::vector<Statement_ *> * statements) :
+    statements(statements) {}
+};
+
+#endif // STATEMENTS_HPP
