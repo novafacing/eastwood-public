@@ -19,7 +19,7 @@ All   Attempted   Done?
 4B    x           ...
 4C    x           ...
 
-5A    -           (Dump comments)
+5A    -           (Dump comments, add flag for it)
 5B    -           (Flag that says there was a comment next to a line of code)
 5C    x           (Code and comments seperated by blank line)
 5D    x           (Func name commented at end of function)
@@ -46,7 +46,7 @@ All   Attempted   Done?
 10    0x90
 
 11A   x           x
-11B   x           x
+11B   x           (Need to check in initializer and in if/while, ask Jeff about for)
 11C   0x90
 
 12A   x           x
