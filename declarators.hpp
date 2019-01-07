@@ -133,11 +133,15 @@ struct Declarator {
   Declarator(std::vector<PostfixDeclarator *> * postfix_declarators,
   Pointer * pointer) : postfix_declarators(postfix_declarators), pointer(pointer)
   {
-    PostfixDeclarator * decl = postfix_declarators->front();
-    auto id = dynamic_cast<IdentifierDeclarator *>(decl);
-    if (id != NULL) {
-      name = id->name;
-      abstract = false;
+    if (postfix_declarators != NULL) {
+      PostfixDeclarator * decl = postfix_declarators->front();
+      auto id = dynamic_cast<IdentifierDeclarator *>(decl);
+      if (id != NULL) {
+        name = id->name;
+        abstract = false;
+      } else {
+        abstract = true;
+      }
     } else {
       abstract = true;
     }
