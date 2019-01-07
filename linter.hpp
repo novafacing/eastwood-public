@@ -19,6 +19,7 @@ void check_constant_name(std::string id, int lineno);
 void check_constant_body(std::string constant, int lineno);
 void check_sub_expr_parens(Expression * left, Expression * right, std::size_t line);
 void dump_variable_names();
+void check_function_length(int first_lineno, int last_lineno);
 
 extern std::vector<Error> error_list;
 extern std::vector<Include> include_list;

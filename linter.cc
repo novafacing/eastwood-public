@@ -359,6 +359,14 @@ void dump_variable_names() {
   std::cout << std::endl;
 }
 
+void check_function_length(int first_lineno, int last_lineno) {
+  // TODO add config for JSON to set maxlen
+  int maxlen = 100;
+  if (std::abs(last_lineno - first_lineno) > maxlen) {
+    error_list.emplace_back(Rule::R_2_B, "Function length should not exceed " + std::to_string(maxlen) + ".", first_lineno);
+  }
+}
+
 std::vector<std::string> check_for_errors(std::string filepath) {
   error_list.clear();
   include_list.clear();
