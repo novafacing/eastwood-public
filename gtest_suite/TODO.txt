@@ -1,9 +1,5 @@
 Need
 ----
-3C
-3D
-3E
-5C
 8B
 8D
 8F
@@ -29,9 +25,13 @@ Done
 2A
 3A
 3B
+3C
+3D
+3E
 4A
 4B
 4C
+5C
 5D
 5E
 6
