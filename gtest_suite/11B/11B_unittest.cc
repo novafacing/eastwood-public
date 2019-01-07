@@ -31,14 +31,26 @@ TEST(ElevenBTest, ComplexCorrect) {
   EXPECT_FALSE(execute_test_11B(filepath));
 }
 
-TEST(ElevenBTest, SimpleIncorrect) {
+TEST(ElevenBTest, InitializerIncorrect) {
   std::string filepath = "./11B_testfile_2.c";
   
   EXPECT_TRUE(execute_test_11B(filepath));
 }
 
-TEST(ElevenBTest, ComplexIncorrect) {
+TEST(ElevenBTest, AssignmentIncorrect) {
   std::string filepath = "./11B_testfile_3.c";
+
+  EXPECT_TRUE(execute_test_11B(filepath));
+}
+
+TEST(ElevenBTest, IfIncorrect) {
+  std::string filepath = "./11B_testfile_4.c";
+
+  EXPECT_TRUE(execute_test_11B(filepath));
+}
+
+TEST(ElevenBTest, WhileIncorrect) {
+  std::string filepath = "./11B_testfile_5.c";
 
   EXPECT_TRUE(execute_test_11B(filepath));
 }
