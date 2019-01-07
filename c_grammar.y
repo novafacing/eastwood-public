@@ -1213,6 +1213,7 @@ define
 external_declaration
   : function_definition {
       statement_list.emplace_back(StatementType::OTHER);
+      check_function_length(@1.first_line - 1, @1.last_line - 1);
 
       $$ = $1;
     }
