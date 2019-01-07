@@ -9,6 +9,7 @@
 #include <cctype>
 #include <functional>
 #include <variant>
+#include <tclap/CmdLine.h>
 
 #include "error.hpp"
 #include "nodes.hpp"
@@ -402,22 +403,35 @@ std::vector<Error> get_errors() {
 
 #ifndef TESTING
 int main(int argc, char **argv) {
-  if (argc == 1) {
-    exit(1);
-  }
+  try {
+    TCLAP::CmdLine cmd("Eastwood, a C lint tool", ' ', "alpha.0");
+    TCLAP::SwitchArg debug_switch("d", "debug", "Print flex/bison debug information", cmd, false);
+    TCLAP::UnlabeledMultiArg<std::string> file_args("files", "The names of all files to be linted", true, "files to lint", false);
+    cmd.add(file_args);
 
-  if (argc > 2) {
-    yydebug = 1;
-  }
+    cmd.parse(argc, argv);
 
-  std::vector<std::string> file_lines = check_for_errors(std::string(argv[1]));
+    std::vector<std::string> file_names = file_args.getValue();
+    bool debug = debug_switch.getValue();
+    yydebug = debug;
 
-  std::sort(error_list.begin(), error_list.end(), [](auto& x, auto& y) {return x.line < y.line;});
+    const std::string& file_name = file_names[0];
 
-  check_function_comments();
+    std::vector<std::string> file_lines =
+      check_for_errors(std::string(file_name));
 
-  for (auto& error : error_list) {
-    error.print(file_lines);
+    std::sort(error_list.begin(), error_list.end(),
+        [](auto& x, auto& y) {return x.line < y.line;});
+
+    check_function_comments();
+
+    for (auto& error : error_list) {
+      error.print(file_lines);
+    }
+  } catch (TCLAP::ArgException &e) {
+    std::cerr << "error: " << e.error() << " for arg " <<
+      e.argId() << std::endl;
+    std::exit(1);
   }
 }
 #endif
