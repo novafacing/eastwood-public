@@ -20,6 +20,18 @@ int yyparse(void);
 extern int yydebug;
 extern FILE *yyin;
 
+std::vector<std::string> must_store {
+  "malloc",
+  "calloc",
+  "realloc",
+};
+
+std::vector<std::string> must_check {
+  "fopen",
+  "fwrite",
+  "fread",
+};
+
 enum class FileType {
   C_SOURCE,
   C_HEADER,
