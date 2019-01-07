@@ -365,7 +365,7 @@ std::vector<std::string> check_for_errors(std::string filepath) {
   define_list.clear();
   statement_list.clear();
   variable_list.clear();
-  
+
   file_to_check = fs::path(filepath);
 
   if (std::string ext = file_to_check.extension(); ext == ".c") {
@@ -383,6 +383,9 @@ std::vector<std::string> check_for_errors(std::string filepath) {
     file_lines.push_back(line);
   }
   yyin = fopen(file_to_check.c_str(), "r+");
+  if (yyin == NULL) {
+    exit(1);
+  }
   yyparse();
 
   check_headers();
