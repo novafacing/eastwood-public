@@ -1215,6 +1215,10 @@ external_declaration
       $$ = new PoundInclude($3+1, true);
     }
   | INCLUDE non_code GLOBAL_INCLUDE {
+      include_list.emplace_back(false, $3, @1.first_line-1);
+      free($2);
+
+      $$ = new PoundInclude($3, false);
     }
   | IFDEF non_code IDENTIFIER {
       free($2);

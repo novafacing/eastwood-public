@@ -189,15 +189,16 @@ void check_headers(void) {
 void check_pre_function_comment(NonCode * non_code) {
   std::regex pre_regex{R"([\/][*]([^n]*[\n][ ][*]){2,}[\/])"};
   std::smatch results;
-  const auto& nc_list = non_code->non_code_list;
-  for (int i = nc_list.size() - 1; i >= 0; i--) {
-    if (nc_list[i] == NonCode::Type::ML_COMMENT) {
-      if (!std::regex_match(non_code->comments[i], results, pre_regex)) {
+
+  // If there is no comment then it cannot be formatted properly
+  if (non_code->contains_comments) {
+      // If there are comments get the last one, the one directly
+      // after the function and check it against the regex
+      if (!std::regex_match(non_code->comments.back(), results, pre_regex)) {
         error_list.emplace_back(Rule::R_7,
           "Function header comment malformed", 1);
       }
       return;
-    }
   }
 
   error_list.emplace_back(Rule::R_7,
@@ -207,21 +208,22 @@ void check_pre_function_comment(NonCode * non_code) {
 void check_post_function_comment(NonCode * non_code, std::string name) {
   std::regex post_regex{R"([\/][*][ ]([^ ]*)[(][)][ ][*][\/])"};
   std::smatch results;
-  const auto& nc_list = non_code->non_code_list;
-  for (std::size_t i = 0; i < nc_list.size(); i++) {
-    if (nc_list[i] == NonCode::Type::ML_COMMENT) {
-      if (!std::regex_match(non_code->comments[i], results, post_regex) ||
+
+  // If there is no comment then it cannot be formatted properly
+  if (non_code->contains_comments) {
+      // If there are comments get the first one, the one directly
+      // after the function and check it against the regex
+      // and additionaly check that the name matches properly
+      if (!std::regex_match(non_code->comments.front(), results, post_regex) ||
           results[1] != name) {
         error_list.emplace_back(Rule::R_7,
           "Function footer comment malformed", 1);
       }
       return;
-    }
   }
 
   error_list.emplace_back(Rule::R_7,
       "Function missing function footer comment", 1);
-
 }
 
 void check_function_comments(void) {
