@@ -25,12 +25,12 @@ All   Attempted   Done?
 5D    x           (Func name commented at end of function)
 5E    x           (Function header comments have blank line above+below)
 
-6     x           (Need to check logical exprs have surrounding parens)
+6     x           x
 
-7     -           (Check for header existing and being properly formatted)
+7     -           (Check for func header existing and being properly formatted)
 
 8A    x           x
-8B    x           (Check that .h compiles on its own using gcc -c and check exit code)
+8B    x           x
 8C    x           x
 8D    x           x
 8E    x           (Check for blank_line between the groups)
