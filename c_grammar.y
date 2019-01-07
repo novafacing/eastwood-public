@@ -57,6 +57,8 @@
   PostfixDeclarator * postfix_declarator;
   std::vector<PostfixDeclarator *> * postfix_declarators;
   TypeName * type_name;
+  ParameterDeclaration * parameter_declaration;
+  std::vector<ParameterDeclaration *> * parameter_declarations;
 }
 
 %token  <chars> IDENTIFIER GLOBAL_INCLUDE STRING_LITERAL DEFINE_ID DEFINE_BODY SL_COMMENT ML_COMMENT
@@ -93,6 +95,8 @@
 %type <postfix_declarators> direct_abstract_declarator direct_declarator
 %type <declarator> declarator abstract_declarator
 %type <type_name> type_name
+%type <parameter_declaration> parameter_declaration
+%type <parameter_declarations> parameter_list parameter_type_list
 
 %type <pointer> pointer
 
@@ -699,20 +703,12 @@ specifier_qualifier_list
       $$->insert($$->begin(), $1);
     }
   | type_qualifier_list non_code type_specifier non_code type_qualifier_list {
-    $$ = $1;
-    $$->push_back($3);
-    for (const auto& spec : *$5) {
-      $$->push_back(spec);
-    }
-    delete $5;
-  /*
-  : type_specifier non_code specifier_qualifier_list {
-    }
-  | type_specifier
-  | type_qualifier non_code specifier_qualifier_list
-  | type_qualifier
-  ;
-  */
+      $$ = $1;
+      $$->push_back($3);
+      for (const auto& spec : *$5) {
+        $$->push_back(spec);
+      }
+      delete $5;
     }
   ;
 
@@ -803,7 +799,7 @@ direct_declarator
   | '(' non_code declarator non_code ')' {
       // TODO extract declarator
       $$ = new std::vector<PostfixDeclarator *>();
-      $$->push_back(new FunctionPointerDeclarator());
+      $$->push_back(new FunctionPointerDeclarator($3));
     }
   | direct_declarator non_code array_declarator {
       $$->push_back($3);
@@ -858,22 +854,40 @@ type_qualifier_list
 
 parameter_type_list
   : parameter_list non_code ',' non_code ELLIPSIS {
+      // TODO handle varargs functions
+
       check_internal_spacing($4);
+
+      $$ = $1;
     }
-  | parameter_list
+  | parameter_list {
+      $$ = $1;
+    }
   ;
 
 parameter_list
-  : parameter_declaration
+  : parameter_declaration {
+    $$ = new std::vector<ParameterDeclaration *>();
+    $$->push_back($1);
+  }
   | parameter_list non_code ',' non_code parameter_declaration {
       check_internal_spacing($4);
+
+      $$ = $1;
+      $$->push_back($5);
     }
   ;
 
 parameter_declaration
-  : declaration_specifiers non_code declarator
-  | declaration_specifiers non_code abstract_declarator
-  | declaration_specifiers
+  : declaration_specifiers non_code declarator {
+      $$ = new ParameterDeclaration($1, $3);
+    }
+  | declaration_specifiers non_code abstract_declarator {
+      $$ = new ParameterDeclaration($1, $3);
+    }
+  | declaration_specifiers {
+      $$ = new ParameterDeclaration($1, NULL);
+    }
   ;
 
 identifier_list
@@ -937,7 +951,7 @@ function_param_declarator
   }
   | '(' non_code parameter_type_list non_code ')' {
     // TODO extract parameter list
-    $$ = new FunctionParamDeclarator();
+    $$ = new FunctionParamDeclarator($3);
   }
   ;
 
@@ -945,7 +959,7 @@ direct_abstract_declarator
   : '(' non_code abstract_declarator non_code ')' {
       // TODO extract abstract declarator
       $$ = new std::vector<PostfixDeclarator *>();
-      $$->push_back(new FunctionPointerDeclarator());
+      $$->push_back(new FunctionPointerDeclarator($3));
     }
   | array_declarator {
       $$ = new std::vector<PostfixDeclarator *>();
@@ -962,7 +976,6 @@ direct_abstract_declarator
     */
     }
   | direct_abstract_declarator non_code array_declarator {
-      $$ = new std::vector<PostfixDeclarator *>();
       $$->push_back($3);
 
     /*
@@ -997,7 +1010,6 @@ direct_abstract_declarator
       $$->push_back($1);
     }
   | direct_abstract_declarator non_code function_param_declarator {
-      $$ = new std::vector<PostfixDeclarator *>();
       $$->push_back($3);
 
     /*
@@ -1117,7 +1129,6 @@ expression_statement
         error_list.emplace_back(Rule::R_11_B, "Cannot have more than one assignment per line.", @1.first_line - 1);
       }
       $$ = new ExpressionStatement($1);
-      std::cout << "\n";
     }
   ;
 

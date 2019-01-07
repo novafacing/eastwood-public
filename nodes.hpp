@@ -645,16 +645,6 @@ struct Pointer {
     qualifiers(qualifiers) {}
 };
 
-/*
-struct Declarator {
-  std::string name;
-  Pointer * pointer;
-  inline explicit Declarator(std::string name) : name(name) { }
-  inline explicit Declarator(std::string name, Pointer * pointer) :
-    name(name), pointer(pointer) { }
-};
-*/
-
 struct PostfixDeclarator {
   virtual ~PostfixDeclarator() {}
 };
@@ -668,12 +658,6 @@ struct ArrayDeclarator : PostfixDeclarator {
                   std::vector<DeclarationSpecifier *> * type_qual_list,
                   Expression * assignment) : is_static(is_static),
     type_qual_list(type_qual_list), assignment(assignment) { }
-};
-
-struct FunctionParamDeclarator : PostfixDeclarator {
-};
-
-struct FunctionPointerDeclarator : PostfixDeclarator {
 };
 
 struct IdentifierDeclarator : PostfixDeclarator {
@@ -701,6 +685,12 @@ struct Declarator {
   }
 };
 
+struct FunctionPointerDeclarator : PostfixDeclarator {
+  Declarator * declarator;
+
+  FunctionPointerDeclarator(Declarator * declarator) : declarator(declarator) {}
+};
+
 struct TypeName {
   std::vector<DeclarationSpecifier *> * spec_qual_list;
   Declarator * abstract_decl;
@@ -708,6 +698,23 @@ struct TypeName {
   TypeName(std::vector<DeclarationSpecifier *> * spec_qual_list,
     Declarator * abstract_decl) : spec_qual_list(spec_qual_list),
     abstract_decl(abstract_decl) {}
+};
+
+struct ParameterDeclaration {
+  std::vector<DeclarationSpecifier *> * declaration_specifiers;
+  Declarator * declarator;
+
+  ParameterDeclaration(
+      std::vector<DeclarationSpecifier *> * declaration_specifiers,
+      Declarator * declarator) :
+    declaration_specifiers(declaration_specifiers), declarator(declarator) {}
+};
+
+struct FunctionParamDeclarator : PostfixDeclarator {
+  std::vector<ParameterDeclaration *> * param_list;
+  FunctionParamDeclarator(std::vector<ParameterDeclaration *> * param_list) :
+    param_list(param_list) {}
+  FunctionParamDeclarator() : param_list(new std::vector<ParameterDeclaration *>) {}
 };
 
 struct ExternalDeclaration : Printable {
