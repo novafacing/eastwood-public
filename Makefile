@@ -1,7 +1,7 @@
 cc= clang
 CC= clang++
 ccFLAGS= -ggdb3 -std=c11
-CCFLAGS= -ggdb3 -std=c++17
+CCFLAGS= -ggdb3 -std=c++17 -I ./third_party/tclap-1.2.2/include
 LDFLAGS= -lstdc++fs
 WARNFLAGS= -Wall -Wextra -pedantic
 
