@@ -20,31 +20,31 @@ bool execute_test_8D(std::string filepath) {
 }
 
 TEST(EightDTest, SimpleCorrect) {
-  std::string filepath = "./8D_testfile_0.c";
+  std::string filepath = "./8D_testfile_0.h";
 
   EXPECT_FALSE(execute_test_8D(filepath));
 }
 
 TEST(EightDTest, ComplexCorrect) {
-  std::string filepath = "./8D_testfile_1.c";
+  std::string filepath = "./8D_testfile_1.h";
 
   EXPECT_FALSE(execute_test_8D(filepath));
 }
 
 TEST(EightDTest, HasDotSlash) {
-  std::string filepath = "./8D_testfile_2.c";
+  std::string filepath = "./8D_testfile_2.h";
   
   EXPECT_TRUE(execute_test_8D(filepath));
 }
 
 TEST(EightDTest, HasDotDotSlash) {
-  std::string filepath = "./8D_testfile_3.c";
+  std::string filepath = "./8D_testfile_3.h";
 
   EXPECT_TRUE(execute_test_8D(filepath));
 }
 
 TEST(EightDTest, HasBoth) {
-  std::string filepath = "./8D_testfile_4.c";
+  std::string filepath = "./8D_testfile_4.h";
 
   EXPECT_TRUE(execute_test_8D(filepath));
 }
