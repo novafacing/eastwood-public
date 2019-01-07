@@ -551,6 +551,7 @@ init_declarator_list
 
 init_declarator
   : declarator non_code '=' non_code initializer {
+    // TOOD Add check for 11B (check_assignments on initializer
     std::vector<Error> errors;
     variable_list.emplace_back($1->name);
     if (in_function) {
@@ -1075,6 +1076,10 @@ expression_statement
 
 selection_statement
   : IF non_code '(' non_code expression non_code ')' non_code statement non_code ELSE non_code statement {
+    if ($5->check_assignments_in_expr() > 1) {
+      error_list.emplace_back(Rule::R_11_B, "Cannot have more than one assignment per line.", @1.first_line - 1);
+    }
+
     check_control_flow_spacing($2);
     $$ = new IfStatement($5, $9, $13);
     delete $2;
@@ -1083,24 +1088,40 @@ selection_statement
     delete $10;
   }
   | IF non_code '(' non_code expression non_code ')' non_code statement {
+    if ($5->check_assignments_in_expr() > 1) {
+      error_list.emplace_back(Rule::R_11_B, "Cannot have more than one assignment per line.", @1.first_line - 1);
+    }
+
     check_control_flow_spacing($2);
     $$ = new IfStatement($5, $9, NULL);
     delete $2;
     delete $6;
   }
   | SWITCH non_code '(' non_code expression non_code ')' non_code statement {
+    if ($5->check_assignments_in_expr() > 1) {
+      error_list.emplace_back(Rule::R_11_B, "Cannot have more than one assignment per line.", @1.first_line - 1);
+    }
+
       $$ = new CaseLabelStatement($5, $9);
     }
   ;
 
 iteration_statement
   : WHILE non_code '(' non_code expression non_code ')' non_code statement {
+    if ($5->check_assignments_in_expr() > 1) {
+      error_list.emplace_back(Rule::R_11_B, "Cannot have more than one assignment per line.", @1.first_line - 1);
+    }
+
     check_control_flow_spacing($2);
     $$ = new WhileStatement($5, $9, WhileStatement::Type::WHILE);
     delete $2;
     delete $6;
   }
   | DO non_code statement non_code WHILE non_code '(' non_code expression non_code ')' non_code ';' {
+    if ($9->check_assignments_in_expr() > 1) {
+      error_list.emplace_back(Rule::R_11_B, "Cannot have more than one assignment per line.", @1.first_line - 1);
+    }
+
     check_control_flow_spacing($2);
     check_control_flow_spacing($4);
     // TODO 4C check that $4 doesn't have a newline
