@@ -71,13 +71,23 @@ class Error {
   std::string msg;
   std::uint64_t line;
   std::uint64_t col;
+  enum class SeverityLevel {
+    ERROR,
+    WARN,
+  } severity_level;
 
-  inline Error(Rule rule, std::string msg) : rule(rule), msg(msg), line(yylineno-1) {};
-  inline Error(Rule rule, std::string msg, std::uint64_t line) : rule(rule), msg(msg), line(line) {};
+  [[deprecated]] inline Error(Rule rule, std::string msg,
+                              SeverityLevel severity_level = SeverityLevel::ERROR) :
+    rule(rule), msg(msg), line(yylineno-1), severity_level(severity_level) {};
+
+  inline Error(Rule rule, std::string msg, std::uint64_t line,
+               SeverityLevel severity_level = SeverityLevel::ERROR) :
+    rule(rule), msg(msg), line(line), severity_level(severity_level) {};
 
   void print(void) const {
     std::cout << "[" << rule_codes.at(rule) << " at line: " << (line + 1) << "] " << msg << "\n";
   }
+
   void print(const std::vector<std::string>& file_lines) const {
     std::cout << "[" << rule_codes.at(rule) << " at line: " << (line + 1) << "] " << msg << "\n";
     if (line < file_lines.size()) {
