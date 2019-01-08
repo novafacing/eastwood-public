@@ -216,14 +216,15 @@ void check_post_function_comment(NonCode * non_code, std::string name) {
       // after the function and check it against the regex
       // and additionaly check that the name matches properly
       if (!std::regex_match(non_code->comments.front(), results, post_regex) ||
-          results[1] != name) {
-        error_list.emplace_back(Rule::R_7,
+          results[1] != name || non_code->non_code_list[0] != NonCode::Type::SPACE ||
+          non_code->non_code_list[1] != NonCode::Type::ML_COMMENT) {
+        error_list.emplace_back(Rule::R_5_D,
           "Function footer comment malformed", 1);
       }
       return;
   }
 
-  error_list.emplace_back(Rule::R_7,
+  error_list.emplace_back(Rule::R_5_D,
       "Function missing function footer comment", 1);
 }
 
