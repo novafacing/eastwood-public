@@ -188,7 +188,7 @@ void check_headers(void) {
 }
 
 void check_pre_function_comment(NonCode * non_code) {
-  std::regex pre_regex{R"([\/][*]([^n]*[\n][ ][*]){2,}[\/])"};
+  std::regex pre_regex{R"([\/][*]([^\n]*[\n][ ][*]){2,}[\/])"}; // CONNOR edited
   std::smatch results;
 
   // If there is no comment then it cannot be formatted properly
@@ -234,7 +234,7 @@ void check_function_comments(void) {
     if (dynamic_cast<FunctionDefinition *>(decls[i]) != NULL) {
       check_pre_function_comment(non_codes[i]);
       // TODO get actual function name
-      check_post_function_comment(non_codes[i+1], "foo");
+      check_post_function_comment(non_codes[i+1], dynamic_cast<FunctionDefinition *>(decls[i])->decl->name);
     }
   }
 }
@@ -400,6 +400,7 @@ std::vector<std::string> check_for_errors(std::string filepath) {
   check_headers();
   check_header_guard();
   check_for_tabs(file_lines);
+  check_function_comments();
   // TODO add flag to dump variable names when you want them
   //dump_variable_names();
   return file_lines;
@@ -430,8 +431,6 @@ int main(int argc, char **argv) {
 
     std::sort(error_list.begin(), error_list.end(),
         [](auto& x, auto& y) {return x.line < y.line;});
-
-    check_function_comments();
 
     for (auto& error : error_list) {
       error.print(file_lines);
