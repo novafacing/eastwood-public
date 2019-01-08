@@ -46,6 +46,7 @@ std::vector<Include> include_list;
 std::vector<Define> define_list;
 std::vector<Statement> statement_list;
 std::vector<std::string> variable_list;
+std::vector<std::string> comment_list;
 TranslationUnit * tu;
 
 // CLI Args
@@ -455,12 +456,62 @@ void check_comment_besides_code(NonCode *comment, int lineno) {
   }
 }
 
+void print_normal_comments() {
+  bool delete_above = true;
+  bool delete_below = true;
+
+  for (auto err : error_list) {
+    if (err.rule == Rule::R_7) {
+      delete_above = false;
+    }
+
+    if (err.rule == Rule::R_5_D) {
+      delete_below = false;
+    }
+  }
+
+  if (delete_above || delete_below) {
+    // iterate through all functions, 
+    const auto& decls = tu->decls;
+    const auto& non_codes = tu->non_codes;
+    for (std::size_t i = 0; i < decls.size(); i++) {
+      if (dynamic_cast<FunctionDefinition *>(decls[i]) != NULL) {
+        if (delete_above) {
+          std::string to_delete = non_codes[i]->comments.back();
+          to_delete = to_delete.substr(2, non_codes[i]->comments.back().length());
+
+          auto it = std::find(comment_list.begin(), comment_list.end(), to_delete);
+          comment_list.erase(it);
+        }
+        
+        if (delete_below) {
+          std::string to_delete = non_codes[i+1]->comments[0];
+          to_delete = to_delete.substr(2, non_codes[i+1]->comments[0].length());
+
+          auto it = std::find(comment_list.begin(), comment_list.end(), to_delete);
+          comment_list.erase(it);
+        }
+      }
+    }
+  }
+
+  std::cout << "\nNon function header comments" << std::endl;
+  std::cout << "----------------------------" << std::endl;
+
+  for (auto com : comment_list) {
+    std::cout << com << std::endl;
+  }
+
+  std::cout << "----------------------------" << std::endl;
+}
+
 std::vector<std::string> check_for_errors(std::string filepath) {
   error_list.clear();
   include_list.clear();
   define_list.clear();
   statement_list.clear();
   variable_list.clear();
+  comment_list.clear();
 
   file_to_check = fs::path(filepath);
 
@@ -524,6 +575,8 @@ int main(int argc, char **argv) {
     if (function_header.getValue()) {
       print_function_headers();
     }
+
+    print_normal_comments();
 
   } catch (TCLAP::ArgException &e) {
     std::cerr << "error: " << e.error() << " for arg " <<

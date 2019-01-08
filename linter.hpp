@@ -29,6 +29,7 @@ extern std::vector<Include> include_list;
 extern std::vector<Define> define_list;
 extern std::vector<Statement> statement_list;
 extern std::vector<std::string> variable_list;
+extern std::vector<std::string> comment_list;
 extern TranslationUnit * tu;
 
 #endif  // LINTER_HPP
