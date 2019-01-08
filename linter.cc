@@ -262,7 +262,6 @@ void check_function_comments(void) {
   for (std::size_t i = 0; i < decls.size(); i++) {
     if (dynamic_cast<FunctionDefinition *>(decls[i]) != NULL) {
       check_pre_function_comment(non_codes[i]);
-      // TODO get actual function name
       check_post_function_comment(non_codes[i+1], dynamic_cast<FunctionDefinition *>(decls[i])->decl->name);
     }
   }
@@ -402,7 +401,7 @@ void print_function_headers() {
   bool rule_7_violated = false;
 
   for (auto err : error_list) {
-    if (err.Rule == Rule::R_7) {
+    if (err.rule == Rule::R_7) {
       rule_7_violated = true;
       break;
     }
@@ -410,6 +409,15 @@ void print_function_headers() {
 
   if (!rule_7_violated) {
     // Get all headers
+    const auto& decls = tu->decls;
+    const auto& non_codes = tu->non_codes;
+    for (std::size_t i = 0; i < decls.size(); i++) {
+      if (dynamic_cast<FunctionDefinition *>(decls[i]) != NULL &&
+          (non_codes[i])->contains_comments) {
+        std::cout << "Function header for " << dynamic_cast<FunctionDefinition *>(decls[i])->decl->name << std::endl;
+        std::cout << (non_codes[i])->comments.back() << std::endl << std::endl;
+      }
+    }
   }
 }
 
