@@ -48,6 +48,15 @@ std::vector<Statement> statement_list;
 std::vector<std::string> variable_list;
 TranslationUnit * tu;
 
+// CLI Args
+TCLAP::CmdLine cmd("Eastwood, a C lint tool", ' ', "alpha.0");
+TCLAP::SwitchArg debug_switch("d", "debug", "Print flex/bison debug information", cmd, false);
+TCLAP::SwitchArg variable_switch("v", "variables", "Print all variables", cmd, false);
+TCLAP::SwitchArg function_length("l", "function_length", "Warn for functions that exceed max function length", cmd, false);
+TCLAP::SwitchArg function_header("c", "function_header", "Print function header for each function (will not print if Rule 7 already fails)", cmd, false);
+TCLAP::UnlabeledMultiArg<std::string> file_args("files", "The names of all files to be linted", true, "files to lint", false);
+
+
 std::vector<Error> check_variable(Declarator * decl) {
   std::regex local_regex{R"([a-z][a-z_]*)"};
   std::smatch results;
@@ -374,17 +383,33 @@ void check_for_tabs(std::vector<std::string> file_lines) {
 
 void dump_variable_names() {
   std::cout << "\nVariable List" << std::endl;
+  std::cout << "-------------" << std::endl;
   for (auto s : variable_list) {
     std::cout << s << std::endl;
   }
-  std::cout << std::endl;
+  std::cout << "-------------" << std::endl << std::endl;
 }
 
 void check_function_length(int first_lineno, int last_lineno) {
   // TODO add config for JSON to set maxlen
-  int maxlen = 100;
-  if (std::abs(last_lineno - first_lineno) > maxlen) {
-    error_list.emplace_back(Rule::R_2_B, "Function length should not exceed " + std::to_string(maxlen) + ".", first_lineno);
+  int maxlen = 50;
+  if (function_length.getValue() && std::abs(last_lineno - first_lineno) > maxlen) {
+    error_list.emplace_back(Rule::R_2_B, "Function length should not exceed " + std::to_string(maxlen) + ".", first_lineno); // TODO Make this a warning
+  }
+}
+
+void print_function_headers() {
+  bool rule_7_violated = false;
+
+  for (auto err : error_list) {
+    if (err.Rule == Rule::R_7) {
+      rule_7_violated = true;
+      break;
+    }
+  }
+
+  if (!rule_7_violated) {
+    // Get all headers
   }
 }
 
@@ -421,8 +446,6 @@ std::vector<std::string> check_for_errors(std::string filepath) {
   check_header_guard();
   check_for_tabs(file_lines);
   check_function_comments();
-  // TODO add flag to dump variable names when you want them
-  //dump_variable_names();
   return file_lines;
 }
 
@@ -433,16 +456,12 @@ std::vector<Error> get_errors() {
 #ifndef TESTING
 int main(int argc, char **argv) {
   try {
-    TCLAP::CmdLine cmd("Eastwood, a C lint tool", ' ', "alpha.0");
-    TCLAP::SwitchArg debug_switch("d", "debug", "Print flex/bison debug information", cmd, false);
-    TCLAP::UnlabeledMultiArg<std::string> file_args("files", "The names of all files to be linted", true, "files to lint", false);
     cmd.add(file_args);
 
     cmd.parse(argc, argv);
 
     std::vector<std::string> file_names = file_args.getValue();
-    bool debug = debug_switch.getValue();
-    yydebug = debug;
+    yydebug = debug_switch.getValue();
 
     const std::string& file_name = file_names[0];
 
@@ -455,6 +474,16 @@ int main(int argc, char **argv) {
     for (auto& error : error_list) {
       error.print(file_lines);
     }
+
+    if (variable_switch.getValue()) {
+      dump_variable_names();
+    }
+
+    if (function_header.getValue()) {
+      print_function_headers();
+      // TODO print function headers if error_list doesn't contain Rule::R_7
+    }
+
   } catch (TCLAP::ArgException &e) {
     std::cerr << "error: " << e.error() << " for arg " <<
       e.argId() << std::endl;
