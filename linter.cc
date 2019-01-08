@@ -188,7 +188,7 @@ void check_headers(void) {
 }
 
 void check_pre_function_comment(NonCode * non_code) {
-  std::regex pre_regex{R"([\/][*]([^\n]*[\n][ ][*]){2,}[\/])"}; // CONNOR edited
+  std::regex pre_regex{R"([\/][*]([^\n]*[\n][ ][*])([ ]*[^ ][^\n]*[\n][ ][*]){1,}[\/])"};
   std::smatch results;
 
   // If there is no comment then it cannot be formatted properly
@@ -199,6 +199,25 @@ void check_pre_function_comment(NonCode * non_code) {
         error_list.emplace_back(Rule::R_7,
           "Function header comment malformed", 1);
       }
+
+      if (non_code->non_code_list.size() < 5) {
+        error_list.emplace_back(Rule::R_7,
+          "Function header comment malformed", 1);
+      } else {
+        std::vector<NonCode::Type> correct_order = {NonCode::Type::NEWLINE,
+                                                    NonCode::Type::NEWLINE,
+                                                    NonCode::Type::ML_COMMENT,
+                                                    NonCode::Type::NEWLINE,
+                                                    NonCode::Type::NEWLINE,};
+        auto it = non_code->non_code_list.rbegin();
+        for (int i = 0; i < 5; it++, i++) {
+          if (*it != correct_order[i]) {
+            error_list.emplace_back(Rule::R_7,
+              "Function header comment malformed", 1);
+          }
+        }
+      }
+
       return;
   }
 

@@ -2,7 +2,7 @@ All   Attempted   Done?
 -----------------------
 
 1A    x           x
-1B    -           x (Add function to dump all var names)
+1B    -           x (Add function to dump all var names, need to add flag)
 1C    x           x
 1D    x           x
 
@@ -22,12 +22,12 @@ All   Attempted   Done?
 5A    -           (Dump comments, add flag for it)
 5B    -           (Flag that says there was a comment next to a line of code)
 5C    x           (Code and comments seperated by blank line)
-5D    x           (Func name commented at end of function)
+5D    x           x
 5E    x           (Function header comments have blank line above+below)
 
 6     x           x
 
-7     -           x
+7     -           x (Need TA to check meaningfulness of comment)
 
 8A    x           x
 8B    x           x
