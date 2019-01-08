@@ -54,6 +54,7 @@ TCLAP::SwitchArg debug_switch("d", "debug", "Print flex/bison debug information"
 TCLAP::SwitchArg variable_switch("v", "variables", "Print all variables", cmd, false);
 TCLAP::SwitchArg function_length("l", "function_length", "Warn for functions that exceed max function length", cmd, false);
 TCLAP::SwitchArg function_header("c", "function_header", "Print function header for each function (will not print if Rule 7 already fails)", cmd, false);
+TCLAP::SwitchArg same_line_comment("s", "same_line_comment", "Warn for comments that are beside code", cmd, false);
 TCLAP::UnlabeledMultiArg<std::string> file_args("files", "The names of all files to be linted", true, "files to lint", false);
 
 
@@ -440,6 +441,20 @@ void check_do_while(NonCode *indent, int lineno) {
   }
 }
 
+void check_comment_besides_code(NonCode *comment, int lineno) {
+  if (same_line_comment.getValue() == false) {
+    return;
+  }
+  
+  for (auto it = comment->non_code_list.begin(); it != comment->non_code_list.end(); it++) {
+    if (*it == NonCode::Type::NEWLINE) {
+      return;
+    } else if (*it == NonCode::Type::ML_COMMENT || *it == NonCode::Type::SL_COMMENT) {
+      error_list.emplace_back(Rule::R_5_B, "In general comments should be above code, not besides it", lineno);
+    }
+  }
+}
+
 std::vector<std::string> check_for_errors(std::string filepath) {
   error_list.clear();
   include_list.clear();
@@ -508,7 +523,6 @@ int main(int argc, char **argv) {
 
     if (function_header.getValue()) {
       print_function_headers();
-      // TODO print function headers if error_list doesn't contain Rule::R_7
     }
 
   } catch (TCLAP::ArgException &e) {
