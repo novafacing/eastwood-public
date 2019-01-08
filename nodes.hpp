@@ -12,6 +12,7 @@
 
 extern int yylineno;
 
+
 struct TranslationUnit {
   /*
    * This is a list of declarations and non_code blocks, which make up the file
