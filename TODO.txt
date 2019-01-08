@@ -23,7 +23,7 @@ All   Attempted   Done?
 5B    -           (Flag that says there was a comment next to a line of code)
 5C    x           (Code and comments seperated by blank line)
 5D    x           x
-5E    x           (Function header comments have blank line above+below)
+5E    x           x
 
 6     x           x
 
@@ -41,7 +41,7 @@ All   Attempted   Done?
 9B    x           (Check for fclose and f_ptr = NULL)
 9C    x           (Check for = NULL after free)
 9D    0x90
-9E    -           (Could kind of check for it in a rudimentary way)
+9E    -           (Could kind of check for it in a rudimentary way that the correct 0 was used. Could also dump every line where any of those things were used)
 
 10    0x90
 

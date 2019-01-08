@@ -210,8 +210,9 @@ void check_pre_function_comment(NonCode * non_code) {
       }
 
       if (non_code->non_code_list.size() < 5) {
-        error_list.emplace_back(Rule::R_7,
-          "Function header comment malformed", 1);
+        error_list.emplace_back(Rule::R_5_E,
+              "Function header comment doesn't have proper blank lines surrounding it", 1);
+ 
       } else {
         std::vector<NonCode::Type> correct_order = {NonCode::Type::NEWLINE,
                                                     NonCode::Type::NEWLINE,
@@ -221,9 +222,21 @@ void check_pre_function_comment(NonCode * non_code) {
         auto it = non_code->non_code_list.rbegin();
         for (int i = 0; i < 5; it++, i++) {
           if (*it != correct_order[i]) {
+            error_list.emplace_back(Rule::R_5_E,
+              "Function header comment doesn't have proper blank lines surrounding it", 1);
+          }
+        }
+      }
+
+      for (auto it = non_code->non_code_list.rbegin(); it < non_code->non_code_list.rend() - 1; it++) {
+        if (*it == NonCode::Type::ML_COMMENT) {
+          if (*(it + 1) != NonCode::Type::NEWLINE) {
             error_list.emplace_back(Rule::R_7,
               "Function header comment malformed", 1);
+
           }
+
+          break;
         }
       }
 
