@@ -2,22 +2,22 @@ All   Attempted   Done?
 -----------------------
 
 1A    x           x
-1B    -           x (Add function to dump all var names, need to add flag)
+1B    -           x (Function to dump all var names [flag])
 1C    x           x
 1D    x           x
 
 2A    x           (Need to add support for indent checking)
-2B    -           x (Some counter of function lines + flag)
+2B    -           x (Function too long as warning [flag])
 
 3A    x           x
 3B    x           x
 3C    x           x
-3D    x           (Need to check for blank line above/below, all being grouped at top of function, being lined up in column 1)
+3D    x           (Need to check for blank line above/below, all being grouped at top of function, being lined up in column 1 (#defines))
 3E    x           x
 
 4A    x           (Need to add indentation etc)
 4B    x           ...
-4C    x           ...
+4C    x           x
 
 5A    -           x (Dump comments, add flag for it)
 5B    -           (Flag that says there was a comment next to a line of code)

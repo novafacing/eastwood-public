@@ -434,6 +434,12 @@ void print_function_headers() {
   }
 }
 
+void check_do_while(NonCode *indent, int lineno) {
+  if (indent->contains_newlines) {
+    error_list.emplace_back(Rule::R_4_C, "While in Do While must be on same line as closing brace.", lineno);
+  }
+}
+
 std::vector<std::string> check_for_errors(std::string filepath) {
   error_list.clear();
   include_list.clear();

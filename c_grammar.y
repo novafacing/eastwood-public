@@ -1208,7 +1208,7 @@ iteration_statement
 
     check_control_flow_spacing($2);
     check_control_flow_spacing($4);
-    // TODO 4C check that $4 doesn't have a newline
+    check_do_while($4, @5.first_line - 1);
     check_control_flow_spacing($6);
     $$ = new WhileStatement($9, $3, WhileStatement::Type::DO_WHILE);
   }
