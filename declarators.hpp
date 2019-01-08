@@ -6,6 +6,9 @@
 
 #include "expressions.hpp"
 
+struct StructSpecifier;
+struct EnumerationSpecifier;
+
 struct DeclarationSpecifier {
   enum class SpecType {
     STORAGE_CLASS,
@@ -37,6 +40,8 @@ struct DeclarationSpecifier {
     BOOL,
     COMPLEX,
     IMAGINARY,
+    STRUCT,
+    ENUM,
     USER_DEFINED,
 
     /* Type Qual */
@@ -54,6 +59,8 @@ struct DeclarationSpecifier {
   };
 
   Spec spec;
+  StructSpecifier * struct_specifier;
+  EnumerationSpecifier * enum_specifier;
 
   SpecType get_spec_group(void) {
     switch (spec) {
@@ -78,6 +85,8 @@ struct DeclarationSpecifier {
       case Spec::COMPLEX:
       case Spec::IMAGINARY:
       case Spec::USER_DEFINED:
+      case Spec::STRUCT:
+      case Spec::ENUM:
         return SpecType::TYPE_SPECIFIER;
 
       case Spec::CONST:
@@ -178,6 +187,52 @@ struct FunctionParamDeclarator : PostfixDeclarator {
   FunctionParamDeclarator(std::vector<ParameterDeclaration *> * param_list) :
     param_list(param_list) {}
   FunctionParamDeclarator() : param_list(new std::vector<ParameterDeclaration *>) {}
+};
+
+struct StructDeclarator {
+  Declarator * declarator;
+  Expression * const_expr;
+  StructDeclarator(Declarator * declarator, Expression * const_expr) :
+    declarator(declarator), const_expr(const_expr) {}
+};
+
+struct StructDeclaration {
+  std::vector<DeclarationSpecifier *> * spec_qual_list;
+  std::vector<StructDeclarator *> * struct_decl_list;
+
+  StructDeclaration(std::vector<DeclarationSpecifier *> * spec_qual_list,
+    std::vector<StructDeclarator *> * struct_decl_list) :
+    spec_qual_list(spec_qual_list), struct_decl_list(struct_decl_list) {}
+};
+
+struct StructSpecifier {
+  enum class Type {
+    STRUCT,
+    UNION,
+  } type;
+  std::string * name;
+  std::vector<StructDeclaration *> * struct_decl_list;
+
+  StructSpecifier(Type type, std::string * name,
+      std::vector<StructDeclaration *> * struct_decl_list) :
+    type(type), name(name), struct_decl_list(struct_decl_list) {}
+};
+
+struct Enumerator {
+  std::string enum_const;
+  Expression * expr;
+
+  Enumerator(std::string enum_const, Expression * expr) :
+    enum_const(enum_const), expr(expr) {}
+};
+
+struct EnumerationSpecifier {
+  std::string * name;
+  std::vector<Enumerator *> * enumerators;
+
+  EnumerationSpecifier(std::string * name,
+      std::vector<Enumerator *> * enumerators) : name(name),
+      enumerators(enumerators) {}
 };
 
 #endif // DECLARATORS_HPP
