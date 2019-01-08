@@ -1,5 +1,5 @@
 CC= clang++
-CCFLAGS= -std=c++17
+CCFLAGS= -std=c++17 -I ../third_party/tclap-1.2.2/include
 GTESTFLAGS= -isystem gtest_include -pthread
 LDFLAGS= -lstdc++fs
 WARNFLAGS= -Wall -Wextra -pedantic
