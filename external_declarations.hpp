@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "declarators.hpp"
+#include "statements.hpp"
 
 struct ExternalDeclaration {
 //  std::size_t line;
@@ -44,7 +45,7 @@ struct PoundInclude : ExternalDeclaration {
   }
 };
 
-struct PoundDefine : ExternalDeclaration {
+struct PoundDefine : ExternalDeclaration, Statement_ {
   std::string id;
   std::string body;
   PoundDefine(std::string id, std::string body) : id(id), body(body) {}
@@ -77,6 +78,5 @@ struct PoundEndIf : ExternalDeclaration {
     std::cout << "#endif\n";
   }
 };
-
 
 #endif // EXTERNAL_DECLARATIONS_HPP

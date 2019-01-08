@@ -59,6 +59,16 @@
   TypeName * type_name;
   ParameterDeclaration * parameter_declaration;
   std::vector<ParameterDeclaration *> * parameter_declarations;
+  StructSpecifier::Type struct_or_union;
+  StructDeclarator * struct_declarator;
+  std::vector<StructDeclarator *> * struct_declarators;
+  StructDeclaration * struct_declaration;
+  std::vector<StructDeclaration *> * struct_declarations;
+  StructSpecifier * struct_specifier;
+  PoundDefine * define;
+  EnumerationSpecifier * enum_specifier;
+  Enumerator * enumerator;
+  std::vector<Enumerator *> * enumerators;
 }
 
 %token  <chars> IDENTIFIER GLOBAL_INCLUDE STRING_LITERAL DEFINE_ID DEFINE_BODY SL_COMMENT ML_COMMENT
@@ -88,19 +98,30 @@
 %type <non_code> non_code
 %type <translation_unit> translation_unit translation_unit_no_trailing_noncode
 
-%type <external_declaration> external_declaration define
+%type <external_declaration> external_declaration
+%type <define> define
 %type <declaration_specifier> storage_class_specifier function_specifier alignment_specifier type_qualifier type_specifier non_user_def_type_specifier
 %type <declaration_specifiers> declaration_specifiers nontype_declaration_specifiers type_qualifier_list specifier_qualifier_list
 %type <postfix_declarator> function_param_declarator array_declarator
 %type <postfix_declarators> direct_abstract_declarator direct_declarator
 %type <declarator> declarator abstract_declarator
 %type <type_name> type_name
+%type <struct_or_union> struct_or_union
+%type <struct_declarator> struct_declarator
+%type <struct_declarators> struct_declarator_list
+%type <struct_declaration> struct_declaration
+%type <struct_declarations> struct_declaration_list
+%type <struct_specifier> struct_or_union_specifier
+%type <enum_specifier> enum_specifier
+%type <enumerator> enumerator
+%type <enumerators> enumerator_list
+
 %type <parameter_declaration> parameter_declaration
 %type <parameter_declarations> parameter_list parameter_type_list
 
 %type <pointer> pointer
 
-%type <chars> constant string
+%type <chars> constant string enumeration_constant
 
 %type <unary_op> unary_operator
 %type <mult_op> multiplicative_operator
@@ -159,7 +180,9 @@ constant
   ;
 
 enumeration_constant		/* before it has been defined as such */
-  : IDENTIFIER
+  : IDENTIFIER {
+      $$ = $1;
+    }
   ;
 
 string
@@ -637,8 +660,14 @@ non_user_def_type_specifier
       $$ = new DeclarationSpecifier(DeclarationSpecifier::Spec::IMAGINARY);
     }
   | atomic_type_specifier
-  | struct_or_union_specifier
-  | enum_specifier
+  | struct_or_union_specifier {
+      $$ = new DeclarationSpecifier(DeclarationSpecifier::Spec::STRUCT);
+      $$->struct_specifier = $1;
+    }
+  | enum_specifier {
+      $$ = new DeclarationSpecifier(DeclarationSpecifier::Spec::ENUM);
+      $$->enum_specifier = $1;
+    }
   | TYPEDEF_NAME {		/* after it has been defined as such */
       $$ = new DeclarationSpecifier(DeclarationSpecifier::Spec::USER_DEFINED);
     }
@@ -654,25 +683,48 @@ type_specifier
   ;
 
 struct_or_union_specifier
-  : struct_or_union non_code '{' non_code struct_declaration_list non_code '}'
-  | struct_or_union non_code IDENTIFIER non_code '{' non_code struct_declaration_list non_code '}'
-  | struct_or_union non_code IDENTIFIER
+  : struct_or_union non_code '{' non_code struct_declaration_list non_code '}' {
+      $$ = new StructSpecifier($1, NULL, $5);
+    }
+  | struct_or_union non_code IDENTIFIER non_code '{' non_code struct_declaration_list non_code '}' {
+      $$ = new StructSpecifier($1, new std::string($3), $7);
+    }
+  | struct_or_union non_code IDENTIFIER {
+      $$ = new StructSpecifier($1, new std::string($3), NULL);
+    }
   ;
 
 struct_or_union
-  : STRUCT
-  | UNION
+  : STRUCT {
+      $$ = StructSpecifier::Type::STRUCT;
+    }
+  | UNION {
+      $$ = StructSpecifier::Type::UNION;
+    }
   ;
 
 struct_declaration_list
-  : struct_declaration
-  | struct_declaration_list non_code struct_declaration
+  : struct_declaration {
+      $$ = new std::vector<StructDeclaration *>();
+      $$->push_back($1);
+    }
+  | struct_declaration_list non_code struct_declaration {
+      $$ = $1;
+      $$->push_back($3);
+    }
   ;
 
 struct_declaration
-  : specifier_qualifier_list non_code ';'	/* for anonymous struct/union */
-  | specifier_qualifier_list non_code struct_declarator_list non_code ';'
-  | static_assert_declaration
+  : specifier_qualifier_list non_code ';' { /* for anonymous struct/union */
+      $$ = new StructDeclaration($1, NULL);
+    }
+  | specifier_qualifier_list non_code struct_declarator_list non_code ';' {
+      $$ = new StructDeclaration($1, $3);
+    }
+  | static_assert_declaration {
+      // TODO handle static asserts
+      $$ = NULL;
+    }
   ;
 
 type_qualifier_list
@@ -714,32 +766,64 @@ specifier_qualifier_list
   ;
 
 struct_declarator_list
-  : struct_declarator
-  | struct_declarator_list non_code ',' non_code struct_declarator
+  : struct_declarator {
+      $$ = new std::vector<StructDeclarator *>();
+      $$->push_back($1);
+    }
+  | struct_declarator_list non_code ',' non_code struct_declarator {
+      $$ = $1;
+      $$->push_back($5);
+    }
   ;
 
 struct_declarator
-  : ':' non_code constant_expression
-  | declarator non_code ':' non_code constant_expression
-  | declarator
+  : ':' non_code constant_expression {
+      $$ = new StructDeclarator(NULL, $3);
+    }
+  | declarator non_code ':' non_code constant_expression {
+      $$ = new StructDeclarator($1, $5);
+    }
+  | declarator {
+      $$ = new StructDeclarator($1, NULL);
+    }
   ;
 
 enum_specifier
-  : ENUM non_code '{' non_code enumerator_list non_code '}'
-  | ENUM non_code '{' non_code enumerator_list non_code ',' non_code '}'
-  | ENUM non_code IDENTIFIER '{' non_code enumerator_list non_code '}'
-  | ENUM non_code IDENTIFIER '{' non_code enumerator_list non_code ',' non_code '}'
-  | ENUM non_code IDENTIFIER
+  : ENUM non_code '{' non_code enumerator_list non_code '}' {
+      $$ = new EnumerationSpecifier(NULL, $5);
+    }
+  | ENUM non_code '{' non_code enumerator_list non_code ',' non_code '}' {
+      $$ = new EnumerationSpecifier(NULL, $5);
+    }
+  | ENUM non_code IDENTIFIER '{' non_code enumerator_list non_code '}' {
+      $$ = new EnumerationSpecifier(new std::string($3), $6);
+    }
+  | ENUM non_code IDENTIFIER '{' non_code enumerator_list non_code ',' non_code '}' {
+      $$ = new EnumerationSpecifier(new std::string($3), $6);
+    }
+  | ENUM non_code IDENTIFIER {
+      $$ = new EnumerationSpecifier(new std::string($3), NULL);
+    }
   ;
 
 enumerator_list
-  : enumerator
-  | enumerator_list non_code ',' non_code enumerator
+  : enumerator {
+      $$ = new std::vector<Enumerator *>();
+      $$->push_back($1);
+    }
+  | enumerator_list non_code ',' non_code enumerator {
+      $$ = $1;
+      $$->push_back($5);
+    }
   ;
 
 enumerator	/* identifiers must be flagged as ENUMERATION_CONSTANT */
-  : enumeration_constant non_code '=' non_code constant_expression
-  | enumeration_constant
+  : enumeration_constant non_code '=' non_code constant_expression {
+      $$ = new Enumerator($1, $5);
+    }
+  | enumeration_constant {
+      $$ = new Enumerator($1, NULL);
+    }
   ;
 
 atomic_type_specifier
@@ -1058,7 +1142,7 @@ block_item
       $$ = $1;
     }
   | define {
-      $$ = NULL;
+      $$ = $1;
     }
   ;
 
