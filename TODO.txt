@@ -19,7 +19,7 @@ All   Attempted   Done?
 4B    x           ...
 4C    x           ...
 
-5A    -           (Dump comments, add flag for it)
+5A    -           x (Dump comments, add flag for it)
 5B    -           (Flag that says there was a comment next to a line of code)
 5C    x           (Code and comments seperated by blank line)
 5D    x           x
