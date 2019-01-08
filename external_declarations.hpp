@@ -18,7 +18,9 @@ struct ExternalDeclaration {
 };
 
 struct FunctionDefinition : ExternalDeclaration {
+  Declarator* decl;
 
+  FunctionDefinition(Declarator* decl) : decl(decl) {}
 };
 
 struct Declaration : ExternalDeclaration {

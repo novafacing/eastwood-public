@@ -1283,7 +1283,7 @@ function_definition
     } non_code compound_statement {
       in_function = false;
 
-      $$ = new FunctionDefinition();
+      $$ = new FunctionDefinition($3);
     }
   | declaration_specifiers non_code declarator {
       in_function = true;
@@ -1292,7 +1292,7 @@ function_definition
       delete $2;
       delete $5;
 
-      $$ = new FunctionDefinition();
+      $$ = new FunctionDefinition($3);
     }
   ;
 

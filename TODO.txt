@@ -7,12 +7,12 @@ All   Attempted   Done?
 1D    x           x
 
 2A    x           (Need to add support for indent checking)
-2B    -           (Some counter of function lines + flag)
+2B    -           x (Some counter of function lines + flag)
 
 3A    x           x
 3B    x           x
 3C    x           x
-3D    x           (Need to check for blank line above/below)
+3D    x           (Need to check for blank line above/below, all being grouped at top of function, being lined up in column 1)
 3E    x           x
 
 4A    x           (Need to add indentation etc)
@@ -27,7 +27,7 @@ All   Attempted   Done?
 
 6     x           x
 
-7     -           (Check for func header existing and being properly formatted)
+7     -           x
 
 8A    x           x
 8B    x           x
@@ -46,7 +46,7 @@ All   Attempted   Done?
 10    0x90
 
 11A   x           x
-11B   x           (Need to check in initializer and in if/while, ask Jeff about for)
+11B   x           x
 11C   0x90
 
 12A   x           x
