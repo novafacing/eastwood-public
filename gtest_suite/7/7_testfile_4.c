@@ -1,8 +1,6 @@
 #include <stdio.h>
 
 /*  This is a perfectly formed
- *  function comment which is
- *  very detailed
  */
 
 double compute_average(int a, int b, int c) {
