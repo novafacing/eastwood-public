@@ -22,6 +22,7 @@ void dump_variable_names();
 void check_function_length(int first_lineno, int last_lineno);
 void check_function_length();
 void check_do_while(NonCode * indent, int lineno);
+void check_comment_besides_code(NonCode * indent, int lineno);
 
 extern std::vector<Error> error_list;
 extern std::vector<Include> include_list;

@@ -1389,8 +1389,8 @@ non_code
   : non_code SPACE {$1->add(NonCode::Type::SPACE); $$ = $1;}
   | non_code TAB {$1->add(NonCode::Type::TAB); $$ = $1;}
   | non_code NEWLINE {$1->add(NonCode::Type::NEWLINE); $$ = $1;}
-  | non_code SL_COMMENT { $1->add(NonCode::Type::SL_COMMENT, $2); $$ = $1;}
-  | non_code ML_COMMENT { $1->add(NonCode::Type::ML_COMMENT, $2); $$ = $1;}
+  | non_code SL_COMMENT { $1->add(NonCode::Type::SL_COMMENT, $2); check_comment_besides_code($1, @1.first_line); $$ = $1;}
+  | non_code ML_COMMENT { $1->add(NonCode::Type::ML_COMMENT, $2); check_comment_besides_code($1, @1.first_line); $$ = $1;}
   | {$$ = new NonCode();}
   ;
 
