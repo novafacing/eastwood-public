@@ -56,6 +56,7 @@ TCLAP::SwitchArg variable_switch("v", "variables", "Print all variables", cmd, f
 TCLAP::SwitchArg function_length("l", "function_length", "Warn for functions that exceed max function length", cmd, false);
 TCLAP::SwitchArg function_header("c", "function_header", "Print function header for each function (will not print if Rule 7 already fails)", cmd, false);
 TCLAP::SwitchArg same_line_comment("s", "same_line_comment", "Warn for comments that are beside code", cmd, false);
+TCLAP::SwitchArg print_comments("p", "print_comments", "Printf comments which aren't function headers or footers (unless there were malformed function headers or footers in which case those are printed as well)", cmd, false);
 TCLAP::UnlabeledMultiArg<std::string> file_args("files", "The names of all files to be linted", true, "files to lint", false);
 
 
@@ -575,8 +576,10 @@ int main(int argc, char **argv) {
     if (function_header.getValue()) {
       print_function_headers();
     }
-
-    print_normal_comments();
+    
+    if (print_comments.getValue()) {
+      print_normal_comments();
+    }
 
   } catch (TCLAP::ArgException &e) {
     std::cerr << "error: " << e.error() << " for arg " <<
