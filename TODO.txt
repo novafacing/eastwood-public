@@ -19,7 +19,7 @@ All   Attempted   Done?
 4B    x           ...
 4C    x           x
 
-5A    -           x (Dump comments, add flag for it)
+5A    -           x (Dump all other comments [flag])
 5B    -           x (Warns for comments beside code [flag])
 5C    x           (Code and comments seperated by blank line)
 5D    x           x
@@ -27,7 +27,7 @@ All   Attempted   Done?
 
 6     x           x
 
-7     -           x (Need TA to check meaningfulness of comment)
+7     -           x (Dump function headers [flag])
 
 8A    x           x
 8B    x           x
