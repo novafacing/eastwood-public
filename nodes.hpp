@@ -6,8 +6,8 @@
 #include "non_code.hpp"
 #include "directives.hpp"
 #include "statements.hpp"
-#include "expressions.hpp"
 #include "declarators.hpp"
+#include "expressions.hpp"
 #include "external_declarations.hpp"
 
 extern int yylineno;

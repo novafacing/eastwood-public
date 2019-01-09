@@ -184,9 +184,16 @@ struct ParameterDeclaration {
 
 struct FunctionParamDeclarator : PostfixDeclarator {
   std::vector<ParameterDeclaration *> * param_list;
+  std::vector<std::string> * id_list;
+
+  FunctionParamDeclarator() :
+    param_list(NULL), id_list(NULL) {}
+
   FunctionParamDeclarator(std::vector<ParameterDeclaration *> * param_list) :
-    param_list(param_list) {}
-  FunctionParamDeclarator() : param_list(new std::vector<ParameterDeclaration *>) {}
+    param_list(param_list), id_list(NULL) {}
+
+  FunctionParamDeclarator(std::vector<std::string> * id_list) :
+    param_list(NULL), id_list(id_list) {}
 };
 
 struct StructDeclarator {
@@ -233,6 +240,46 @@ struct EnumerationSpecifier {
   EnumerationSpecifier(std::string * name,
       std::vector<Enumerator *> * enumerators) : name(name),
       enumerators(enumerators) {}
+};
+
+struct Designator {
+};
+
+struct ArrayDesignator : Designator {
+  Expression * expr;
+  ArrayDesignator(Expression * expr) : expr(expr) {}
+};
+
+struct StructDesignator : Designator {
+  std::string name;
+  StructDesignator(std::string name) : name(name) {}
+};
+
+struct Initializer {
+};
+
+typedef std::vector<std::tuple<std::vector<Designator *> *, Initializer *>>
+  InitializerList;
+
+struct NestedInitializer : Initializer {
+  InitializerList * initializer_list;
+
+  NestedInitializer(InitializerList * initializer_list):
+    initializer_list(initializer_list) {}
+};
+
+struct AssignmentInitializer : Initializer {
+  Expression * expr;
+
+  AssignmentInitializer(Expression * expr) : expr(expr) {}
+};
+
+struct InitDeclarator {
+  Declarator * declarator;
+  Initializer * initializer;
+
+  InitDeclarator(Declarator * declarator, Initializer * initializer) :
+    declarator(declarator), initializer(initializer) {}
 };
 
 #endif // DECLARATORS_HPP

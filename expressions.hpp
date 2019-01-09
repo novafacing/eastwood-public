@@ -5,6 +5,10 @@
 #include <string>
 #include <vector>
 
+struct Expression;
+
+#include "declarators.hpp"
+
 struct Expression {
   virtual void print(void) {
   }
@@ -50,7 +54,12 @@ struct PostfixExpression : Expression {
 };
 
 struct StructInitExpr : PostfixExpression {
-  StructInitExpr(void) : PostfixExpression(NULL) {}
+  TypeName * name;
+  InitializerList * initializer_list;
+
+  StructInitExpr(TypeName * name, InitializerList * initializer_list) :
+    PostfixExpression(NULL), name(name),
+    initializer_list(initializer_list) {}
 };
 
 struct FunctionCall : PostfixExpression {

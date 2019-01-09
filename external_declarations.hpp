@@ -24,13 +24,13 @@ struct FunctionDefinition : ExternalDeclaration {
   FunctionDefinition(Declarator* decl) : decl(decl) {}
 };
 
-struct Declaration : ExternalDeclaration {
+struct Declaration : ExternalDeclaration, Statement_ {
   std::vector<DeclarationSpecifier *> * decl_specs;
+  std::vector<InitDeclarator *> * init_decl_list;
 
-  Declaration * add_spec(DeclarationSpecifier * spec) {
-    decl_specs->push_back(spec);
-    return this;
-  }
+  Declaration(std::vector<DeclarationSpecifier *> * decl_specs,
+      std::vector<InitDeclarator *> * init_decl_list = NULL) :
+    decl_specs(decl_specs), init_decl_list(init_decl_list)  {}
 };
 
 struct PoundInclude : ExternalDeclaration {
