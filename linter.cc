@@ -11,15 +11,21 @@
 #include <variant>
 #include <tclap/CmdLine.h>
 
+#include <unistd.h>
+
 #include "error.hpp"
 #include "nodes.hpp"
+
+#include "linter.hpp"
 
 namespace fs = std::experimental::filesystem;
 
 int yyparse(void);
+int get_typeparse(void);
 
 extern int yydebug;
 extern FILE *yyin;
+extern FILE *get_typein;
 
 std::vector<std::string> must_store {
   "malloc",
@@ -48,6 +54,7 @@ std::vector<Statement> statement_list;
 std::vector<std::string> variable_list;
 std::vector<std::string> comment_list;
 TranslationUnit * tu;
+std::set<std::string> defined_types;
 
 // CLI Args
 TCLAP::CmdLine cmd("Eastwood, a C lint tool", ' ', "alpha.0");
@@ -526,6 +533,15 @@ std::vector<std::string> check_for_errors(std::string filepath) {
     exit(1);
   }
 
+  std::string preprocess = std::string("gcc -E ") + file_to_check.string();
+  get_typein = popen(preprocess.c_str(), "r");
+  if (get_typein == NULL) {
+    perror("fdopen: ");
+    exit(1);
+  }
+  get_typeparse();
+  pclose(get_typein);
+
   std::vector<std::string> file_lines;
   std::string line;
   for(std::fstream fin(file_to_check); std::getline(fin, line);) {
@@ -582,7 +598,7 @@ int main(int argc, char **argv) {
     if (function_header.getValue()) {
       print_function_headers();
     }
-    
+
     if (print_comments.getValue()) {
       print_normal_comments();
     }

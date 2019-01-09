@@ -29,6 +29,7 @@ WS  [\v\f]
 %{
 #include <stdio.h>
 #include "y.tab.hh"
+#include "linter.hpp"
 
 extern void yyerror(const char *);  /* prints grammar violation message */
 
@@ -102,7 +103,12 @@ extern void yyerror(const char *);  /* prints grammar violation message */
 "_Thread_local"      { return THREAD_LOCAL; }
 "__func__"           { return FUNC_NAME; }
 
-{L}{A}*              { yylval->chars = strdup(yytext); return IDENTIFIER; }
+{L}{A}*              { yylval->chars = strdup(yytext);
+                       if (defined_types.find(yytext) != defined_types.end()) {
+                        return TYPEDEF_NAME;
+                       } else {
+                        return IDENTIFIER;
+                       }}
 
 {HP}{H}+{IS}?        { yylval->chars = strdup(yytext); return I_CONSTANT; }
 {NZ}{D}*{IS}?        { yylval->chars = strdup(yytext); return I_CONSTANT; }

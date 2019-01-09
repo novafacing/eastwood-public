@@ -17,6 +17,18 @@ endif
 
 all: linter
 
+./get_types/lex.yy.cc: ./get_types/get_types.l
+	$(LEX) -o ./get_types/lex.yy.cc ./get_types/get_types.l
+
+./get_types/lex.yy.o: ./get_types/lex.yy.cc
+	$(CC) $(CCFLAGS) -o ./get_types/lex.yy.o -c ./get_types/lex.yy.cc
+
+./get_types/get_types.tab.cc: ./get_types/get_types.y
+	$(YACC) -o ./get_types/get_types.tab.cc ./get_types/get_types.y
+
+./get_types/get_types.tab.o: ./get_types/get_types.tab.cc
+	$(CC) $(CCFLAGS) -c ./get_types/get_types.tab.cc
+
 lex.yy.cc: c_grammar.l
 	$(LEX) -o lex.yy.cc c_grammar.l
 
@@ -38,8 +50,8 @@ printer.o: printer.cpp nodes.hpp
 error.o: error.cc error.hpp
 	$(CC) $(CCFLAGS) $(WARNFLAGS) -c error.cc
 
-linter: y.tab.o lex.yy.o linter.o error.o printer.o
-	$(CC) $(CCFLAGS) $(WARNFLAGS) -o linter linter.o printer.o lex.yy.o y.tab.o error.o $(LDFLAGS)
+linter: y.tab.o lex.yy.o linter.o error.o printer.o ./get_types/lex.yy.o ./get_types/get_types.tab.o
+	$(CC) $(CCFLAGS) $(WARNFLAGS) -o linter linter.o printer.o lex.yy.o y.tab.o ./get_types/lex.yy.o ./get_types/get_types.tab.o error.o $(LDFLAGS)
 
 .PHONY: clean
 clean:
