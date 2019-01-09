@@ -34,6 +34,7 @@
   TranslationUnit * translation_unit;
   ExternalDeclaration * external_declaration;
   Declaration * declaration;
+  std::vector<Declaration *> * declarations;
   FunctionDefinition * function_definition;
   DeclarationSpecifier * declaration_specifier;
   std::vector<DeclarationSpecifier *> * declaration_specifiers;
@@ -69,6 +70,14 @@
   EnumerationSpecifier * enum_specifier;
   Enumerator * enumerator;
   std::vector<Enumerator *> * enumerators;
+  std::vector<std::string> * strings;
+  Initializer * initializer;
+  Designator * designator;
+  std::vector<Designator *> * designators;
+  std::vector<std::tuple<std::vector<Designator *> *, Initializer *>> * initializer_list;
+  InitDeclarator * init_declarator;
+  std::vector<InitDeclarator *> * init_declarators;
+
 }
 
 %token  <chars> IDENTIFIER GLOBAL_INCLUDE STRING_LITERAL DEFINE_ID DEFINE_BODY SL_COMMENT ML_COMMENT
@@ -94,6 +103,7 @@
 %token	SPACE TAB NEWLINE
 
 %type <declaration> declaration
+%type <declarations> declaration_list
 %type <function_definition> function_definition
 %type <non_code> non_code
 %type <translation_unit> translation_unit translation_unit_no_trailing_noncode
@@ -102,8 +112,8 @@
 %type <define> define
 %type <declaration_specifier> storage_class_specifier function_specifier alignment_specifier type_qualifier type_specifier non_user_def_type_specifier
 %type <declaration_specifiers> declaration_specifiers nontype_declaration_specifiers type_qualifier_list specifier_qualifier_list
-%type <postfix_declarator> function_param_declarator array_declarator
-%type <postfix_declarators> direct_abstract_declarator direct_declarator
+%type <postfix_declarator> function_param_declarator array_declarator direct_declarator_tail
+%type <postfix_declarators> direct_abstract_declarator direct_declarator nonempty_direct_declarator_list direct_declarator_list
 %type <declarator> declarator abstract_declarator
 %type <type_name> type_name
 %type <struct_or_union> struct_or_union
@@ -115,6 +125,12 @@
 %type <enum_specifier> enum_specifier
 %type <enumerator> enumerator
 %type <enumerators> enumerator_list
+%type <designator> designator
+%type <designators> designator_list designation
+%type <initializer> initializer;
+%type <initializer_list> initializer_list
+%type <init_declarator> init_declarator
+%type <init_declarators> init_declarator_list
 
 %type <parameter_declaration> parameter_declaration
 %type <parameter_declarations> parameter_list parameter_type_list
@@ -122,6 +138,7 @@
 %type <pointer> pointer
 
 %type <chars> constant string enumeration_constant
+%type <strings> identifier_list
 
 %type <unary_op> unary_operator
 %type <mult_op> multiplicative_operator
@@ -238,10 +255,10 @@ postfix_expression
       $$ = new DecPostfixExpr($1);
     }
   | '(' non_code type_name non_code ')' non_code '{' non_code initializer_list non_code '}' {
-      $$ = new StructInitExpr();
+      $$ = new StructInitExpr($3, $9);
     }
   | '(' non_code type_name non_code ')' non_code '{' non_code initializer_list non_code ',' non_code '}' {
-      $$ = new StructInitExpr();
+      $$ = new StructInitExpr($3, $9);
     }
   ;
 
@@ -483,19 +500,20 @@ constant_expression
 declaration
   /* Defines just a type */
   : declaration_specifiers non_code ';' {
-      $$ = new Declaration();
+      $$ = new Declaration($1);
     }
   | declaration_specifiers non_code init_declarator_list non_code ';' {
-      $$ = new Declaration();
+      $$ = new Declaration($1, $3);
     }
   /* Static assertion */
   | static_assert_declaration {
-      $$ = new Declaration();
+      // TODO handle static asserts
+      $$ = NULL;
     }
   ;
 
 nontype_declaration_specifiers
-  : storage_class_specifier non_code declaration_specifiers {
+  : storage_class_specifier non_code nontype_declaration_specifiers {
       $$ = $3;
       $$->insert($$->begin(), $1);
     }
@@ -503,7 +521,7 @@ nontype_declaration_specifiers
       $$ = new std::vector<DeclarationSpecifier *>();
       $$->push_back($1);
     }
-  | type_qualifier non_code declaration_specifiers {
+  | type_qualifier non_code nontype_declaration_specifiers {
       $$ = $3;
       $$->insert($$->begin(), $1);
     }
@@ -511,7 +529,7 @@ nontype_declaration_specifiers
       $$ = new std::vector<DeclarationSpecifier *>();
       $$->push_back($1);
     }
-  | function_specifier non_code declaration_specifiers {
+  | function_specifier non_code nontype_declaration_specifiers {
       $$ = $3;
       $$->insert($$->begin(), $1);
     }
@@ -564,16 +582,24 @@ declaration_specifiers
   ;
 
 init_declarator_list
-  : init_declarator
+  : init_declarator {
+      $$ = new std::vector<InitDeclarator *>();
+      $$->push_back($1);
+    }
   | init_declarator_list non_code ',' non_code init_declarator {
-    error_list.emplace_back(Rule::R_12_A, "Place each variable initialization on its own line");
-    delete $2;
-    delete $4;
-  }
+      $$ = $1;
+      $$->push_back($5);
+
+      error_list.emplace_back(Rule::R_12_A, "Place each variable initialization on its own line");
+      delete $2;
+      delete $4;
+    }
   ;
 
 init_declarator
   : declarator non_code '=' non_code initializer {
+    $$ = new InitDeclarator($1, $5);
+
     // TOOD Add check for 11B (check_assignments on initializer
     std::vector<Error> errors;
     variable_list.emplace_back($1->name);
@@ -588,6 +614,8 @@ init_declarator
     delete $4;
   }
   | declarator {
+    $$ = new InitDeclarator($1, NULL);
+
     std::vector<Error> errors;
     variable_list.emplace_back($1->name);
     if (in_function) {
@@ -728,7 +756,8 @@ struct_declaration
   ;
 
 type_qualifier_list
-  : type_qualifier non_code specifier_qualifier_list {
+  : type_qualifier non_code type_qualifier_list {
+      //specifier_qualifier_list {
       // TODO should the rightmost nonterminal be a type_qual_list???
       $$ = $3;
       $$->insert($$->begin(), $1);
@@ -875,25 +904,55 @@ declarator
     }
   ;
 
+nonempty_direct_declarator_list
+  : direct_declarator_tail {
+      $$ = new std::vector<PostfixDeclarator *>();
+      $$->push_back($1);
+    }
+  | nonempty_direct_declarator_list non_code direct_declarator_tail {
+      $$ = $1;
+      $$->push_back($3);
+    }
+  ;
+
+direct_declarator_list
+  : /* empty */ {
+      $$ = new std::vector<PostfixDeclarator *>();
+    }
+  | nonempty_direct_declarator_list {
+      $$ = $1;
+    }
+  ;
+
+direct_declarator_tail
+  : array_declarator {
+      //$$->push_back($3);
+      $$ = $1;
+    }
+  | function_param_declarator {
+      //$$->push_back($3);
+      $$ = $1;
+    }
+  | '(' non_code identifier_list non_code ')' {
+      //$$->push_back(new FunctionParamDeclarator($5));
+      $$ = new FunctionParamDeclarator($3);
+    }
+  ;
+
 direct_declarator
-  : IDENTIFIER {
+  : IDENTIFIER non_code direct_declarator_list {
       // $$ = new Declarator($1);
-      $$ = new std::vector<PostfixDeclarator *>();
-      $$->push_back(new IdentifierDeclarator($1));
+      //$$ = new std::vector<PostfixDeclarator *>();
+      //$$->push_back(new IdentifierDeclarator($1));
+      $$ = $3;
+      $$->insert($$->begin(), new IdentifierDeclarator($1));
     }
-  | '(' non_code declarator non_code ')' {
+  | '(' non_code declarator non_code ')' non_code nonempty_direct_declarator_list {
       // TODO extract declarator
-      $$ = new std::vector<PostfixDeclarator *>();
-      $$->push_back(new FunctionPointerDeclarator($3));
-    }
-  | direct_declarator non_code array_declarator {
-      $$->push_back($3);
-  }
-  | direct_declarator non_code function_param_declarator {
-      $$->push_back($3);
-    }
-  | direct_declarator non_code '(' non_code identifier_list non_code ')' {
-      $$->push_back(new FunctionParamDeclarator());
+      //$$ = new std::vector<PostfixDeclarator *>();
+      //$$->push_back(new FunctionPointerDeclarator($3));
+      $$ = $7;
+      $$->insert($$->begin(), new FunctionPointerDeclarator($3));
     }
   ;
 
@@ -916,12 +975,6 @@ pointer
     }
   ;
 
-type_qualifier_list
-  : type_qualifier
-  | type_qualifier_list non_code type_qualifier
-  ;
-
-
 parameter_type_list
   : parameter_list non_code ',' non_code ELLIPSIS {
       // TODO handle varargs functions
@@ -937,9 +990,9 @@ parameter_type_list
 
 parameter_list
   : parameter_declaration {
-    $$ = new std::vector<ParameterDeclaration *>();
-    $$->push_back($1);
-  }
+      $$ = new std::vector<ParameterDeclaration *>();
+      $$->push_back($1);
+    }
   | parameter_list non_code ',' non_code parameter_declaration {
       check_internal_spacing($4);
 
@@ -961,9 +1014,14 @@ parameter_declaration
   ;
 
 identifier_list
-  : IDENTIFIER
+  : IDENTIFIER {
+      $$ = new std::vector<std::string>();
+      $$->push_back($1);
+    }
   | identifier_list non_code ',' non_code IDENTIFIER {
       check_internal_spacing($4);
+      $$ = $1;
+      $$->push_back($5);
     }
   ;
 
@@ -1048,30 +1106,60 @@ direct_abstract_declarator
   ;
 
 initializer
-  : '{' non_code initializer_list non_code '}'
-  | '{' non_code initializer_list non_code ',' non_code '}'
-  | assignment_expression
+  : '{' non_code initializer_list non_code '}' {
+      $$ = new NestedInitializer($3);
+    }
+  | '{' non_code initializer_list non_code ',' non_code '}' {
+      $$ = new NestedInitializer($3);
+    }
+  | assignment_expression {
+      $$ = new AssignmentInitializer($1);
+    }
   ;
 
 initializer_list
-  : designation non_code initializer
-  | initializer
-  | initializer_list non_code ',' non_code designation non_code initializer
-  | initializer_list non_code ',' non_code initializer
+  : designation non_code initializer {
+      $$ = new std::vector<std::tuple<std::vector<Designator *> *, Initializer *>>();
+      $$->emplace_back($1, $3);
+    }
+  | initializer {
+      $$ = new std::vector<std::tuple<std::vector<Designator *> *, Initializer *>>();
+      $$->emplace_back((std::vector<Designator *> *)NULL, $1);
+    }
+  | initializer_list non_code ',' non_code designation non_code initializer {
+      $$ = $1;
+      $$->emplace_back($5, $7);
+    }
+  | initializer_list non_code ',' non_code initializer {
+      $$ = $1;
+      $$->emplace_back((std::vector<Designator *> *)NULL, $5);
+    }
   ;
 
 designation
-  : designator_list non_code '='
+  : designator_list non_code '=' {
+      $$ = $1;
+    }
   ;
 
 designator_list
-  : designator
-  | designator_list non_code designator
+  : designator {
+      $$ = new std::vector<Designator *>();
+      $$->push_back($1);
+    }
+  | designator_list non_code designator {
+      $$ = $1;
+      $$->push_back($3);
+    }
   ;
 
 designator
-  : '[' non_code constant_expression non_code ']'
-  | '.' non_code IDENTIFIER
+  : '[' non_code constant_expression non_code ']' {
+      $$ = new ArrayDesignator($3);
+    }
+  | '.' non_code IDENTIFIER {
+      $$ = new StructDesignator($3);
+    }
   ;
 
 static_assert_declaration
@@ -1135,8 +1223,7 @@ block_item_list
 
 block_item
   : declaration {
-      // TODO handle declaration
-      $$ = NULL;
+      $$ = $1;
     }
   | statement {
       $$ = $1;
@@ -1381,8 +1468,14 @@ function_definition
   ;
 
 declaration_list
-  : declaration
-  | declaration_list non_code declaration
+  : declaration {
+      $$ = new std::vector<Declaration *>();
+      $$->push_back($1);
+    }
+  | declaration_list non_code declaration {
+      $$ = $1;
+      $$->push_back($3);
+    }
   ;
 
 non_code
