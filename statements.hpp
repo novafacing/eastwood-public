@@ -3,8 +3,10 @@
 
 #include <string>
 #include <vector>
+#include <tuple>
 
 #include "expressions.hpp"
+#include "non_code.hpp"
 
 enum class StatementType {
   CONSTANT_DEFINITION,
@@ -147,10 +149,13 @@ struct ForStatement : IterationStatement {
 };
 
 struct CompoundStatement : Statement_ {
-  std::vector<Statement_ *> * statements;
+  std::vector<Statement_ *> *statements;
+  std::vector<NonCode *> *non_codes;
 
-  CompoundStatement(std::vector<Statement_ *> * statements) :
-    statements(statements) {}
+  CompoundStatement(std::tuple<std::vector<Statement_ *> *, std::vector<NonCode *> *> *vecs) {
+    this->statements = std::get<0>(*vecs);
+    this->non_codes = std::get<1>(*vecs);
+  }
 
   virtual void print(void);
 };
