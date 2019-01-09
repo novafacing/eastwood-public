@@ -480,7 +480,7 @@ void print_normal_comments() {
   }
 
   if (delete_above || delete_below) {
-    // iterate through all functions, 
+    // iterate through all functions
     const auto& decls = tu->decls;
     const auto& non_codes = tu->non_codes;
     for (std::size_t i = 0; i < decls.size(); i++) {
