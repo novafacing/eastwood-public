@@ -1,15 +1,16 @@
 #ifndef LINTER_HPP
 #define LINTER_HPP
 
-#include <vector>
+#include <set>
 #include <string>
+#include <vector>
 
 #include "error.hpp"
 #include "nodes.hpp"
 
 std::vector<Error> check_local_variable(Declarator * decl);
 std::vector<Error> check_global_variable(Declarator * decl);
-std::vector<Error> check_operation_spacing(NonCode * indent);
+void check_operation_spacing(NonCode * indent);
 std::vector<Error> get_errors();
 std::vector<std::string> check_for_errors(std::string filepath);
 void check_space_arithmetic(NonCode * left, NonCode * right);
@@ -31,5 +32,6 @@ extern std::vector<Statement> statement_list;
 extern std::vector<std::string> variable_list;
 extern std::vector<std::string> comment_list;
 extern TranslationUnit * tu;
+extern std::set<std::string> defined_types;
 
 #endif  // LINTER_HPP
