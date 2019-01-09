@@ -78,7 +78,7 @@
   std::vector<std::tuple<std::vector<Designator *> *, Initializer *>> * initializer_list;
   InitDeclarator * init_declarator;
   std::vector<InitDeclarator *> * init_declarators;
-
+  std::tuple<std::vector<Statement_ *> *, std::vector<NonCode *> *> * block_item_list;
 }
 
 %token  <chars> IDENTIFIER GLOBAL_INCLUDE STRING_LITERAL DEFINE_ID DEFINE_BODY SL_COMMENT ML_COMMENT
@@ -163,7 +163,7 @@
 %type <statement> expression_statement labeled_statement compound_statement
 %type <statement> selection_statement iteration_statement jump_statement
 %type <statement> statement block_item
-%type <statements> block_item_list
+%type <block_item_list> block_item_list
 
 %start translation_unit
 %%
@@ -1219,7 +1219,7 @@ labeled_statement
 
 compound_statement
   : '{' non_code '}' {
-      $$ = new CompoundStatement(new std::vector<Statement_ *>());
+      $$ = new CompoundStatement(new std::tuple(new std::vector<Statement_ *>(), new std::vector<NonCode *>({$2})));
     }
   | '{' non_code block_item_list non_code '}' {
       $$ = new CompoundStatement($3);
@@ -1228,12 +1228,16 @@ compound_statement
 
 block_item_list
   : block_item {
-      $$ = new std::vector<Statement_ *>();
-      $$->push_back($1);
+      auto *block_item_statements = new std::vector<Statement_ *>;
+      auto *block_item_non_codes = new std::vector<NonCode *>;
+      $$ = new std::tuple(block_item_statements, block_item_non_codes);
+      std::get<0>(*$$)->push_back($1);
     }
   | block_item_list non_code block_item {
       $$ = $1;
-      $$->push_back($3);
+      std::get<0>(*$$)->push_back($3);
+      std::get<1>(*$$)->push_back($2);
+      //$$->push_back($3);
     }
   ;
 
