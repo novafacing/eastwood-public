@@ -105,16 +105,23 @@ struct DeclarationSpecifier {
   }
 
   DeclarationSpecifier(Spec spec) : spec(spec) {}
+
+  virtual void print(void);
 };
 
 struct Pointer {
   std::vector<std::vector<DeclarationSpecifier *> *> * qualifiers;
+
   Pointer(std::vector<std::vector<DeclarationSpecifier *> *> * qualifiers) :
     qualifiers(qualifiers) {}
+
+  virtual void print(void);
 };
 
 struct PostfixDeclarator {
   virtual ~PostfixDeclarator() {}
+
+  virtual void print(void) = 0;
 };
 
 struct ArrayDeclarator : PostfixDeclarator {
@@ -126,11 +133,16 @@ struct ArrayDeclarator : PostfixDeclarator {
                   std::vector<DeclarationSpecifier *> * type_qual_list,
                   Expression * assignment) : is_static(is_static),
     type_qual_list(type_qual_list), assignment(assignment) { }
+
+  virtual void print(void);
 };
 
 struct IdentifierDeclarator : PostfixDeclarator {
   std::string name;
+
   IdentifierDeclarator(std::string name) : name(name) {}
+
+  virtual void print(void);
 };
 
 struct Declarator {
@@ -155,12 +167,16 @@ struct Declarator {
       abstract = true;
     }
   }
+
+  virtual void print(void);
 };
 
 struct FunctionPointerDeclarator : PostfixDeclarator {
   Declarator * declarator;
 
   FunctionPointerDeclarator(Declarator * declarator) : declarator(declarator) {}
+
+  virtual void print(void);
 };
 
 struct TypeName {
@@ -170,6 +186,8 @@ struct TypeName {
   TypeName(std::vector<DeclarationSpecifier *> * spec_qual_list,
     Declarator * abstract_decl) : spec_qual_list(spec_qual_list),
     abstract_decl(abstract_decl) {}
+
+  virtual void print(void);
 };
 
 struct ParameterDeclaration {
@@ -180,6 +198,8 @@ struct ParameterDeclaration {
       std::vector<DeclarationSpecifier *> * declaration_specifiers,
       Declarator * declarator) :
     declaration_specifiers(declaration_specifiers), declarator(declarator) {}
+
+  virtual void print(void);
 };
 
 struct FunctionParamDeclarator : PostfixDeclarator {
@@ -194,13 +214,18 @@ struct FunctionParamDeclarator : PostfixDeclarator {
 
   FunctionParamDeclarator(std::vector<std::string> * id_list) :
     param_list(NULL), id_list(id_list) {}
+
+  virtual void print(void);
 };
 
 struct StructDeclarator {
   Declarator * declarator;
   Expression * const_expr;
+
   StructDeclarator(Declarator * declarator, Expression * const_expr) :
     declarator(declarator), const_expr(const_expr) {}
+
+  virtual void print(void);
 };
 
 struct StructDeclaration {
@@ -210,6 +235,8 @@ struct StructDeclaration {
   StructDeclaration(std::vector<DeclarationSpecifier *> * spec_qual_list,
     std::vector<StructDeclarator *> * struct_decl_list) :
     spec_qual_list(spec_qual_list), struct_decl_list(struct_decl_list) {}
+
+  virtual void print(void);
 };
 
 struct StructSpecifier {
@@ -223,6 +250,8 @@ struct StructSpecifier {
   StructSpecifier(Type type, std::string * name,
       std::vector<StructDeclaration *> * struct_decl_list) :
     type(type), name(name), struct_decl_list(struct_decl_list) {}
+
+  virtual void print(void);
 };
 
 struct Enumerator {
@@ -231,6 +260,8 @@ struct Enumerator {
 
   Enumerator(std::string enum_const, Expression * expr) :
     enum_const(enum_const), expr(expr) {}
+
+  virtual void print(void);
 };
 
 struct EnumerationSpecifier {
@@ -240,38 +271,54 @@ struct EnumerationSpecifier {
   EnumerationSpecifier(std::string * name,
       std::vector<Enumerator *> * enumerators) : name(name),
       enumerators(enumerators) {}
+
+  virtual void print(void);
 };
 
 struct Designator {
+  virtual void print(void) = 0;
 };
 
 struct ArrayDesignator : Designator {
   Expression * expr;
+
   ArrayDesignator(Expression * expr) : expr(expr) {}
+
+  virtual void print(void);
 };
 
 struct StructDesignator : Designator {
   std::string name;
+
   StructDesignator(std::string name) : name(name) {}
+
+  virtual void print(void);
 };
 
 struct Initializer {
+  virtual void print(void) = 0;
 };
 
 typedef std::vector<std::tuple<std::vector<Designator *> *, Initializer *>>
   InitializerList;
+
+void print_initializer_list(InitializerList * initializer_list);
 
 struct NestedInitializer : Initializer {
   InitializerList * initializer_list;
 
   NestedInitializer(InitializerList * initializer_list):
     initializer_list(initializer_list) {}
+
+  virtual void print(void);
 };
 
 struct AssignmentInitializer : Initializer {
   Expression * expr;
 
   AssignmentInitializer(Expression * expr) : expr(expr) {}
+
+  virtual void print(void);
 };
 
 struct InitDeclarator {
@@ -280,6 +327,8 @@ struct InitDeclarator {
 
   InitDeclarator(Declarator * declarator, Initializer * initializer) :
     declarator(declarator), initializer(initializer) {}
+
+  virtual void print(void);
 };
 
 #endif // DECLARATORS_HPP

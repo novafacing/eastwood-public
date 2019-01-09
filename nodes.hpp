@@ -10,9 +10,6 @@
 #include "expressions.hpp"
 #include "external_declarations.hpp"
 
-extern int yylineno;
-
-
 struct TranslationUnit {
   /*
    * This is a list of declarations and non_code blocks, which make up the file
@@ -30,11 +27,7 @@ struct TranslationUnit {
     return this;
   }
 
-  void print(void) const {
-    for (const auto& decl : decls) {
-      decl->print();
-    }
-  }
+  virtual void print(void);
 };
 
 #endif  // NODES_HPP

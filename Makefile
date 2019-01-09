@@ -1,7 +1,7 @@
 cc= clang
 CC= clang++
 ccFLAGS= -ggdb3 -std=c11
-CCFLAGS= -ggdb3 -std=c++17 -I ./third_party/tclap-1.2.2/include
+CCFLAGS= -ggdb3 -std=c++17 -I ./third_party/tclap-1.2.2/include -ferror-limit=250
 LDFLAGS= -lstdc++fs
 WARNFLAGS= -Wall -Wextra -pedantic
 
@@ -32,11 +32,14 @@ y.tab.o: y.tab.cc
 linter.o: linter.cc linter.hpp nodes.hpp error.hpp
 	$(CC) $(CCFLAGS) $(WARNFLAGS) -c linter.cc
 
+printer.o: printer.cpp nodes.hpp
+	$(CC) $(CCFLAGS) $(WARNFLAGS) -c printer.cpp
+
 error.o: error.cc error.hpp
 	$(CC) $(CCFLAGS) $(WARNFLAGS) -c error.cc
 
-linter: y.tab.o lex.yy.o linter.o error.o
-	$(CC) $(CCFLAGS) $(WARNFLAGS) -o linter linter.o lex.yy.o y.tab.o error.o $(LDFLAGS)
+linter: y.tab.o lex.yy.o linter.o error.o printer.o
+	$(CC) $(CCFLAGS) $(WARNFLAGS) -o linter linter.o printer.o lex.yy.o y.tab.o error.o $(LDFLAGS)
 
 .PHONY: clean
 clean:
