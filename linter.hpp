@@ -21,12 +21,15 @@ void check_sub_expr_parens(Expression * left, Expression * right, std::size_t li
 void dump_variable_names();
 void check_function_length(int first_lineno, int last_lineno);
 void check_function_length();
+void check_do_while(NonCode * indent, int lineno);
+void check_comment_besides_code(NonCode * indent, int lineno);
 
 extern std::vector<Error> error_list;
 extern std::vector<Include> include_list;
 extern std::vector<Define> define_list;
 extern std::vector<Statement> statement_list;
 extern std::vector<std::string> variable_list;
+extern std::vector<std::string> comment_list;
 extern TranslationUnit * tu;
 
 #endif  // LINTER_HPP

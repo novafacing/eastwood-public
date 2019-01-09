@@ -2,32 +2,32 @@ All   Attempted   Done?
 -----------------------
 
 1A    x           x
-1B    -           x (Add function to dump all var names, need to add flag)
+1B    -           x (Function to dump all var names [flag])
 1C    x           x
 1D    x           x
 
 2A    x           (Need to add support for indent checking)
-2B    -           x (Some counter of function lines + flag)
+2B    -           x (Function too long as warning [flag])
 
 3A    x           x
 3B    x           x
 3C    x           x
-3D    x           (Need to check for blank line above/below, all being grouped at top of function, being lined up in column 1)
+3D    x           (Need to check for blank line above/below, all being grouped at top of function, being lined up in column 1 (#defines))
 3E    x           x
 
 4A    x           (Need to add indentation etc)
 4B    x           ...
-4C    x           ...
+4C    x           x
 
-5A    -           (Dump comments, add flag for it)
-5B    -           (Flag that says there was a comment next to a line of code)
+5A    -           x (Dump all other comments [flag])
+5B    -           x (Warns for comments beside code [flag])
 5C    x           (Code and comments seperated by blank line)
 5D    x           x
-5E    x           (Function header comments have blank line above+below)
+5E    x           x
 
 6     x           x
 
-7     -           x (Need TA to check meaningfulness of comment)
+7     -           x (Dump function headers [flag])
 
 8A    x           x
 8B    x           x
@@ -41,7 +41,7 @@ All   Attempted   Done?
 9B    x           (Check for fclose and f_ptr = NULL)
 9C    x           (Check for = NULL after free)
 9D    0x90
-9E    -           (Could kind of check for it in a rudimentary way)
+9E    -           (Could kind of check for it in a rudimentary way that the correct 0 was used. Could also dump every line where any of those things were used)
 
 10    0x90
 

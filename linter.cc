@@ -46,6 +46,7 @@ std::vector<Include> include_list;
 std::vector<Define> define_list;
 std::vector<Statement> statement_list;
 std::vector<std::string> variable_list;
+std::vector<std::string> comment_list;
 TranslationUnit * tu;
 
 // CLI Args
@@ -54,6 +55,8 @@ TCLAP::SwitchArg debug_switch("d", "debug", "Print flex/bison debug information"
 TCLAP::SwitchArg variable_switch("v", "variables", "Print all variables", cmd, false);
 TCLAP::SwitchArg function_length("l", "function_length", "Warn for functions that exceed max function length", cmd, false);
 TCLAP::SwitchArg function_header("c", "function_header", "Print function header for each function (will not print if Rule 7 already fails)", cmd, false);
+TCLAP::SwitchArg same_line_comment("s", "same_line_comment", "Warn for comments that are beside code", cmd, false);
+TCLAP::SwitchArg print_comments("p", "print_comments", "Printf comments which aren't function headers or footers (unless there were malformed function headers or footers in which case those are printed as well)", cmd, false);
 TCLAP::UnlabeledMultiArg<std::string> file_args("files", "The names of all files to be linted", true, "files to lint", false);
 
 
@@ -210,8 +213,9 @@ void check_pre_function_comment(NonCode * non_code) {
       }
 
       if (non_code->non_code_list.size() < 5) {
-        error_list.emplace_back(Rule::R_7,
-          "Function header comment malformed", 1);
+        error_list.emplace_back(Rule::R_5_E,
+              "Function header comment doesn't have proper blank lines surrounding it", 1);
+ 
       } else {
         std::vector<NonCode::Type> correct_order = {NonCode::Type::NEWLINE,
                                                     NonCode::Type::NEWLINE,
@@ -221,9 +225,21 @@ void check_pre_function_comment(NonCode * non_code) {
         auto it = non_code->non_code_list.rbegin();
         for (int i = 0; i < 5; it++, i++) {
           if (*it != correct_order[i]) {
+            error_list.emplace_back(Rule::R_5_E,
+              "Function header comment doesn't have proper blank lines surrounding it", 1);
+          }
+        }
+      }
+
+      for (auto it = non_code->non_code_list.rbegin(); it < non_code->non_code_list.rend() - 1; it++) {
+        if (*it == NonCode::Type::ML_COMMENT) {
+          if (*(it + 1) != NonCode::Type::NEWLINE) {
             error_list.emplace_back(Rule::R_7,
               "Function header comment malformed", 1);
+
           }
+
+          break;
         }
       }
 
@@ -262,7 +278,6 @@ void check_function_comments(void) {
   for (std::size_t i = 0; i < decls.size(); i++) {
     if (dynamic_cast<FunctionDefinition *>(decls[i]) != NULL) {
       check_pre_function_comment(non_codes[i]);
-      // TODO get actual function name
       check_post_function_comment(non_codes[i+1], dynamic_cast<FunctionDefinition *>(decls[i])->decl->name);
     }
   }
@@ -402,7 +417,7 @@ void print_function_headers() {
   bool rule_7_violated = false;
 
   for (auto err : error_list) {
-    if (err.Rule == Rule::R_7) {
+    if (err.rule == Rule::R_7) {
       rule_7_violated = true;
       break;
     }
@@ -410,7 +425,85 @@ void print_function_headers() {
 
   if (!rule_7_violated) {
     // Get all headers
+    const auto& decls = tu->decls;
+    const auto& non_codes = tu->non_codes;
+    for (std::size_t i = 0; i < decls.size(); i++) {
+      if (dynamic_cast<FunctionDefinition *>(decls[i]) != NULL &&
+          (non_codes[i])->contains_comments) {
+        std::cout << "Function header for " << dynamic_cast<FunctionDefinition *>(decls[i])->decl->name << std::endl;
+        std::cout << (non_codes[i])->comments.back() << std::endl << std::endl;
+      }
+    }
   }
+}
+
+void check_do_while(NonCode *indent, int lineno) {
+  if (indent->contains_newlines) {
+    error_list.emplace_back(Rule::R_4_C, "While in Do While must be on same line as closing brace.", lineno);
+  }
+}
+
+void check_comment_besides_code(NonCode *comment, int lineno) {
+  if (same_line_comment.getValue() == false) {
+    return;
+  }
+  
+  for (auto it = comment->non_code_list.begin(); it != comment->non_code_list.end(); it++) {
+    if (*it == NonCode::Type::NEWLINE) {
+      return;
+    } else if (*it == NonCode::Type::ML_COMMENT || *it == NonCode::Type::SL_COMMENT) {
+      error_list.emplace_back(Rule::R_5_B, "In general comments should be above code, not besides it", lineno);
+    }
+  }
+}
+
+void print_normal_comments() {
+  bool delete_above = true;
+  bool delete_below = true;
+
+  for (auto err : error_list) {
+    if (err.rule == Rule::R_7) {
+      delete_above = false;
+    }
+
+    if (err.rule == Rule::R_5_D) {
+      delete_below = false;
+    }
+  }
+
+  if (delete_above || delete_below) {
+    // iterate through all functions, 
+    const auto& decls = tu->decls;
+    const auto& non_codes = tu->non_codes;
+    for (std::size_t i = 0; i < decls.size(); i++) {
+      if (dynamic_cast<FunctionDefinition *>(decls[i]) != NULL) {
+        if (delete_above) {
+          std::string to_delete = non_codes[i]->comments.back();
+          to_delete = to_delete.substr(2, non_codes[i]->comments.back().length());
+
+          auto it = std::find(comment_list.begin(), comment_list.end(), to_delete);
+          comment_list.erase(it);
+        }
+        
+        if (delete_below) {
+          std::string to_delete = non_codes[i+1]->comments[0];
+          to_delete = to_delete.substr(2, non_codes[i+1]->comments[0].length());
+
+          auto it = std::find(comment_list.begin(), comment_list.end(), to_delete);
+          comment_list.erase(it);
+        }
+      }
+    }
+  }
+
+  std::cout << "\nNon function header comments" << std::endl;
+  std::cout << "----------------------------" << std::endl;
+
+  for (auto com : comment_list) {
+    std::cout << com << std::endl;
+  }
+
+  std::cout << "----------------------------" << std::endl;
 }
 
 std::vector<std::string> check_for_errors(std::string filepath) {
@@ -419,6 +512,7 @@ std::vector<std::string> check_for_errors(std::string filepath) {
   define_list.clear();
   statement_list.clear();
   variable_list.clear();
+  comment_list.clear();
 
   file_to_check = fs::path(filepath);
 
@@ -481,7 +575,10 @@ int main(int argc, char **argv) {
 
     if (function_header.getValue()) {
       print_function_headers();
-      // TODO print function headers if error_list doesn't contain Rule::R_7
+    }
+    
+    if (print_comments.getValue()) {
+      print_normal_comments();
     }
 
   } catch (TCLAP::ArgException &e) {
