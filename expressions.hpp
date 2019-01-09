@@ -46,12 +46,8 @@ struct ParenExpression : Expression {
 };
 
 struct PostfixExpression : Expression {
-  Expression * expr;
-
-  PostfixExpression(Expression * expr) : expr(expr) {}
-
-  virtual int check_assignments_in_expr(void) {
-    return expr->check_assignments_in_expr();
+  virtual int check_assignments_in_expr() {
+    return 0;
   }
 };
 
@@ -60,8 +56,7 @@ struct StructInitExpr : PostfixExpression {
   InitializerList * initializer_list;
 
   StructInitExpr(TypeName * name, InitializerList * initializer_list) :
-    PostfixExpression(NULL), name(name),
-    initializer_list(initializer_list) {}
+    name(name), initializer_list(initializer_list) {}
 
   virtual void print(void);
 };
@@ -69,15 +64,13 @@ struct StructInitExpr : PostfixExpression {
 struct FunctionCall : PostfixExpression {
   std::vector<Expression *> * args;
 
-  FunctionCall(Expression * expr, std::vector<Expression *> * args) :
-    PostfixExpression(expr), args(args) {}
+  FunctionCall(std::vector<Expression *> * args) : args(args) {}
 
   virtual int check_assignments_in_expr() {
-    int child_assignments = expr->check_assignments_in_expr();
+    int child_assignments = 0;
     for (auto exp : *args) {
       child_assignments += exp->check_assignments_in_expr();
     }
-
     return child_assignments;
   }
 
@@ -85,7 +78,13 @@ struct FunctionCall : PostfixExpression {
 };
 
 struct ArrayAccess : PostfixExpression {
-  ArrayAccess(Expression * expr) : PostfixExpression(expr) {}
+  Expression * expr;
+
+  ArrayAccess(Expression * expr) : expr(expr) {}
+
+  virtual int check_assignments_in_expr() {
+    return expr->check_assignments_in_expr();
+  }
 
   virtual void print(void);
 };
@@ -94,27 +93,37 @@ struct StructAccess : PostfixExpression {
   std::string field;
   bool pointer;
 
-  StructAccess(Expression * expr, std::string field, bool pointer) :
-    PostfixExpression(expr), field(field), pointer(pointer) {}
+  StructAccess(std::string field, bool pointer) :
+    field(field), pointer(pointer) {}
 
   virtual void print(void);
 };
 
 struct IncPostfixExpr : PostfixExpression {
-  IncPostfixExpr(Expression * expr) : PostfixExpression(expr) {}
-
-  virtual int check_assignments_in_expr(void) {
-    return 1 + expr->check_assignments_in_expr();
-  }
 
   virtual void print(void);
 };
 
 struct DecPostfixExpr : PostfixExpression {
-  DecPostfixExpr(Expression * expr) : PostfixExpression(expr) {}
+
+  virtual void print(void);
+};
+
+struct PostfixExpressions : Expression {
+  std::vector<Expression *> * postfix_expressions;
+
+  PostfixExpressions() : postfix_expressions(new std::vector<Expression *>()) {}
+
+  void push_back(Expression * pe) {
+    postfix_expressions->push_back(pe);
+  }
 
   virtual int check_assignments_in_expr(void) {
-    return 1 + expr->check_assignments_in_expr();
+    int n_assignments = 0;
+    for (auto pe : *postfix_expressions) {
+      n_assignments += pe->check_assignments_in_expr();
+    }
+    return n_assignments;
   }
 
   virtual void print(void);

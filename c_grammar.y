@@ -41,6 +41,7 @@
   Pointer * pointer;
   PrimaryExpression * primary_expression;
   PostfixExpression * postfix_expression;
+  PostfixExpressions * postfix_expressions;
   UnaryOpExpr::Op unary_op;
   MultExpression::Op mult_op;
   AddExpression::Op add_op;
@@ -148,7 +149,7 @@
 %type <eq_op> equality_operation
 %type <assign_op> assignment_operator
 
-%type <expression> primary_expression postfix_expression unary_expression
+%type <expression> primary_expression unary_expression
 %type <expression> cast_expression multiplicative_expression additive_expression
 %type <expression> shift_expression relational_expression and_expression
 %type <expression> exclusive_or_expression inclusive_or_expression
@@ -157,6 +158,7 @@
 %type <expression> equality_expression constant_expression
 %type <expressions> argument_expression_list
 %type <coma_expression> expression
+%type <postfix_expressions> postfix_expression
 
 %type <statement> expression_statement labeled_statement compound_statement
 %type <statement> selection_statement iteration_statement jump_statement
@@ -231,34 +233,44 @@ generic_association
 
 postfix_expression
   : primary_expression {
-      $$ = $1;
+      $$ = new PostfixExpressions();
+      $$->push_back($1);
     }
   | postfix_expression non_code '[' non_code expression non_code ']' {
-      $$ = new ArrayAccess($1);
+      $$ = $1;
+      $$->push_back(new ArrayAccess($5));
     }
   | postfix_expression non_code '(' non_code ')' {
-      $$ = new FunctionCall($1, new std::vector<Expression *>());
+      $$ = $1;
+      $$->push_back(new FunctionCall(new std::vector<Expression *>()));
     }
   | postfix_expression non_code '(' non_code argument_expression_list non_code ')' {
-      $$ = new FunctionCall($1, $5);
+      $$ = $1;
+      $$->push_back(new FunctionCall($5));
     }
   | postfix_expression non_code '.' non_code IDENTIFIER {
-      $$ = new StructAccess($1, $5, false);
+      $$ = $1;
+      $$->push_back(new StructAccess($5, false));
     }
   | postfix_expression non_code PTR_OP non_code IDENTIFIER {
-      $$ = new StructAccess($1, $5, true);
+      $$ = $1;
+      $$->push_back(new StructAccess($5, true));
     }
   | postfix_expression non_code INC_OP {
-      $$ = new IncPostfixExpr($1);
+      $$ = $1;
+      $$->push_back(new IncPostfixExpr());
     }
   | postfix_expression non_code DEC_OP {
-      $$ = new DecPostfixExpr($1);
+      $$ = $1;
+      $$->push_back(new DecPostfixExpr());
     }
   | '(' non_code type_name non_code ')' non_code '{' non_code initializer_list non_code '}' {
-      $$ = new StructInitExpr($3, $9);
+      $$ = new PostfixExpressions();
+      $$->push_back(new StructInitExpr($3, $9));
     }
   | '(' non_code type_name non_code ')' non_code '{' non_code initializer_list non_code ',' non_code '}' {
-      $$ = new StructInitExpr($3, $9);
+      $$ = new PostfixExpressions();
+      $$->push_back(new StructInitExpr($3, $9));
     }
   ;
 

@@ -57,6 +57,7 @@ TCLAP::SwitchArg function_length("l", "function_length", "Warn for functions tha
 TCLAP::SwitchArg function_header("c", "function_header", "Print function header for each function (will not print if Rule 7 already fails)", cmd, false);
 TCLAP::SwitchArg same_line_comment("s", "same_line_comment", "Warn for comments that are beside code", cmd, false);
 TCLAP::SwitchArg print_comments("p", "print_comments", "Printf comments which aren't function headers or footers (unless there were malformed function headers or footers in which case those are printed as well)", cmd, false);
+TCLAP::SwitchArg dump_code("", "dump", "Dump the code from the AST", cmd, false);
 TCLAP::UnlabeledMultiArg<std::string> file_args("files", "The names of all files to be linted", true, "files to lint", false);
 
 
@@ -564,6 +565,11 @@ int main(int argc, char **argv) {
 
     std::sort(error_list.begin(), error_list.end(),
         [](auto& x, auto& y) {return x.line < y.line;});
+
+    if (dump_code.getValue()) {
+      tu->print();
+      exit(0);
+    }
 
     for (auto& error : error_list) {
       error.print(file_lines);
