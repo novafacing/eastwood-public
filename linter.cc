@@ -65,6 +65,7 @@ TCLAP::SwitchArg function_header("c", "function_header", "Print function header 
 TCLAP::SwitchArg same_line_comment("s", "same_line_comment", "Warn for comments that are beside code", cmd, false);
 TCLAP::SwitchArg print_comments("p", "print_comments", "Printf comments which aren't function headers or footers (unless there were malformed function headers or footers in which case those are printed as well)", cmd, false);
 TCLAP::SwitchArg dump_code("", "dump", "Dump the code from the AST", cmd, false);
+TCLAP::SwitchArg dump_types("", "types", "Dump the types from the parser's first pass", cmd, false);
 TCLAP::UnlabeledMultiArg<std::string> file_args("files", "The names of all files to be linted", true, "files to lint", false);
 
 
@@ -541,6 +542,15 @@ std::vector<std::string> check_for_errors(std::string filepath) {
   }
   get_typeparse();
   pclose(get_typein);
+
+  if (dump_types.getValue()) {
+    std::cout << "Defined Types:\n";
+    std::cout << "----------------\n";
+    for (auto type : defined_types) {
+      std::cout << type << "\n";
+    }
+    std::cout << "----------------\n";
+  }
 
   std::vector<std::string> file_lines;
   std::string line;
