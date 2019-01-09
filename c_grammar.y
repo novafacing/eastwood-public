@@ -291,7 +291,7 @@ unary_expression
       $$ = new SizeofExpr($3);
     }
   | SIZEOF non_code '(' non_code non_user_def_type_specifier non_code ')' {
-      // TODO 
+      // TODO finish
       $$ = new SizeofExpr(new TypeExpression(NULL));
   }
   | ALIGNOF non_code '(' non_code non_user_def_type_specifier non_code ')' {
@@ -314,7 +314,7 @@ cast_expression
       $$ = $1;
     }
   | '(' non_code type_name non_code ')' non_code cast_expression {
-      $$ = new CastExpression($7);
+      $$ = new CastExpression($3, $7);
     }
   ;
 
@@ -940,7 +940,11 @@ direct_declarator_tail
   ;
 
 direct_declarator
-  : IDENTIFIER non_code direct_declarator_list {
+  : IDENTIFIER {
+      $$ = new std::vector<PostfixDeclarator *>();
+      $$->insert($$->begin(), new IdentifierDeclarator($1));
+    }
+  | IDENTIFIER non_code nonempty_direct_declarator_list {
       // $$ = new Declarator($1);
       //$$ = new std::vector<PostfixDeclarator *>();
       //$$->push_back(new IdentifierDeclarator($1));
@@ -1273,7 +1277,7 @@ selection_statement
       error_list.emplace_back(Rule::R_11_B, "Cannot have more than one assignment per line.", @1.first_line - 1);
     }
 
-      $$ = new CaseLabelStatement($5, $9);
+      $$ = new CaseStatement($5, $9);
     }
   ;
 
@@ -1454,7 +1458,7 @@ function_definition
     } non_code compound_statement {
       in_function = false;
 
-      $$ = new FunctionDefinition($3);
+      $$ = new FunctionDefinition($1, $3, $5, $8);
     }
   | declaration_specifiers non_code declarator {
       in_function = true;
@@ -1463,7 +1467,7 @@ function_definition
       delete $2;
       delete $5;
 
-      $$ = new FunctionDefinition($3);
+      $$ = new FunctionDefinition($1, $3, NULL, $6);
     }
   ;
 

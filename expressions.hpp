@@ -10,8 +10,7 @@ struct Expression;
 #include "declarators.hpp"
 
 struct Expression {
-  virtual void print(void) {
-  }
+  virtual void print(void) = 0;
   virtual int check_assignments_in_expr(void) = 0;
 };
 
@@ -27,30 +26,33 @@ struct PrimaryExpression : Expression {
 
   PrimaryExpression(Type type, std::string expr) : type(type), expr(expr) {}
 
-  virtual void print(void) {
-    std::cout << expr;
-  }
-
   int check_assignments_in_expr(void) {
     return 0;
   }
+
+  virtual void print(void);
 };
 
 struct ParenExpression : Expression {
   Expression * expr;
+
   ParenExpression(Expression * expr) : expr(expr) {}
+
   int check_assignments_in_expr(void) {
     return expr->check_assignments_in_expr();
   }
+
+  virtual void print(void);
 };
 
 struct PostfixExpression : Expression {
   Expression * expr;
+
   PostfixExpression(Expression * expr) : expr(expr) {}
+
   virtual int check_assignments_in_expr(void) {
     return expr->check_assignments_in_expr();
   }
-
 };
 
 struct StructInitExpr : PostfixExpression {
@@ -60,10 +62,13 @@ struct StructInitExpr : PostfixExpression {
   StructInitExpr(TypeName * name, InitializerList * initializer_list) :
     PostfixExpression(NULL), name(name),
     initializer_list(initializer_list) {}
+
+  virtual void print(void);
 };
 
 struct FunctionCall : PostfixExpression {
   std::vector<Expression *> * args;
+
   FunctionCall(Expression * expr, std::vector<Expression *> * args) :
     PostfixExpression(expr), args(args) {}
 
@@ -75,31 +80,44 @@ struct FunctionCall : PostfixExpression {
 
     return child_assignments;
   }
+
+  virtual void print(void);
 };
 
 struct ArrayAccess : PostfixExpression {
   ArrayAccess(Expression * expr) : PostfixExpression(expr) {}
+
+  virtual void print(void);
 };
 
 struct StructAccess : PostfixExpression {
   std::string field;
   bool pointer;
+
   StructAccess(Expression * expr, std::string field, bool pointer) :
     PostfixExpression(expr), field(field), pointer(pointer) {}
+
+  virtual void print(void);
 };
 
 struct IncPostfixExpr : PostfixExpression {
   IncPostfixExpr(Expression * expr) : PostfixExpression(expr) {}
+
   virtual int check_assignments_in_expr(void) {
     return 1 + expr->check_assignments_in_expr();
   }
+
+  virtual void print(void);
 };
 
 struct DecPostfixExpr : PostfixExpression {
   DecPostfixExpr(Expression * expr) : PostfixExpression(expr) {}
+
   virtual int check_assignments_in_expr(void) {
     return 1 + expr->check_assignments_in_expr();
   }
+
+  virtual void print(void);
 };
 
 struct UnaryExpression : Expression {
@@ -113,10 +131,12 @@ struct UnaryExpression : Expression {
 
 struct IncUnaryExpr : UnaryExpression {
   IncUnaryExpr(Expression * expr) : UnaryExpression(expr) {}
-  
+
   virtual int check_assignments_in_expr() {
     return 1 + expr->check_assignments_in_expr();
   }
+
+  virtual void print(void);
 };
 
 struct DecUnaryExpr : UnaryExpression {
@@ -125,6 +145,8 @@ struct DecUnaryExpr : UnaryExpression {
   virtual int check_assignments_in_expr() {
     return 1 + expr->check_assignments_in_expr();
   }
+
+  virtual void print(void);
 };
 
 struct UnaryOpExpr : UnaryExpression {
@@ -141,6 +163,8 @@ struct UnaryOpExpr : UnaryExpression {
   virtual int check_assignments_in_expr() {
     return 0;
   }
+
+  virtual void print(void);
 };
 
 struct TypeExpression : Expression {
@@ -150,6 +174,8 @@ struct TypeExpression : Expression {
   virtual int check_assignments_in_expr() {
     return 0;
   }
+
+  virtual void print(void);
 };
 
 struct SizeofExpr : UnaryExpression {
@@ -158,6 +184,8 @@ struct SizeofExpr : UnaryExpression {
   virtual int check_assignments_in_expr() {
     return expr->check_assignments_in_expr();
   }
+
+  virtual void print(void);
 };
 
 struct BinaryExpression : Expression{
@@ -166,24 +194,22 @@ struct BinaryExpression : Expression{
   BinaryExpression(Expression * left, Expression * right) : left(left),
     right(right) {}
 
-  virtual void print(void) {
-    left->print();
-    std::cout << " + ";
-    right->print();
-  }
-
   virtual int check_assignments_in_expr() {
     return left->check_assignments_in_expr() + right->check_assignments_in_expr();
   }
 };
 
 struct CastExpression : Expression {
+  TypeName * type_name;
   Expression * expr;
-  CastExpression(Expression * expr) : expr(expr) {}
+  CastExpression(TypeName * type_name, Expression * expr) :
+    type_name(type_name), expr(expr) {}
 
   virtual int check_assignments_in_expr() {
     return expr->check_assignments_in_expr();
   }
+
+  virtual void print(void);
 };
 
 struct MultExpression : BinaryExpression {
@@ -192,8 +218,11 @@ struct MultExpression : BinaryExpression {
     DIV,
     MOD,
   } op;
+
   MultExpression(Op op, Expression * left, Expression * right) :
     BinaryExpression(left, right), op(op) {}
+
+  virtual void print(void);
 };
 
 struct AddExpression : BinaryExpression {
@@ -201,8 +230,11 @@ struct AddExpression : BinaryExpression {
     ADD,
     SUB,
   } op;
+
   AddExpression(Op op, Expression * left, Expression * right) :
     BinaryExpression(left, right), op(op) {}
+
+  virtual void print(void);
 };
 
 struct ShiftExpression : BinaryExpression {
@@ -210,8 +242,11 @@ struct ShiftExpression : BinaryExpression {
     RIGHT,
     LEFT,
   } op;
+
   ShiftExpression(Op op, Expression * left, Expression * right) :
     BinaryExpression(left, right), op(op) {}
+
+  virtual void print(void);
 };
 
 struct RelationalExpression : BinaryExpression {
@@ -221,8 +256,11 @@ struct RelationalExpression : BinaryExpression {
     GE,
     GT,
   } op;
+
   RelationalExpression(Op op, Expression * left, Expression * right) :
     BinaryExpression(left, right), op(op) {}
+
+  virtual void print(void);
 };
 
 struct EqualityExpression : BinaryExpression {
@@ -230,59 +268,68 @@ struct EqualityExpression : BinaryExpression {
     EQ,
     NEQ,
   } op;
+
   EqualityExpression(Op op, Expression * left, Expression * right) :
     BinaryExpression(left, right), op(op) {}
+
+  virtual void print(void);
 };
 
 struct AndExpression : BinaryExpression {
   AndExpression(Expression * left, Expression * right) :
     BinaryExpression(left, right) {}
+
+  virtual void print(void);
 };
 
 struct XorExpression : BinaryExpression {
   XorExpression(Expression * left, Expression * right) :
     BinaryExpression(left, right) {}
+
+  virtual void print(void);
 };
 
 struct OrExpression : BinaryExpression {
   OrExpression(Expression * left, Expression * right) :
     BinaryExpression(left, right) {}
+
+  virtual void print(void);
 };
 
 struct LogAndExpression : BinaryExpression {
   LogAndExpression(Expression * left, Expression * right) :
     BinaryExpression(left, right) {}
+
+  virtual void print(void);
 };
 
 struct LogOrExpression : BinaryExpression {
   LogOrExpression(Expression * left, Expression * right) :
     BinaryExpression(left, right) {}
+
+  virtual void print(void);
 };
 
 struct ConditionalExpression : Expression {
   Expression * condition;
   Expression * left;
   Expression * right;
+
   ConditionalExpression(Expression * condition, Expression * left,
     Expression * right) : condition(condition), left(left), right(right) {}
 
   virtual int check_assignments_in_expr(void) {
     return left->check_assignments_in_expr() + right->check_assignments_in_expr();
   }
+
+  virtual void print(void);
 };
 
 struct ComaExpression : Expression {
   std::vector<Expression *> expressions;
+
   ComaExpression(Expression * expr) {
     expressions.push_back(expr);
-  }
-
-  virtual void print(void) {
-    expressions[0]->print();
-    for (std::size_t i = 1; i < expressions.size(); i++) {
-      std::cout << ", ";
-      expressions[i]->print();
-    }
   }
 
   virtual int check_assignments_in_expr(void) {
@@ -294,6 +341,8 @@ struct ComaExpression : Expression {
 
     return num_child_expressions;
   }
+
+  virtual void print(void);
 };
 
 struct AssignmentExpression : BinaryExpression {
@@ -310,18 +359,15 @@ struct AssignmentExpression : BinaryExpression {
     XOR_ASSIGN,
     OR_ASSIGN,
   } op;
+
   AssignmentExpression(Op op, Expression * left, Expression * right) :
     BinaryExpression(left, right), op(op) {}
-
-  virtual void print(void) {
-    left->print();
-    std::cout << " = ";
-    right->print();
-  }
 
   virtual int check_assignments_in_expr(void) {
     return 1 + left->check_assignments_in_expr() + right->check_assignments_in_expr();
   }
+
+  virtual void print(void);
 };
 
 #endif // EXPRESSIONS_HPP

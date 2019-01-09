@@ -9,19 +9,7 @@
 #include "statements.hpp"
 
 struct ExternalDeclaration {
-//  std::size_t line;
-// ExternalDeclaration(std::size_t line) {
-//
-//  }
-  virtual void print(void) const {
-    std::cout << "Not supported\n";
-  };
-};
-
-struct FunctionDefinition : ExternalDeclaration {
-  Declarator* decl;
-
-  FunctionDefinition(Declarator* decl) : decl(decl) {}
+  virtual void print(void) = 0;
 };
 
 struct Declaration : ExternalDeclaration, Statement_ {
@@ -31,6 +19,24 @@ struct Declaration : ExternalDeclaration, Statement_ {
   Declaration(std::vector<DeclarationSpecifier *> * decl_specs,
       std::vector<InitDeclarator *> * init_decl_list = NULL) :
     decl_specs(decl_specs), init_decl_list(init_decl_list)  {}
+
+  virtual void print(void);
+};
+
+struct FunctionDefinition : ExternalDeclaration {
+  std::vector<DeclarationSpecifier *> * decl_specs;
+  Declarator* decl;
+  std::vector<Declaration *> * decls;
+  Statement_ * statement;
+
+  FunctionDefinition(
+    std::vector<DeclarationSpecifier *> * decl_specs,
+    Declarator* decl,
+    std::vector<Declaration *> * decls,
+    Statement_ * statement) :
+    decl_specs(decl_specs), decl(decl), decls(decls), statement(statement) {}
+
+  virtual void print(void);
 };
 
 struct PoundInclude : ExternalDeclaration {
@@ -39,10 +45,7 @@ struct PoundInclude : ExternalDeclaration {
   PoundInclude(std::string include, bool local) : include(include),
     local(local) {}
 
-  void print(void) const {
-    std::cout << "#include " << (local ? "\"" : "<") << include <<
-      (local ? "\"" : ">") << "\n";
-  }
+  virtual void print(void);
 };
 
 struct PoundDefine : ExternalDeclaration, Statement_ {
@@ -50,33 +53,26 @@ struct PoundDefine : ExternalDeclaration, Statement_ {
   std::string body;
   PoundDefine(std::string id, std::string body) : id(id), body(body) {}
 
-  void print(void) const {
-    std::cout << "#define " << id << " " << body << "\n";
-  }
+  virtual void print(void);
 };
 
 struct PoundIfDef : ExternalDeclaration {
   std::string id;
   PoundIfDef(std::string id) : id(id) {}
 
-  void print(void) const {
-    std::cout << "#ifdef " << id << "\n";
-  }
+  virtual void print(void);
 };
 
 struct PoundIfNDef : ExternalDeclaration {
   std::string id;
   PoundIfNDef(std::string id) : id(id) {}
 
-  void print(void) const {
-    std::cout << "#ifndef " << id << "\n";
-  }
+  virtual void print(void);
 };
 
 struct PoundEndIf : ExternalDeclaration {
-  void print(void) const {
-    std::cout << "#endif\n";
-  }
+
+  virtual void print(void);
 };
 
 #endif // EXTERNAL_DECLARATIONS_HPP

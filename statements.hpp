@@ -21,37 +21,53 @@ struct Statement {
 };
 
 struct Statement_ {
+  virtual void print(void) = 0;
 };
 
 struct ExpressionStatement : Statement_ {
   Expression * expr;
+
   ExpressionStatement(Expression * expr) : expr(expr) {}
+
+  virtual void print(void);
 };
 
 struct LabeledStatement : Statement_ {
   Statement_ * nested_stmt;
+
   LabeledStatement(Statement_ * stmt) : nested_stmt(stmt) {}
 };
 
 struct GotoLabelStatement : LabeledStatement {
   std::string id;
+
   GotoLabelStatement(std::string id, Statement_ * stmt) :
     LabeledStatement(stmt), id(id) {}
+
+  virtual void print(void);
 };
 
 struct CaseLabelStatement : LabeledStatement {
   Expression * expr;
+
   CaseLabelStatement(Expression * expr, Statement_ * stmt) :
     LabeledStatement(stmt), expr(expr) {}
+
+  virtual void print(void);
 };
 
 struct DefaultLabelStatement : LabeledStatement {
   DefaultLabelStatement(Statement_ * stmt) : LabeledStatement(stmt) {}
+
+  virtual void print(void);
 };
 
 struct GotoStatement : Statement_ {
   std::string id;
+
   GotoStatement(std::string id) : id(id) {}
+
+  virtual void print(void);
 };
 
 struct JumpStatement : Statement_ {
@@ -59,35 +75,49 @@ struct JumpStatement : Statement_ {
     BREAK,
     CONTINUE,
   } type;
+
   JumpStatement(Type type) : type(type) {}
+
+  virtual void print(void);
 };
 
 struct ReturnStatement : Statement_ {
   Expression * expr;
+
   ReturnStatement(Expression * expr) : expr(expr) {}
+
+  virtual void print(void);
 };
 
 struct SelectionStatement : Statement_ {
   Expression * condition;
+
   SelectionStatement(Expression * condition) : condition(condition) {}
 };
 
 struct IfStatement : SelectionStatement {
   Statement_ * left;
   Statement_ * right;
+
   IfStatement(Expression * condition, Statement_ * left, Statement_ * right) :
     SelectionStatement(condition), left(left), right(right) {}
+
+  virtual void print(void);
 };
 
 struct CaseStatement : SelectionStatement {
   Statement_ * body;
+
   CaseStatement(Expression * condition,  Statement_ * body) :
     SelectionStatement(condition), body(body) {}
+
+  virtual void print(void);
 };
 
 struct IterationStatement : Statement_ {
   Expression * condition;
   Statement_ * body;
+
   IterationStatement(Expression * condition, Statement_ * body) :
     condition(condition), body(body) {}
 };
@@ -97,23 +127,32 @@ struct WhileStatement : IterationStatement {
     DO_WHILE,
     WHILE,
   } type;
+
   WhileStatement(Expression * condition, Statement_ * body, Type type) :
     IterationStatement(condition, body), type(type) {}
+
+  virtual void print(void);
 };
 
 struct ForStatement : IterationStatement {
   Statement_ * initialization;
   Expression * increment;
+
   ForStatement(Statement_ * initialization, Expression * condition,
     Expression * increment, Statement_ * body) :
     IterationStatement(condition, body), initialization(initialization),
     increment(increment) {}
+
+  virtual void print(void);
 };
 
 struct CompoundStatement : Statement_ {
   std::vector<Statement_ *> * statements;
+
   CompoundStatement(std::vector<Statement_ *> * statements) :
     statements(statements) {}
+
+  virtual void print(void);
 };
 
 #endif // STATEMENTS_HPP
