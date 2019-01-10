@@ -16,7 +16,6 @@
   #include "nodes.hpp"
 
   #include "y.tab.hh"
-//  #include "lex.yy.hh"
 
   extern bool in_function;
   extern int better_lineno;
@@ -110,10 +109,10 @@
 
 %type <external_declaration> external_declaration
 %type <define> define
-%type <declaration_specifier> storage_class_specifier function_specifier alignment_specifier type_qualifier type_specifier non_user_def_type_specifier
-%type <declaration_specifiers> declaration_specifiers nontype_declaration_specifiers type_qualifier_list specifier_qualifier_list
-%type <postfix_declarator> function_param_declarator array_declarator direct_declarator_tail
-%type <postfix_declarators> direct_abstract_declarator direct_declarator nonempty_direct_declarator_list direct_declarator_list
+%type <declaration_specifier> storage_class_specifier function_specifier alignment_specifier type_qualifier type_specifier
+%type <declaration_specifiers> declaration_specifiers type_qualifier_list specifier_qualifier_list
+%type <postfix_declarator> function_param_declarator array_declarator
+%type <postfix_declarators> direct_abstract_declarator direct_declarator
 %type <declarator> declarator abstract_declarator
 %type <type_name> type_name
 %type <struct_or_union> struct_or_union
@@ -302,8 +301,7 @@ unary_expression
       $$ = new SizeofExpr($3);
     }
   | SIZEOF non_code '(' non_code type_name non_code ')' {
-      // TODO finish
-      $$ = new SizeofExpr(new TypeExpression(NULL));
+      $$ = new SizeofExpr(new TypeExpression($5));
   }
   | ALIGNOF non_code '(' non_code type_name non_code ')' {
       // TODO handle alignment later
@@ -635,7 +633,7 @@ storage_class_specifier
     }
   ;
 
-non_user_def_type_specifier
+type_specifier
   : VOID {
       $$ = new DeclarationSpecifier(DeclarationSpecifier::Spec::VOID);
     }
@@ -672,28 +670,18 @@ non_user_def_type_specifier
   | IMAGINARY {	  	/* non-mandated extension */
       $$ = new DeclarationSpecifier(DeclarationSpecifier::Spec::IMAGINARY);
     }
-  | atomic_type_specifier
+  | atomic_type_specifier {
+      // TODO handle atomic types
+      $$ = NULL;
+    }
   | struct_or_union_specifier {
-      $$ = new DeclarationSpecifier(DeclarationSpecifier::Spec::STRUCT);
-      $$->struct_specifier = $1;
+      $$ = $1;
     }
   | enum_specifier {
-      $$ = new DeclarationSpecifier(DeclarationSpecifier::Spec::ENUM);
-      $$->enum_specifier = $1;
+      $$ = $1;
     }
   | TYPEDEF_NAME {		/* after it has been defined as such */
-      $$ = new DeclarationSpecifier(DeclarationSpecifier::Spec::USER_DEFINED);
-    }
-  ;
-
-type_specifier
-  : non_user_def_type_specifier {
-      $$ = $1;
-      /*
-  }
-  | IDENTIFIER {
-      $$ = new DeclarationSpecifier(DeclarationSpecifier::Spec::USER_DEFINED);
-      */
+      $$ = new TypeDefSpecifier($1);
     }
   ;
 
@@ -891,59 +879,22 @@ declarator
     }
   ;
 
-nonempty_direct_declarator_list
-  : direct_declarator_tail {
-      $$ = new std::vector<PostfixDeclarator *>();
-      $$->push_back($1);
-    }
-  | nonempty_direct_declarator_list non_code direct_declarator_tail {
-      $$ = $1;
-      $$->push_back($3);
-    }
-  ;
-
-direct_declarator_list
-  : /* empty */ {
-      $$ = new std::vector<PostfixDeclarator *>();
-    }
-  | nonempty_direct_declarator_list {
-      $$ = $1;
-    }
-  ;
-
-direct_declarator_tail
-  : array_declarator {
-      //$$->push_back($3);
-      $$ = $1;
-    }
-  | function_param_declarator {
-      //$$->push_back($3);
-      $$ = $1;
-    }
-  | '(' non_code identifier_list non_code ')' {
-      //$$->push_back(new FunctionParamDeclarator($5));
-      $$ = new FunctionParamDeclarator($3);
-    }
-  ;
-
 direct_declarator
   : IDENTIFIER {
       $$ = new std::vector<PostfixDeclarator *>();
       $$->insert($$->begin(), new IdentifierDeclarator($1));
     }
-  | IDENTIFIER non_code nonempty_direct_declarator_list {
-      // $$ = new Declarator($1);
-      //$$ = new std::vector<PostfixDeclarator *>();
-      //$$->push_back(new IdentifierDeclarator($1));
-      $$ = $3;
-      $$->insert($$->begin(), new IdentifierDeclarator($1));
+  | '(' non_code declarator non_code ')' {
+      $$ = new std::vector<PostfixDeclarator *>();
+      $$->push_back(new FunctionPointerDeclarator($3));
     }
-  | '(' non_code declarator non_code ')' non_code nonempty_direct_declarator_list {
-      // TODO extract declarator
-      //$$ = new std::vector<PostfixDeclarator *>();
-      //$$->push_back(new FunctionPointerDeclarator($3));
-      $$ = $7;
-      $$->insert($$->begin(), new FunctionPointerDeclarator($3));
+  | direct_declarator non_code array_declarator {
+      $$ = $1;
+      $$->push_back($3);
+    }
+  | direct_declarator non_code function_param_declarator {
+      $$ = $1;
+      $$->push_back($3);
     }
   ;
 
@@ -1066,12 +1017,14 @@ array_declarator
 
 function_param_declarator
   : '(' non_code ')' {
-    $$ = new FunctionParamDeclarator();
-  }
+      $$ = new FunctionParamDeclarator();
+    }
   | '(' non_code parameter_type_list non_code ')' {
-    // TODO extract parameter list
-    $$ = new FunctionParamDeclarator($3);
-  }
+      $$ = new FunctionParamDeclarator($3);
+    }
+  | '(' non_code identifier_list non_code ')' {
+      $$ = new FunctionParamDeclarator($3);
+    }
   ;
 
 direct_abstract_declarator
