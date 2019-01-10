@@ -301,11 +301,11 @@ unary_expression
   | SIZEOF non_code unary_expression {
       $$ = new SizeofExpr($3);
     }
-  | SIZEOF non_code '(' non_code non_user_def_type_specifier non_code ')' {
+  | SIZEOF non_code '(' non_code type_name non_code ')' {
       // TODO finish
       $$ = new SizeofExpr(new TypeExpression(NULL));
   }
-  | ALIGNOF non_code '(' non_code non_user_def_type_specifier non_code ')' {
+  | ALIGNOF non_code '(' non_code type_name non_code ')' {
       // TODO handle alignment later
       $$ = NULL;
     }
@@ -523,8 +523,8 @@ declaration
     }
   ;
 
-nontype_declaration_specifiers
-  : storage_class_specifier non_code nontype_declaration_specifiers {
+declaration_specifiers
+  : storage_class_specifier non_code declaration_specifiers {
       $$ = $3;
       $$->insert($$->begin(), $1);
     }
@@ -532,7 +532,15 @@ nontype_declaration_specifiers
       $$ = new std::vector<DeclarationSpecifier *>();
       $$->push_back($1);
     }
-  | type_qualifier non_code nontype_declaration_specifiers {
+  | type_specifier non_code declaration_specifiers {
+      $$ = $3;
+      $$->insert($$->begin(), $1);
+    }
+  | type_specifier {
+      $$ = new std::vector<DeclarationSpecifier *>();
+      $$->push_back($1);
+    }
+  | type_qualifier non_code declaration_specifiers {
       $$ = $3;
       $$->insert($$->begin(), $1);
     }
@@ -540,7 +548,7 @@ nontype_declaration_specifiers
       $$ = new std::vector<DeclarationSpecifier *>();
       $$->push_back($1);
     }
-  | function_specifier non_code nontype_declaration_specifiers {
+  | function_specifier non_code declaration_specifiers {
       $$ = $3;
       $$->insert($$->begin(), $1);
     }
@@ -553,40 +561,6 @@ nontype_declaration_specifiers
       $$->insert($$->begin(), $1);
     }
   | alignment_specifier {
-      $$ = new std::vector<DeclarationSpecifier *>();
-      $$->push_back($1);
-    }
-  ;
-
-declaration_specifiers
-  : nontype_declaration_specifiers {
-      $$ = $1;
-    }
-  | nontype_declaration_specifiers non_code type_specifier non_code nontype_declaration_specifiers {
-      $$ = $1;
-
-      // Add the type specifier
-      $$->push_back($3);
-
-      // Add the second list of nontype specs
-      for (const auto& spec : *$5) {
-        $$->push_back(spec);
-      }
-      delete $5;
-    }
-  | type_specifier non_code nontype_declaration_specifiers {
-      $$ = $3;
-
-      // prepend the type spec
-      $$->insert($$->begin(), $1);
-    }
-  | nontype_declaration_specifiers non_code type_specifier {
-      $$ = $1;
-
-      // append the type spec
-      $$->push_back($3);
-    }
-  | type_specifier {
       $$ = new std::vector<DeclarationSpecifier *>();
       $$->push_back($1);
     }
