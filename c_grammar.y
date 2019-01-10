@@ -1197,6 +1197,8 @@ compound_statement
       $$ = new CompoundStatement(new std::tuple(new std::vector<Statement_ *>(), new std::vector<NonCode *>({$2})));
     }
   | '{' non_code block_item_list non_code '}' {
+      std::get<1>(*$3)->push_back($4);
+      std::get<1>(*$3)->insert(std::get<1>(*$3)->begin(), $2);
       $$ = new CompoundStatement($3);
     }
   ;
