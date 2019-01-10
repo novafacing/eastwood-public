@@ -177,8 +177,8 @@ struct UnaryOpExpr : UnaryExpression {
 };
 
 struct TypeExpression : Expression {
-  std::string * type;
-  TypeExpression(std::string * type) : type(type) {}
+  TypeName * type;
+  TypeExpression(TypeName * type) : type(type) {}
 
   virtual int check_assignments_in_expr() {
     return 0;

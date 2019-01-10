@@ -364,15 +364,15 @@ void DeclarationSpecifier::print(void) {
       break;
     case Spec::USER_DEFINED:
       // TODO(brian) handle user defined types
-      std::cout << "user_def";
+      dynamic_cast<TypeDefSpecifier*>(this)->print();
       break;
     case Spec::STRUCT:
       // TODO(brian) handle structs
-      std::cout << "struct";
+      dynamic_cast<StructSpecifier*>(this)->print();
       break;
     case Spec::ENUM:
       // TODO(brian) handle enums
-      std::cout << "enum";
+      dynamic_cast<EnumerationSpecifier*>(this)->print();
       break;
 
     case Spec::CONST:
@@ -399,6 +399,10 @@ void DeclarationSpecifier::print(void) {
       std::cout << "_Alignas";
       break;
   }
+}
+
+void TypeDefSpecifier::print(void) {
+  std::cout << type;
 }
 
 void Pointer::print(void) {

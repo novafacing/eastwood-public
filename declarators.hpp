@@ -59,8 +59,6 @@ struct DeclarationSpecifier {
   };
 
   Spec spec;
-  StructSpecifier * struct_specifier;
-  EnumerationSpecifier * enum_specifier;
 
   SpecType get_spec_group(void) {
     switch (spec) {
@@ -105,6 +103,15 @@ struct DeclarationSpecifier {
   }
 
   DeclarationSpecifier(Spec spec) : spec(spec) {}
+
+  virtual void print(void);
+};
+
+struct TypeDefSpecifier : DeclarationSpecifier {
+  std::string type;
+
+  TypeDefSpecifier(std::string type) : DeclarationSpecifier(Spec::USER_DEFINED),
+    type(type) {}
 
   virtual void print(void);
 };
@@ -239,7 +246,7 @@ struct StructDeclaration {
   virtual void print(void);
 };
 
-struct StructSpecifier {
+struct StructSpecifier : DeclarationSpecifier {
   enum class Type {
     STRUCT,
     UNION,
@@ -249,7 +256,8 @@ struct StructSpecifier {
 
   StructSpecifier(Type type, std::string * name,
       std::vector<StructDeclaration *> * struct_decl_list) :
-    type(type), name(name), struct_decl_list(struct_decl_list) {}
+      DeclarationSpecifier(Spec::STRUCT), type(type), name(name),
+      struct_decl_list(struct_decl_list) {}
 
   virtual void print(void);
 };
@@ -264,13 +272,13 @@ struct Enumerator {
   virtual void print(void);
 };
 
-struct EnumerationSpecifier {
+struct EnumerationSpecifier : DeclarationSpecifier {
   std::string * name;
   std::vector<Enumerator *> * enumerators;
 
   EnumerationSpecifier(std::string * name,
-      std::vector<Enumerator *> * enumerators) : name(name),
-      enumerators(enumerators) {}
+      std::vector<Enumerator *> * enumerators) :
+      DeclarationSpecifier(Spec::ENUM), name(name), enumerators(enumerators) {}
 
   virtual void print(void);
 };
