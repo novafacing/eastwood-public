@@ -82,14 +82,13 @@
 }
 
 %token  <chars> IDENTIFIER GLOBAL_INCLUDE STRING_LITERAL DEFINE_ID DEFINE_BODY SL_COMMENT ML_COMMENT
-%token <chars> I_CONSTANT F_CONSTANT ENUMERATION_CONSTANT FUNC_NAME
+%token <chars> I_CONSTANT F_CONSTANT ENUMERATION_CONSTANT FUNC_NAME TYPEDEF_NAME
 %token  INCLUDE DEFINE ENDIF IFDEF IFNDEF
 %token  SIZEOF
 %token	PTR_OP INC_OP DEC_OP LEFT_OP RIGHT_OP LE_OP GE_OP EQ_OP NE_OP
 %token	AND_OP OR_OP MUL_ASSIGN DIV_ASSIGN MOD_ASSIGN ADD_ASSIGN
 %token	SUB_ASSIGN LEFT_ASSIGN RIGHT_ASSIGN AND_ASSIGN
 %token	XOR_ASSIGN OR_ASSIGN
-%token	TYPEDEF_NAME
 
 %token	TYPEDEF EXTERN STATIC AUTO REGISTER INLINE
 %token	CONST RESTRICT VOLATILE
@@ -716,9 +715,11 @@ non_user_def_type_specifier
 type_specifier
   : non_user_def_type_specifier {
       $$ = $1;
+      /*
   }
-  | IDENTIFIER {/* Allow arbitrary ids to be used as types */
+  | IDENTIFIER {
       $$ = new DeclarationSpecifier(DeclarationSpecifier::Spec::USER_DEFINED);
+      */
     }
   ;
 
