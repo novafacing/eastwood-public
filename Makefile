@@ -27,7 +27,7 @@ all: linter
 	$(YACC) -o ./get_types/get_types.tab.cc ./get_types/get_types.y
 
 ./get_types/get_types.tab.o: ./get_types/get_types.tab.cc
-	$(CC) $(CCFLAGS) -c ./get_types/get_types.tab.cc
+	$(CC) $(CCFLAGS) -o ./get_types/get_types.tab.o -c ./get_types/get_types.tab.cc
 
 lex.yy.cc: c_grammar.l
 	$(LEX) -o lex.yy.cc c_grammar.l
