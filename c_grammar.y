@@ -14,6 +14,7 @@
   #include "linter.hpp"
   #include "error.hpp"
   #include "nodes.hpp"
+  #include "check_function_returns.hpp"
 
   #include "y.tab.hh"
 
@@ -1191,6 +1192,7 @@ expression_statement
       if ($1->check_assignments_in_expr() > 1) {
         error_list.emplace_back(Rule::R_11_B, "Cannot have more than one assignment per line.", @1.first_line - 1);
       }
+      $1->check_function_returns(functions_to_check);
       $$ = new ExpressionStatement($1);
     }
   ;

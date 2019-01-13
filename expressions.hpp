@@ -1,6 +1,7 @@
 #ifndef EXPRESSIONS_HPP
 #define EXPRESSIONS_HPP
 
+#include <map>
 #include <iostream>
 #include <string>
 #include <vector>
@@ -8,10 +9,15 @@
 struct Expression;
 
 #include "declarators.hpp"
+#include "check_function_returns.hpp"
 
 struct Expression {
   virtual void print(void) = 0;
   virtual int check_assignments_in_expr(void) = 0;
+  virtual CheckType check_function_returns(
+    const std::map<std::string, CheckType>& fn_list);
+  static void check_function_returns_child(
+    const std::map<std::string, CheckType>& fn_list, Expression * expr);
 };
 
 struct PrimaryExpression : Expression {
@@ -43,9 +49,13 @@ struct ParenExpression : Expression {
   }
 
   virtual void print(void);
+  virtual CheckType check_function_returns(const std::map<std::string, CheckType>& fn_list);
 };
 
 struct PostfixExpression : Expression {
+  virtual ~PostfixExpression() {
+    return;
+  }
   virtual int check_assignments_in_expr() {
     return 0;
   }
@@ -75,6 +85,7 @@ struct FunctionCall : PostfixExpression {
   }
 
   virtual void print(void);
+  virtual CheckType check_function_returns(const std::map<std::string, CheckType>& fn_list);
 };
 
 struct ArrayAccess : PostfixExpression {
@@ -87,6 +98,7 @@ struct ArrayAccess : PostfixExpression {
   }
 
   virtual void print(void);
+  virtual CheckType check_function_returns(const std::map<std::string, CheckType>& fn_list);
 };
 
 struct StructAccess : PostfixExpression {
@@ -127,6 +139,8 @@ struct PostfixExpressions : Expression {
   }
 
   virtual void print(void);
+
+  virtual CheckType check_function_returns(const std::map<std::string, CheckType>& fn_list);
 };
 
 struct UnaryExpression : Expression {
@@ -136,6 +150,8 @@ struct UnaryExpression : Expression {
   virtual int check_assignments_in_expr(void) {
     return expr->check_assignments_in_expr();
   }
+
+  virtual CheckType check_function_returns(const std::map<std::string, CheckType>& fn_list);
 };
 
 struct IncUnaryExpr : UnaryExpression {
@@ -206,6 +222,8 @@ struct BinaryExpression : Expression{
   virtual int check_assignments_in_expr() {
     return left->check_assignments_in_expr() + right->check_assignments_in_expr();
   }
+
+  virtual CheckType check_function_returns(const std::map<std::string, CheckType>& fn_list);
 };
 
 struct CastExpression : Expression {
@@ -219,6 +237,7 @@ struct CastExpression : Expression {
   }
 
   virtual void print(void);
+  virtual CheckType check_function_returns(const std::map<std::string, CheckType>& fn_list);
 };
 
 struct MultExpression : BinaryExpression {
@@ -270,6 +289,7 @@ struct RelationalExpression : BinaryExpression {
     BinaryExpression(left, right), op(op) {}
 
   virtual void print(void);
+  virtual CheckType check_function_returns(const std::map<std::string, CheckType>& fn_list);
 };
 
 struct EqualityExpression : BinaryExpression {
@@ -282,6 +302,7 @@ struct EqualityExpression : BinaryExpression {
     BinaryExpression(left, right), op(op) {}
 
   virtual void print(void);
+  virtual CheckType check_function_returns(const std::map<std::string, CheckType>& fn_list);
 };
 
 struct AndExpression : BinaryExpression {
@@ -332,6 +353,7 @@ struct ConditionalExpression : Expression {
   }
 
   virtual void print(void);
+  virtual CheckType check_function_returns(const std::map<std::string, CheckType>& fn_list);
 };
 
 struct ComaExpression : Expression {
@@ -352,6 +374,7 @@ struct ComaExpression : Expression {
   }
 
   virtual void print(void);
+  virtual CheckType check_function_returns(const std::map<std::string, CheckType>& fn_list);
 };
 
 struct AssignmentExpression : BinaryExpression {
@@ -377,6 +400,7 @@ struct AssignmentExpression : BinaryExpression {
   }
 
   virtual void print(void);
+  virtual CheckType check_function_returns(const std::map<std::string, CheckType>& fn_list);
 };
 
 #endif // EXPRESSIONS_HPP

@@ -4,7 +4,7 @@ GTESTFLAGS= -isystem gtest_include -pthread
 LDFLAGS= -lstdc++fs
 WARNFLAGS= -Wall -Wextra -pedantic
 PROJECT_DIR= ..
-DEPS= $(PROJECT_DIR)/y.tab.o $(PROJECT_DIR)/lex.yy.o $(PROJECT_DIR)/error.o $(PROJECT_DIR)/printer.o
+DEPS= $(PROJECT_DIR)/y.tab.o $(PROJECT_DIR)/lex.yy.o $(PROJECT_DIR)/error.o $(PROJECT_DIR)/printer.o $(PROJECT_DIR)/get_types/get_types.tab.o $(PROJECT_DIR)/get_types/lex.yy.o $(PROJECT_DIR)/check_function_returns.o
 
 all: ./1A/1A_test ./1C/1C_test ./1D/1D_test ./2A/2A_test ./3A/3A_test ./3B/3B_test ./3C/3C_test ./3D/3D_test ./3E/3E_test ./4A/4A_test ./4B/4B_test ./4C/4C_test ./5C/5C_test ./5D/5D_test ./5E/5E_test ./6/6_test ./7/7_test ./8A/8A_test ./8B/8B_test ./8C/8C_test ./8D/8D_test ./8E/8E_test ./8G/8G_test ./9B/9B_test ./9C/9C_test ./11A/11A_test ./11B/11B_test ./12A/12A_test ./12B/12B_test
 
