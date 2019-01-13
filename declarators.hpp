@@ -332,10 +332,12 @@ struct AssignmentInitializer : Initializer {
 struct InitDeclarator {
   Declarator * declarator;
   Initializer * initializer;
+  bool assignment;
 
-  InitDeclarator(Declarator * declarator, Initializer * initializer) :
-    declarator(declarator), initializer(initializer) {}
+  InitDeclarator(Declarator * declarator, Initializer * initializer, bool assignment) :
+    declarator(declarator), initializer(initializer), assignment(assignment) {}
 
+  bool has_assignment() { return assignment; }
   virtual void print(void);
 };
 

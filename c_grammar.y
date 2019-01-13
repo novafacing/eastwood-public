@@ -514,6 +514,26 @@ declaration
     }
   | declaration_specifiers non_code init_declarator_list non_code ';' {
       $$ = new Declaration($1, $3);
+
+      // TODO 11B
+      int count = 0;
+      for (auto* dec : *($3)) {
+        if (dynamic_cast<AssignmentInitializer *> (dec) != NULL) {
+          Expression * temp = (dynamic_cast<AssignmentInitializer *> (dec))->expr;
+
+          if (temp != NULL) {
+            count += temp->check_assignments_in_expr();
+          }
+        }
+
+        if (dec->has_assignment()) {
+          count++;
+        }
+      }
+
+      if (count > 1) {
+        error_list.emplace_back(Rule::R_11_B, "Cannot have more than one assignment in an expression");
+      }
     }
   /* Static assertion */
   | static_assert_declaration {
@@ -571,6 +591,7 @@ init_declarator_list
       $$->push_back($1);
     }
   | init_declarator_list non_code ',' non_code init_declarator {
+      // Check
       $$ = $1;
       $$->push_back($5);
 
@@ -582,10 +603,9 @@ init_declarator_list
 
 init_declarator
   : declarator non_code '=' non_code initializer {
-    $$ = new InitDeclarator($1, $5);
+    $$ = new InitDeclarator($1, $5, true);
 
-    // TOOD Add check for 11B (check_assignments on initializer
-    std::vector<Error> errors;
+        std::vector<Error> errors;
     variable_list.emplace_back($1->name);
     if (in_function) {
       errors = check_local_variable($1);
@@ -598,7 +618,7 @@ init_declarator
     delete $4;
   }
   | declarator {
-    $$ = new InitDeclarator($1, NULL);
+    $$ = new InitDeclarator($1, NULL, false);
 
     std::vector<Error> errors;
     variable_list.emplace_back($1->name);
