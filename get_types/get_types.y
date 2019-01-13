@@ -54,7 +54,7 @@ external_tokens
   ;
 
 typedef_statements
-  : external_tokens typedef_statement
+  : 
   | typedef_statements external_tokens typedef_statement
   ;
 
