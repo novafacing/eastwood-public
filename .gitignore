@@ -1,0 +1,22 @@
+# GDB files
+.gdb_history
+
+# Binaries
+*.o
+linter
+
+# Flex and Bison Files
+*.tab.cc
+*.tab.hh
+*.output
+*.yy.cc
+
+# Third party libraries
+third_party/*
+!third_party/tclap-1.2.2/include
+
+# Testing binaries
+gtest_suite/*/*_test
+
+# Random directories
+examples
