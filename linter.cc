@@ -54,6 +54,7 @@ TCLAP::SwitchArg same_line_comment("s", "same_line_comment", "Warn for comments 
 TCLAP::SwitchArg print_comments("p", "print_comments", "Printf comments which aren't function headers or footers (unless there were malformed function headers or footers in which case those are printed as well)", cmd, false);
 TCLAP::SwitchArg dump_code("", "dump", "Dump the code from the AST", cmd, false);
 TCLAP::SwitchArg dump_types("", "types", "Dump the types from the parser's first pass", cmd, false);
+TCLAP::SwitchArg dump_score("", "score", "Print the score deduction calculated from the number of unique errors", cmd, false);
 TCLAP::UnlabeledMultiArg<std::string> file_args("files", "The names of all files to be linted", true, "files to lint", false);
 
 
@@ -562,6 +563,18 @@ std::vector<Error> get_errors() {
   return error_list;
 }
 
+int calculate_score(int deduction, int limit) {
+  std::set<Rule> broken_rules;
+
+  for (const auto& error : error_list) {
+    if (broken_rules.find(error.rule) == broken_rules.end()) {
+      broken_rules.insert(error.rule);
+    }
+  }
+
+  return std::min(limit, (int)broken_rules.size() * deduction);
+}
+
 #ifndef TESTING
 int main(int argc, char **argv) {
   try {
@@ -601,6 +614,10 @@ int main(int argc, char **argv) {
       print_normal_comments();
     }
 
+    if (dump_score.getValue()) {
+      int deduction = -calculate_score(2, 25);
+      std::cout << "Linter Score: " << deduction << "\n";
+    }
   } catch (TCLAP::ArgException &e) {
     std::cerr << "error: " << e.error() << " for arg " <<
       e.argId() << std::endl;
