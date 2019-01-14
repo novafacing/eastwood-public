@@ -94,27 +94,27 @@ std::vector<Error> check_global_variable(Declarator * decl) {
   return errors;
 }
 
-void check_internal_spacing(NonCode * indent) {
+void check_internal_spacing(NonCode * indent, std::uint64_t line) {
   if (!indent->single_space()) {
-    error_list.emplace_back(Rule::R_3_C, "");
+    error_list.emplace_back(Rule::R_3_C, "Space required after internal commas", line);
   }
 }
 
-void check_operation_spacing(NonCode * indent) {
+void check_operation_spacing(NonCode * indent, std::uint64_t line) {
   if (!indent->single_space()) {
-    error_list.emplace_back(Rule::R_3_B, "");
+    error_list.emplace_back(Rule::R_3_B, "Space requred around operators", line);
   }
 }
 
-void check_control_flow_spacing(NonCode * indent) {
+void check_control_flow_spacing(NonCode * indent, std::uint64_t line) {
   if (!indent->single_space()) {
-    error_list.emplace_back(Rule::R_3_A, "");
+    error_list.emplace_back(Rule::R_3_A, "Space required between structure control and flow commands", line);
   }
 }
 
-void check_space_arithmetic(NonCode * left, NonCode * right) {
-  check_operation_spacing(left);
-  check_operation_spacing(right);
+void check_space_arithmetic(NonCode * left, NonCode * right, std::uint64_t line) {
+  check_operation_spacing(left, line);
+  check_operation_spacing(right, line);
   delete left;
   delete right;
 }
