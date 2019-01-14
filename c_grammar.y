@@ -515,20 +515,22 @@ declaration
   | declaration_specifiers non_code init_declarator_list non_code ';' {
       $$ = new Declaration($1, $3);
 
-      // TODO 11B
+      // TODO segv
       int count = 0;
+      if ($3 != NULL) {
       for (auto* dec : *($3)) {
-        if (dynamic_cast<AssignmentInitializer *> (dec) != NULL) {
-          Expression * temp = (dynamic_cast<AssignmentInitializer *> (dec))->expr;
+        if (dec != NULL && dec->initializer != NULL) {
+          Expression * temp = (dynamic_cast<AssignmentInitializer *> (dec->initializer))->expr;
 
           if (temp != NULL) {
             count += temp->check_assignments_in_expr();
           }
         }
 
-        if (dec->has_assignment()) {
+        if (dec != NULL && dec->has_assignment()) {
           count++;
         }
+      }
       }
 
       if (count > 1) {
