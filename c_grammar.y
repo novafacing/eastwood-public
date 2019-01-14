@@ -520,10 +520,10 @@ declaration
       if ($3 != NULL) {
       for (auto* dec : *($3)) {
         if (dec != NULL && dec->initializer != NULL) {
-          Expression * temp = (dynamic_cast<AssignmentInitializer *> (dec->initializer))->expr;
+          AssignmentInitializer *temp = (dynamic_cast<AssignmentInitializer *> (dec->initializer));
 
-          if (temp != NULL) {
-            count += temp->check_assignments_in_expr();
+          if (temp != NULL && temp->expr != NULL) {
+            count += temp->expr->check_assignments_in_expr();
           }
         }
 
