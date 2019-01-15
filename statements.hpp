@@ -25,6 +25,9 @@ struct Statement {
 struct Statement_ {
   virtual ~Statement_() {}
   virtual void print(void) = 0;
+  virtual void check_indents([[maybe_unused]] int current_level, [[maybe_unused]] int increase) {
+    return;
+  }
 };
 
 struct ExpressionStatement : Statement_ {
@@ -131,6 +134,7 @@ struct IfStatement : SelectionStatement {
   }
 
   virtual void print(void);
+  virtual void check_indents(int, int);
 };
 
 struct CaseStatement : SelectionStatement {
@@ -169,6 +173,7 @@ struct WhileStatement : IterationStatement {
     IterationStatement(condition, body), type(type) {}
 
   virtual void print(void);
+  virtual void check_indents(int, int);
 };
 
 struct ForStatement : IterationStatement {
@@ -186,6 +191,7 @@ struct ForStatement : IterationStatement {
   }
 
   virtual void print(void);
+  virtual void check_indents(int, int);
 };
 
 struct CompoundStatement : Statement_ {
@@ -210,6 +216,7 @@ struct CompoundStatement : Statement_ {
   }
 
   virtual void print(void);
+  virtual void check_indents(int, int);
 };
 
 #endif // STATEMENTS_HPP

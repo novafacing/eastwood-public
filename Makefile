@@ -47,14 +47,17 @@ linter.o: linter.cc linter.hpp nodes.hpp error.hpp
 printer.o: printer.cpp nodes.hpp
 	$(CC) $(CCFLAGS) $(WARNFLAGS) -c printer.cpp
 
+check_indents.o: check_indents.cpp nodes.hpp linter.hpp error.hpp
+	$(CC) $(CCFLAGS) $(WARNFLAGS) -c check_indents.cpp
+
 check_function_returns.o: check_function_returns.cpp nodes.hpp
 	$(CC) $(CCFLAGS) $(WARNFLAGS) -c check_function_returns.cpp
 
 error.o: error.cc error.hpp
 	$(CC) $(CCFLAGS) $(WARNFLAGS) -c error.cc
 
-linter: y.tab.o lex.yy.o linter.o error.o printer.o ./get_types/lex.yy.o ./get_types/get_types.tab.o check_function_returns.o
-	$(CC) $(CCFLAGS) $(WARNFLAGS) -o linter linter.o printer.o check_function_returns.o lex.yy.o y.tab.o ./get_types/lex.yy.o ./get_types/get_types.tab.o error.o $(LDFLAGS)
+linter: y.tab.o lex.yy.o linter.o error.o printer.o ./get_types/lex.yy.o ./get_types/get_types.tab.o check_function_returns.o check_indents.o
+	$(CC) $(CCFLAGS) $(WARNFLAGS) -o linter linter.o printer.o check_function_returns.o lex.yy.o y.tab.o ./get_types/lex.yy.o ./get_types/get_types.tab.o error.o check_indents.o $(LDFLAGS)
 
 .PHONY: clean
 clean:
