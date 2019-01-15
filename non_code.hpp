@@ -19,6 +19,8 @@ struct NonCode {
   std::uint64_t level = 0;
   std::vector<Type> non_code_list;
   std::vector<std::string> comments;
+  std::int64_t start_line = -1;
+  std::int64_t end_line;
 
   bool contains_tabs = false;
   bool contains_spaces = false;
@@ -34,7 +36,13 @@ struct NonCode {
     level++;
   }
 
-  inline void add(Type nc_type, std::string comment = "") {
+  inline void add(Type nc_type, std::uint64_t line, std::string comment = "") {
+    if (start_line == -1) {
+      start_line = line;
+    } else {
+      end_line = line;
+    }
+
     non_code_list.push_back(nc_type);
     switch (nc_type) {
       case Type::SPACE:

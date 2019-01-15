@@ -214,14 +214,14 @@ string
 
 generic_selection
   : GENERIC non_code '(' non_code assignment_expression non_code ',' non_code generic_assoc_list non_code ')' {
-      check_internal_spacing($6);
+      check_internal_spacing($6, @6.first_line-1);
     }
   ;
 
 generic_assoc_list
   : generic_association
   | generic_assoc_list non_code ',' non_code generic_association {
-      check_internal_spacing($4);
+      check_internal_spacing($4, @4.first_line-1);
     }
   ;
 
@@ -279,7 +279,7 @@ argument_expression_list
       $$->push_back($1);
     }
   | argument_expression_list non_code ',' non_code assignment_expression {
-      check_internal_spacing($4);
+      check_internal_spacing($4, @4.first_line-1);
       $$ = $1;
       $$->push_back($5);
     }
@@ -339,7 +339,7 @@ multiplicative_expression
       $$ = $1;
     }
   | multiplicative_expression non_code multiplicative_operator non_code cast_expression {
-    check_space_arithmetic($2, $4);
+    check_space_arithmetic($2, $4, @2.first_line-1);
     $$ = new MultExpression($3, $1, $5);
   }
   ;
@@ -354,7 +354,7 @@ additive_expression
       $$ = $1;
     }
   | additive_expression non_code additive_operator non_code multiplicative_expression {
-      check_space_arithmetic($2, $4);
+      check_space_arithmetic($2, $4, @2.first_line-1);
       $$ = new AddExpression($3, $1, $5);
     }
   ;
@@ -369,7 +369,7 @@ shift_expression
       $$ = $1;
     }
   | shift_expression non_code shift_operator non_code additive_expression {
-    check_space_arithmetic($2, $4);
+    check_space_arithmetic($2, $4, @2.first_line-1);
     $$ = new ShiftExpression($3, $1, $5);
   }
   ;
@@ -385,7 +385,7 @@ relational_expression
       $$ = $1;
     }
   | relational_expression non_code relational_operator non_code shift_expression {
-      check_space_arithmetic($2, $4);
+      check_space_arithmetic($2, $4, @2.first_line-1);
       $$ = new RelationalExpression($3, $1, $5);
     }
   ;
@@ -400,7 +400,7 @@ equality_expression
       $$ = $1;
     }
   | equality_expression non_code equality_operation non_code relational_expression {
-    check_space_arithmetic($2, $4);
+    check_space_arithmetic($2, $4, @2.first_line-1);
     $$ = new EqualityExpression($3, $1, $5);
   }
   ;
@@ -410,7 +410,7 @@ and_expression
       $$ = $1;
     }
   | and_expression non_code '&' non_code equality_expression {
-      check_space_arithmetic($2, $4);
+      check_space_arithmetic($2, $4, @2.first_line-1);
       $$ = new AndExpression($1, $5);
     }
   ;
@@ -420,7 +420,7 @@ exclusive_or_expression
       $$ = $1;
     }
   | exclusive_or_expression non_code '^' non_code and_expression {
-      check_space_arithmetic($2, $4);
+      check_space_arithmetic($2, $4, @2.first_line-1);
       $$ = new XorExpression($1, $5);
     }
   ;
@@ -430,7 +430,7 @@ inclusive_or_expression
       $$ = $1;
     }
   | inclusive_or_expression non_code '|' non_code exclusive_or_expression {
-      check_space_arithmetic($2, $4);
+      check_space_arithmetic($2, $4, @2.first_line-1);
       $$ = new OrExpression($1, $5);
     }
   ;
@@ -440,7 +440,7 @@ logical_and_expression
       $$ = $1;
     }
   | logical_and_expression non_code AND_OP non_code inclusive_or_expression {
-      check_space_arithmetic($2, $4);
+      check_space_arithmetic($2, $4, @2.first_line-1);
       check_sub_expr_parens($1, $5, @1.first_line - 1);
       $$ = new LogAndExpression($1, $5);
     }
@@ -451,7 +451,7 @@ logical_or_expression
       $$ = $1;
     }
   | logical_or_expression non_code OR_OP non_code logical_and_expression {
-      check_space_arithmetic($2, $4);
+      check_space_arithmetic($2, $4, @2.first_line-1);
       check_sub_expr_parens($1, $5, @1.first_line - 1);
       $$ = new LogOrExpression($1, $5);
     }
@@ -471,7 +471,7 @@ assignment_expression
       $$ = $1;
     }
   | unary_expression non_code assignment_operator non_code assignment_expression {
-      check_space_arithmetic($2, $4);
+      check_space_arithmetic($2, $4, @2.first_line-1);
       $$ = new AssignmentExpression($3, $1, $5);
     }
   ;
@@ -495,7 +495,7 @@ expression
       $$ = new ComaExpression($1);
     }
   | expression non_code ',' non_code assignment_expression {
-      check_internal_spacing($4);
+      check_internal_spacing($4, @4.first_line-1);
       $$ = $1;
       $$->expressions.push_back($5);
     }
@@ -949,7 +949,7 @@ parameter_type_list
   : parameter_list non_code ',' non_code ELLIPSIS {
       // TODO handle varargs functions
 
-      check_internal_spacing($4);
+      check_internal_spacing($4, @4.first_line-1);
 
       $$ = $1;
     }
@@ -964,7 +964,7 @@ parameter_list
       $$->push_back($1);
     }
   | parameter_list non_code ',' non_code parameter_declaration {
-      check_internal_spacing($4);
+      check_internal_spacing($4, @4.first_line-1);
 
       $$ = $1;
       $$->push_back($5);
@@ -989,7 +989,7 @@ identifier_list
       $$->push_back($1);
     }
   | identifier_list non_code ',' non_code IDENTIFIER {
-      check_internal_spacing($4);
+      check_internal_spacing($4, @4.first_line-1);
       $$ = $1;
       $$->push_back($5);
     }
@@ -1136,7 +1136,7 @@ designator
 
 static_assert_declaration
   : STATIC_ASSERT non_code '(' non_code constant_expression non_code ',' non_code STRING_LITERAL non_code ')' non_code ';' {
-      check_internal_spacing($6);
+      check_internal_spacing($6, @6.first_line-1);
     }
   ;
 
@@ -1230,7 +1230,7 @@ selection_statement
       error_list.emplace_back(Rule::R_11_B, "Cannot have more than one assignment per line.", @1.first_line - 1);
     }
 
-    check_control_flow_spacing($2);
+    check_control_flow_spacing($2, @2.first_line-1);
     $$ = new IfStatement($5, $9, $13);
     delete $2;
     delete $6;
@@ -1242,7 +1242,7 @@ selection_statement
       error_list.emplace_back(Rule::R_11_B, "Cannot have more than one assignment per line.", @1.first_line - 1);
     }
 
-    check_control_flow_spacing($2);
+    check_control_flow_spacing($2, @2.first_line-1);
     $$ = new IfStatement($5, $9, NULL);
     delete $2;
     delete $6;
@@ -1262,7 +1262,7 @@ iteration_statement
       error_list.emplace_back(Rule::R_11_B, "Cannot have more than one assignment per line.", @1.first_line - 1);
     }
 
-    check_control_flow_spacing($2);
+    check_control_flow_spacing($2, @2.first_line-1);
     $$ = new WhileStatement($5, $9, WhileStatement::Type::WHILE);
     delete $2;
     delete $6;
@@ -1272,39 +1272,39 @@ iteration_statement
       error_list.emplace_back(Rule::R_11_B, "Cannot have more than one assignment per line.", @1.first_line - 1);
     }
 
-    check_control_flow_spacing($2);
-    check_control_flow_spacing($4);
+    check_control_flow_spacing($2, @2.first_line-1);
+    check_control_flow_spacing($4, @4.first_line-1);
     check_do_while($4, @5.first_line - 1);
-    check_control_flow_spacing($6);
+    check_control_flow_spacing($6, @6.first_line-1);
     $$ = new WhileStatement($9, $3, WhileStatement::Type::DO_WHILE);
   }
   | FOR non_code '(' non_code expression_statement non_code expression_statement non_code ')' non_code statement {
-    check_control_flow_spacing($2);
+    check_control_flow_spacing($2, @6.first_line-1);
     $$ = new ForStatement($5, static_cast<ExpressionStatement *>($7)->expr, NULL, $11);
     delete $2;
     // TODO add more indentation between statements
   }
   | FOR non_code '(' non_code expression_statement non_code expression_statement non_code expression non_code ')' non_code statement {
-    check_control_flow_spacing($2);
-    check_internal_spacing($6);
-    check_internal_spacing($8);
+    check_control_flow_spacing($2, @2.first_line-1);
+    check_internal_spacing($6, @6.first_line-1);
+    check_internal_spacing($8, @8.first_line-1);
     $$ = new ForStatement($5, static_cast<ExpressionStatement *>($7)->expr, $9, $13);
     delete $2;
     // TODO add more indentation between statements
   }
   | FOR non_code '(' non_code declaration non_code expression_statement non_code ')' non_code statement {
-    check_control_flow_spacing($2);
-    check_internal_spacing($6);
-    check_internal_spacing($8);
+    check_control_flow_spacing($2, @2.first_line-1);
+    check_internal_spacing($6, @6.first_line-1);
+    check_internal_spacing($8, @8.first_line-1);
     // TODO handle declaration
     $$ = new ForStatement(NULL, static_cast<ExpressionStatement *>($7)->expr, NULL, $11);
     delete $2;
     // TODO add more indentation between statements
   }
   | FOR non_code '(' non_code declaration non_code expression_statement non_code expression non_code ')' non_code statement {
-    check_control_flow_spacing($2);
-    check_internal_spacing($6);
-    check_internal_spacing($8);
+    check_control_flow_spacing($2, @2.first_line-1);
+    check_internal_spacing($6, @6.first_line-1);
+    check_internal_spacing($8, @8.first_line-1);
     // TODO handle declaration
     $$ = new ForStatement(NULL, static_cast<ExpressionStatement *>($7)->expr, $9, $13);
     delete $2;
@@ -1458,12 +1458,33 @@ declaration_list
   ;
 
 non_code
-  : non_code SPACE {$1->add(NonCode::Type::SPACE); $$ = $1;}
-  | non_code TAB {$1->add(NonCode::Type::TAB); $$ = $1;}
-  | non_code NEWLINE {$1->add(NonCode::Type::NEWLINE); $$ = $1;}
-  | non_code SL_COMMENT { $1->add(NonCode::Type::SL_COMMENT, $2); comment_list.emplace_back($2); check_comment_besides_code($1, @1.first_line); $$ = $1;}
-  | non_code ML_COMMENT { $1->add(NonCode::Type::ML_COMMENT, $2); comment_list.emplace_back($2); check_comment_besides_code($1, @1.first_line); $$ = $1;}
-  | {$$ = new NonCode();}
+  : non_code SPACE {
+      $1->add(NonCode::Type::SPACE, @1.first_line);
+      $$ = $1;
+    }
+  | non_code TAB {
+      $1->add(NonCode::Type::TAB, @1.first_line);
+      $$ = $1;
+    }
+  | non_code NEWLINE {
+      $1->add(NonCode::Type::NEWLINE, @1.first_line);
+      $$ = $1;
+    }
+  | non_code SL_COMMENT {
+      $1->add(NonCode::Type::SL_COMMENT, @1.first_line, $2);
+      comment_list.emplace_back($2);
+      check_comment_besides_code($1, @1.first_line);
+      $$ = $1;
+    }
+  | non_code ML_COMMENT {
+      $1->add(NonCode::Type::ML_COMMENT, @1.first_line, $2);
+      comment_list.emplace_back($2);
+      check_comment_besides_code($1, @1.first_line);
+      $$ = $1;
+    }
+  | {
+    $$ = new NonCode();
+    }
   ;
 
 %%
