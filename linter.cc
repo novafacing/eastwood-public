@@ -65,7 +65,7 @@ std::vector<Error> check_variable(Declarator * decl) {
     return {};
   } else {
     return {{Rule::R_1_A,
-      "\"" + decl->name + "\": Doesn't match the required format"}};
+      "\"" + decl->name + "\": Doesn't match the required format", decl->line}};
   }
 }
 

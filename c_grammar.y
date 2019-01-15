@@ -895,10 +895,10 @@ alignment_specifier
 declarator
   : pointer non_code direct_declarator {
       //$$ = $3;
-      $$ = new Declarator($3, $1);
+      $$ = new Declarator($3, $1, @3.first_line);
     }
   | direct_declarator {
-      $$ = new Declarator($1, NULL);
+      $$ = new Declarator($1, NULL, @1.first_line);
     }
   ;
 
@@ -1000,14 +1000,14 @@ type_name
   ;
 
 abstract_declarator
-  : pointer direct_abstract_declarator {
-    $$ = new Declarator($2, $1);
+  : pointer non_code direct_abstract_declarator {
+    $$ = new Declarator($3, $1, @3.first_line);
   }
   | pointer {
-    $$ = new Declarator(NULL, $1);
+    $$ = new Declarator(NULL, $1, @1.first_line);
   }
   | direct_abstract_declarator {
-    $$ = new Declarator($1, NULL);
+    $$ = new Declarator($1, NULL, @1.first_line);
   }
   ;
 
