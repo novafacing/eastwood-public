@@ -623,5 +623,7 @@ int main(int argc, char **argv) {
       e.argId() << std::endl;
     std::exit(1);
   }
+
+  delete tu;
 }
 #endif

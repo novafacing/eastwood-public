@@ -23,6 +23,7 @@ struct Statement {
 };
 
 struct Statement_ {
+  virtual ~Statement_() {}
   virtual void print(void) = 0;
 };
 
@@ -31,6 +32,10 @@ struct ExpressionStatement : Statement_ {
 
   ExpressionStatement(Expression * expr) : expr(expr) {}
 
+  virtual ~ExpressionStatement() {
+    delete expr;
+  }
+
   virtual void print(void);
 };
 
@@ -38,6 +43,10 @@ struct LabeledStatement : Statement_ {
   Statement_ * nested_stmt;
 
   LabeledStatement(Statement_ * stmt) : nested_stmt(stmt) {}
+
+  virtual ~LabeledStatement() {
+    delete nested_stmt;
+  }
 };
 
 struct GotoLabelStatement : LabeledStatement {
@@ -54,6 +63,10 @@ struct CaseLabelStatement : LabeledStatement {
 
   CaseLabelStatement(Expression * expr, Statement_ * stmt) :
     LabeledStatement(stmt), expr(expr) {}
+
+  virtual ~CaseLabelStatement() {
+    delete expr;
+  }
 
   virtual void print(void);
 };
@@ -88,6 +101,10 @@ struct ReturnStatement : Statement_ {
 
   ReturnStatement(Expression * expr) : expr(expr) {}
 
+  virtual ~ReturnStatement() {
+    delete expr;
+  }
+
   virtual void print(void);
 };
 
@@ -95,6 +112,10 @@ struct SelectionStatement : Statement_ {
   Expression * condition;
 
   SelectionStatement(Expression * condition) : condition(condition) {}
+
+  virtual ~SelectionStatement() {
+    delete condition;
+  }
 };
 
 struct IfStatement : SelectionStatement {
@@ -103,6 +124,11 @@ struct IfStatement : SelectionStatement {
 
   IfStatement(Expression * condition, Statement_ * left, Statement_ * right) :
     SelectionStatement(condition), left(left), right(right) {}
+
+  virtual ~IfStatement() {
+    delete left;
+    delete right;
+  }
 
   virtual void print(void);
 };
@@ -113,6 +139,10 @@ struct CaseStatement : SelectionStatement {
   CaseStatement(Expression * condition,  Statement_ * body) :
     SelectionStatement(condition), body(body) {}
 
+  virtual ~CaseStatement() {
+    delete body;
+  }
+
   virtual void print(void);
 };
 
@@ -122,6 +152,11 @@ struct IterationStatement : Statement_ {
 
   IterationStatement(Expression * condition, Statement_ * body) :
     condition(condition), body(body) {}
+
+  virtual ~IterationStatement() {
+    delete condition;
+    delete body;
+  }
 };
 
 struct WhileStatement : IterationStatement {
@@ -145,6 +180,11 @@ struct ForStatement : IterationStatement {
     IterationStatement(condition, body), initialization(initialization),
     increment(increment) {}
 
+  virtual ~ForStatement() {
+    delete initialization;
+    delete increment;
+  }
+
   virtual void print(void);
 };
 
@@ -155,6 +195,18 @@ struct CompoundStatement : Statement_ {
   CompoundStatement(std::tuple<std::vector<Statement_ *> *, std::vector<NonCode *> *> *vecs) {
     this->statements = std::get<0>(*vecs);
     this->non_codes = std::get<1>(*vecs);
+  }
+
+  virtual ~CompoundStatement() {
+    for (auto stmt : *statements) {
+      delete stmt;
+    }
+    delete statements;
+
+    for (auto nc : *non_codes) {
+      delete nc;
+    }
+    delete non_codes;
   }
 
   virtual void print(void);

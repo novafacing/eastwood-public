@@ -27,6 +27,16 @@ struct TranslationUnit {
     return this;
   }
 
+  virtual ~TranslationUnit() {
+    for (auto decl : decls) {
+      delete decl;
+    }
+
+    for (auto nc : non_codes) {
+      delete nc;
+    }
+  }
+
   virtual void print(void);
 };
 

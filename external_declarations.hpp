@@ -9,6 +9,7 @@
 #include "statements.hpp"
 
 struct ExternalDeclaration {
+  virtual ~ExternalDeclaration() {}
   virtual void print(void) = 0;
 };
 
@@ -19,6 +20,20 @@ struct Declaration : ExternalDeclaration, Statement_ {
   Declaration(std::vector<DeclarationSpecifier *> * decl_specs,
       std::vector<InitDeclarator *> * init_decl_list = NULL) :
     decl_specs(decl_specs), init_decl_list(init_decl_list)  {}
+
+  virtual ~Declaration() {
+    for (auto decl_spec : *decl_specs) {
+      delete decl_spec;
+    }
+    delete decl_specs;
+
+    if (init_decl_list) {
+      for (auto init_decl : *init_decl_list) {
+        delete init_decl;
+      }
+      delete init_decl_list;
+    }
+  }
 
   virtual void print(void);
 };
@@ -35,6 +50,24 @@ struct FunctionDefinition : ExternalDeclaration {
     std::vector<Declaration *> * decls,
     Statement_ * statement) :
     decl_specs(decl_specs), decl(decl), decls(decls), statement(statement) {}
+
+  virtual ~FunctionDefinition() {
+    for (auto decl_spec : *decl_specs) {
+      delete decl_spec;
+    }
+    delete decl_specs;
+
+    delete decl;
+
+    if (decls) {
+      for (auto declaration : *decls) {
+        delete declaration;
+      }
+      delete decls;
+    }
+
+    delete statement;
+  }
 
   virtual void print(void);
 };
