@@ -237,30 +237,74 @@ postfix_expression
     }
   | postfix_expression non_code '[' non_code expression non_code ']' {
       $$ = $1;
+
+      if ($2->contains_tabs || $2->contains_spaces || $2->contains_newlines || $2->contains_comments) {
+        error_list.emplace_back(Rule::R_3_F, "Cannot put space between function name and parentheses preceding argument list.", @1.first_line - 1);
+      }
+
       $$->push_back(new ArrayAccess($5));
     }
   | postfix_expression non_code '(' non_code ')' {
       $$ = $1;
+
+      if ($2->contains_tabs || $2->contains_spaces || $2->contains_newlines || $2->contains_comments) {
+        error_list.emplace_back(Rule::R_3_F, "Cannot put space between function name and parentheses preceding argument list.", @1.first_line - 1);
+      }
+
       $$->push_back(new FunctionCall(new std::vector<Expression *>()));
     }
   | postfix_expression non_code '(' non_code argument_expression_list non_code ')' {
       $$ = $1;
+
+      if ($2->contains_tabs || $2->contains_spaces || $2->contains_newlines || $2->contains_comments) {
+        error_list.emplace_back(Rule::R_3_F, "Cannot put space between function name and parentheses preceding argument list.", @1.first_line - 1);
+      }
+
       $$->push_back(new FunctionCall($5));
     }
   | postfix_expression non_code '.' non_code IDENTIFIER {
       $$ = $1;
+
+      if ($2->contains_tabs || $2->contains_spaces || $2->contains_newlines || $2->contains_comments) {
+        error_list.emplace_back(Rule::R_3_F, "Cannot put space between function name and parentheses preceding argument list.", @1.first_line - 1);
+      }
+
+      if ($4->contains_tabs || $4->contains_spaces || $4->contains_newlines || $4->contains_comments) {
+        error_list.emplace_back(Rule::R_3_F, "Cannot put space between function name and parentheses preceding argument list.", @1.first_line - 1);
+      }
+
       $$->push_back(new StructAccess($5, false));
     }
   | postfix_expression non_code PTR_OP non_code IDENTIFIER {
       $$ = $1;
+
+      if ($2->contains_tabs || $2->contains_spaces || $2->contains_newlines || $2->contains_comments) {
+        error_list.emplace_back(Rule::R_3_F, "Cannot put space between function name and parentheses preceding argument list.", @1.first_line - 1);
+      }
+
+      if ($4->contains_tabs || $4->contains_spaces || $4->contains_newlines || $4->contains_comments) {
+        error_list.emplace_back(Rule::R_3_F, "Cannot put space between function name and parentheses preceding argument list.", @1.first_line - 1);
+      }
+
+
       $$->push_back(new StructAccess($5, true));
     }
   | postfix_expression non_code INC_OP {
       $$ = $1;
+
+      if ($2->contains_tabs || $2->contains_spaces || $2->contains_newlines || $2->contains_comments) {
+        error_list.emplace_back(Rule::R_3_F, "Cannot put space between function name and parentheses preceding argument list.", @1.first_line - 1);
+      }
+
       $$->push_back(new IncPostfixExpr());
     }
   | postfix_expression non_code DEC_OP {
       $$ = $1;
+
+      if ($2->contains_tabs || $2->contains_spaces || $2->contains_newlines || $2->contains_comments) {
+        error_list.emplace_back(Rule::R_3_F, "Cannot put space between function name and parentheses preceding argument list.", @1.first_line - 1);
+      }
+
       $$->push_back(new DecPostfixExpr());
     }
   | '(' non_code type_name non_code ')' non_code '{' non_code initializer_list non_code '}' {
@@ -918,7 +962,7 @@ direct_declarator
   | direct_declarator non_code function_param_declarator {
       $$ = $1;
 
-      if ($2->contains_tabs || $2->contains_spaces || $2->contains_newlines) {
+      if ($2->contains_tabs || $2->contains_spaces || $2->contains_newlines || $2->contains_comments) {
         error_list.emplace_back(Rule::R_3_F, "Cannot put space between function name and parentheses preceding argument list.", @1.first_line - 1);
       }
 
@@ -1165,8 +1209,8 @@ labeled_statement
   : IDENTIFIER non_code ':' non_code statement {
       $$ = new GotoLabelStatement($1, $5);
     }
-  | CASE constant_expression non_code ':' non_code statement {
-      $$ = new CaseLabelStatement($2, $6);
+  | CASE non_code constant_expression non_code ':' non_code statement {
+      $$ = new CaseLabelStatement($3, $7);
     }
   | DEFAULT non_code ':' non_code statement {
       $$ = new DefaultLabelStatement($5);
