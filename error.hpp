@@ -20,6 +20,7 @@ enum class Rule {
   R_3_C,
   R_3_D,
   R_3_E,
+  R_3_F,
 
   R_4_A,
   R_4_B,
