@@ -12,6 +12,8 @@ struct Expression;
 #include "check_function_returns.hpp"
 
 struct Expression {
+  virtual ~Expression() {}
+
   virtual void print(void) = 0;
   virtual int check_assignments_in_expr(void) = 0;
   virtual CheckType check_function_returns(
@@ -32,6 +34,8 @@ struct PrimaryExpression : Expression {
 
   PrimaryExpression(Type type, std::string expr) : type(type), expr(expr) {}
 
+  // Default destructable
+
   int check_assignments_in_expr(void) {
     return 0;
   }
@@ -43,6 +47,9 @@ struct ParenExpression : Expression {
   Expression * expr;
 
   ParenExpression(Expression * expr) : expr(expr) {}
+  virtual ~ParenExpression() {
+    delete expr;
+  }
 
   int check_assignments_in_expr(void) {
     return expr->check_assignments_in_expr();
@@ -68,6 +75,12 @@ struct StructInitExpr : PostfixExpression {
   StructInitExpr(TypeName * name, InitializerList * initializer_list) :
     name(name), initializer_list(initializer_list) {}
 
+  virtual ~StructInitExpr() {
+    delete name;
+    // TODO (brian) maybe delete all members of the list?
+    delete initializer_list;
+  }
+
   virtual void print(void);
 };
 
@@ -75,6 +88,13 @@ struct FunctionCall : PostfixExpression {
   std::vector<Expression *> * args;
 
   FunctionCall(std::vector<Expression *> * args) : args(args) {}
+
+  virtual ~FunctionCall() {
+    for (auto arg : *args) {
+      delete arg;
+    }
+    delete args;
+  }
 
   virtual int check_assignments_in_expr() {
     int child_assignments = 0;
@@ -93,6 +113,10 @@ struct ArrayAccess : PostfixExpression {
 
   ArrayAccess(Expression * expr) : expr(expr) {}
 
+  virtual ~ArrayAccess() {
+    delete expr;
+  }
+
   virtual int check_assignments_in_expr() {
     return expr->check_assignments_in_expr();
   }
@@ -105,6 +129,8 @@ struct StructAccess : PostfixExpression {
   std::string field;
   bool pointer;
 
+  // Default destructable
+
   StructAccess(std::string field, bool pointer) :
     field(field), pointer(pointer) {}
 
@@ -113,10 +139,14 @@ struct StructAccess : PostfixExpression {
 
 struct IncPostfixExpr : PostfixExpression {
 
+  // Default destructable
+
   virtual void print(void);
 };
 
 struct DecPostfixExpr : PostfixExpression {
+
+  // Default destructable
 
   virtual void print(void);
 };
@@ -125,6 +155,13 @@ struct PostfixExpressions : Expression {
   std::vector<Expression *> * postfix_expressions;
 
   PostfixExpressions() : postfix_expressions(new std::vector<Expression *>()) {}
+
+  virtual ~PostfixExpressions() {
+    for(auto expr : *postfix_expressions) {
+      delete expr;
+    }
+    delete postfix_expressions;
+  }
 
   void push_back(Expression * pe) {
     postfix_expressions->push_back(pe);
@@ -145,7 +182,12 @@ struct PostfixExpressions : Expression {
 
 struct UnaryExpression : Expression {
   Expression * expr;
+
   UnaryExpression(Expression * expr) : expr(expr) {}
+
+  virtual ~UnaryExpression() {
+    delete expr;
+  }
 
   virtual int check_assignments_in_expr(void) {
     return expr->check_assignments_in_expr();
@@ -194,7 +236,12 @@ struct UnaryOpExpr : UnaryExpression {
 
 struct TypeExpression : Expression {
   TypeName * type;
+
   TypeExpression(TypeName * type) : type(type) {}
+
+  virtual ~TypeExpression() {
+    delete type;
+  }
 
   virtual int check_assignments_in_expr() {
     return 0;
@@ -216,8 +263,14 @@ struct SizeofExpr : UnaryExpression {
 struct BinaryExpression : Expression{
   Expression * left;
   Expression * right;
+
   BinaryExpression(Expression * left, Expression * right) : left(left),
     right(right) {}
+
+  virtual ~BinaryExpression() {
+    delete left;
+    delete right;
+  }
 
   virtual int check_assignments_in_expr() {
     return left->check_assignments_in_expr() + right->check_assignments_in_expr();
@@ -229,8 +282,14 @@ struct BinaryExpression : Expression{
 struct CastExpression : Expression {
   TypeName * type_name;
   Expression * expr;
+
   CastExpression(TypeName * type_name, Expression * expr) :
     type_name(type_name), expr(expr) {}
+
+  virtual ~CastExpression() {
+    delete type_name;
+    delete expr;
+  }
 
   virtual int check_assignments_in_expr() {
     return expr->check_assignments_in_expr();
@@ -348,6 +407,12 @@ struct ConditionalExpression : Expression {
   ConditionalExpression(Expression * condition, Expression * left,
     Expression * right) : condition(condition), left(left), right(right) {}
 
+  virtual ~ConditionalExpression() {
+    delete condition;
+    delete left;
+    delete right;
+  }
+
   virtual int check_assignments_in_expr(void) {
     return left->check_assignments_in_expr() + right->check_assignments_in_expr();
   }
@@ -361,6 +426,12 @@ struct ComaExpression : Expression {
 
   ComaExpression(Expression * expr) {
     expressions.push_back(expr);
+  }
+
+  virtual ~ComaExpression() {
+    for (auto expr : expressions) {
+      delete expr;
+    }
   }
 
   virtual int check_assignments_in_expr(void) {

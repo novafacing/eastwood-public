@@ -104,6 +104,8 @@ struct DeclarationSpecifier {
 
   DeclarationSpecifier(Spec spec) : spec(spec) {}
 
+  virtual ~DeclarationSpecifier() {}
+
   virtual void print(void);
 };
 
@@ -121,6 +123,16 @@ struct Pointer {
 
   Pointer(std::vector<std::vector<DeclarationSpecifier *> *> * qualifiers) :
     qualifiers(qualifiers) {}
+
+  virtual ~Pointer() {
+    for (auto qual_list : *qualifiers) {
+      for (auto decl_spec : *qual_list) {
+        delete decl_spec;
+      }
+      delete qual_list;
+    }
+    delete qualifiers;
+  }
 
   virtual void print(void);
 };
@@ -140,6 +152,17 @@ struct ArrayDeclarator : PostfixDeclarator {
                   std::vector<DeclarationSpecifier *> * type_qual_list,
                   Expression * assignment) : is_static(is_static),
     type_qual_list(type_qual_list), assignment(assignment) { }
+
+  virtual ~ArrayDeclarator() {
+    delete assignment;
+
+    if (type_qual_list) {
+      for (auto decl_spec : *type_qual_list) {
+        delete decl_spec;
+      }
+      delete type_qual_list;
+    }
+  }
 
   virtual void print(void);
 };
@@ -177,6 +200,15 @@ struct Declarator {
     }
   }
 
+  virtual ~Declarator() {
+    delete pointer;
+    if (postfix_declarators) {
+      for (auto pf_decl : *postfix_declarators) {
+        delete pf_decl;
+      }
+    }
+  }
+
   virtual void print(void);
 };
 
@@ -184,6 +216,10 @@ struct FunctionPointerDeclarator : PostfixDeclarator {
   Declarator * declarator;
 
   FunctionPointerDeclarator(Declarator * declarator) : declarator(declarator) {}
+
+  virtual ~FunctionPointerDeclarator() {
+    delete declarator;
+  }
 
   virtual void print(void);
 };
@@ -196,6 +232,13 @@ struct TypeName {
     Declarator * abstract_decl) : spec_qual_list(spec_qual_list),
     abstract_decl(abstract_decl) {}
 
+  virtual ~TypeName() {
+    delete abstract_decl;
+    for (auto decl_spec : *spec_qual_list) {
+      delete decl_spec;
+    }
+  }
+
   virtual void print(void);
 };
 
@@ -207,6 +250,13 @@ struct ParameterDeclaration {
       std::vector<DeclarationSpecifier *> * declaration_specifiers,
       Declarator * declarator) :
     declaration_specifiers(declaration_specifiers), declarator(declarator) {}
+
+  virtual ~ParameterDeclaration() {
+    delete declarator;
+    for (auto decl_spec : *declaration_specifiers) {
+      delete decl_spec;
+    }
+  }
 
   virtual void print(void);
 };
@@ -224,6 +274,16 @@ struct FunctionParamDeclarator : PostfixDeclarator {
   FunctionParamDeclarator(std::vector<std::string> * id_list) :
     param_list(NULL), id_list(id_list) {}
 
+  virtual ~FunctionParamDeclarator() {
+    if (param_list) {
+      for (auto param_decl : *param_list) {
+        delete param_decl;
+      }
+    }
+
+    delete id_list;
+  }
+
   virtual void print(void);
 };
 
@@ -233,6 +293,11 @@ struct StructDeclarator {
 
   StructDeclarator(Declarator * declarator, Expression * const_expr) :
     declarator(declarator), const_expr(const_expr) {}
+
+  virtual ~StructDeclarator() {
+    delete declarator;
+    delete const_expr;
+  }
 
   virtual void print(void);
 };
@@ -244,6 +309,20 @@ struct StructDeclaration {
   StructDeclaration(std::vector<DeclarationSpecifier *> * spec_qual_list,
     std::vector<StructDeclarator *> * struct_decl_list) :
     spec_qual_list(spec_qual_list), struct_decl_list(struct_decl_list) {}
+
+  virtual ~StructDeclaration() {
+    for (auto decl_spec : *spec_qual_list) {
+      delete decl_spec;
+    }
+    delete spec_qual_list;
+
+    if (struct_decl_list) {
+      for (auto struct_decl : *struct_decl_list) {
+        delete struct_decl;
+      }
+      delete struct_decl_list;
+    }
+  }
 
   virtual void print(void);
 };
@@ -261,6 +340,16 @@ struct StructSpecifier : DeclarationSpecifier {
       DeclarationSpecifier(Spec::STRUCT), type(type), name(name),
       struct_decl_list(struct_decl_list) {}
 
+  virtual ~StructSpecifier() {
+    delete name;
+    if (struct_decl_list) {
+      for (auto struct_decl : *struct_decl_list) {
+        delete struct_decl;
+      }
+      delete struct_decl_list;
+    }
+  }
+
   virtual void print(void);
 };
 
@@ -270,6 +359,10 @@ struct Enumerator {
 
   Enumerator(std::string enum_const, Expression * expr) :
     enum_const(enum_const), expr(expr) {}
+
+  virtual ~Enumerator() {
+    delete expr;
+  }
 
   virtual void print(void);
 };
@@ -282,10 +375,21 @@ struct EnumerationSpecifier : DeclarationSpecifier {
       std::vector<Enumerator *> * enumerators) :
       DeclarationSpecifier(Spec::ENUM), name(name), enumerators(enumerators) {}
 
+  virtual ~EnumerationSpecifier() {
+    delete name;
+    if (enumerators) {
+      for(auto enumerator : *enumerators) {
+        delete enumerator;
+      }
+      delete enumerators;
+    }
+  }
+
   virtual void print(void);
 };
 
 struct Designator {
+  virtual ~Designator() {}
   virtual void print(void) = 0;
 };
 
@@ -293,6 +397,10 @@ struct ArrayDesignator : Designator {
   Expression * expr;
 
   ArrayDesignator(Expression * expr) : expr(expr) {}
+
+  virtual ~ArrayDesignator() {
+    delete expr;
+  }
 
   virtual void print(void);
 };
@@ -306,6 +414,7 @@ struct StructDesignator : Designator {
 };
 
 struct Initializer {
+  virtual ~Initializer() {}
   virtual void print(void) = 0;
 };
 
@@ -320,6 +429,17 @@ struct NestedInitializer : Initializer {
   NestedInitializer(InitializerList * initializer_list):
     initializer_list(initializer_list) {}
 
+  virtual ~NestedInitializer() {
+    for (auto [designators, initializer] : *initializer_list) {
+      delete initializer;
+      if (designators) {
+        for (auto designator : *designators) {
+          delete designator;
+        }
+      }
+    }
+  }
+
   virtual void print(void);
 };
 
@@ -327,6 +447,10 @@ struct AssignmentInitializer : Initializer {
   Expression * expr;
 
   AssignmentInitializer(Expression * expr) : expr(expr) {}
+
+  virtual ~AssignmentInitializer() {
+    delete expr;
+  }
 
   virtual void print(void);
 };
@@ -338,6 +462,11 @@ struct InitDeclarator {
 
   InitDeclarator(Declarator * declarator, Initializer * initializer, bool assignment) :
     declarator(declarator), initializer(initializer), assignment(assignment) {}
+
+  virtual ~InitDeclarator() {
+    delete declarator;
+    delete initializer;
+  }
 
   bool has_assignment() { return assignment; }
   virtual void print(void);
