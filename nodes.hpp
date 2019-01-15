@@ -28,6 +28,7 @@ struct TranslationUnit {
   }
 
   virtual void print(void);
+  virtual void check_indents(int, int);
 };
 
 #endif  // NODES_HPP
