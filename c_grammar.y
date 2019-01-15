@@ -917,6 +917,11 @@ direct_declarator
     }
   | direct_declarator non_code function_param_declarator {
       $$ = $1;
+
+      if ($2->contains_tabs || $2->contains_spaces || $2->contains_newlines) {
+        error_list.emplace_back(Rule::R_3_F, "Cannot put space between function name and parentheses preceding argument list.", @1.first_line - 1);
+      }
+
       $$->push_back($3);
     }
   ;
