@@ -157,10 +157,12 @@ struct Declarator {
   Pointer * pointer;
   std::string name;
   bool abstract;
+  std::uint64_t line;
 
   Declarator(std::vector<PostfixDeclarator *> * postfix_declarators,
-  Pointer * pointer) : postfix_declarators(postfix_declarators), pointer(pointer)
-  {
+  Pointer * pointer, std::uint64_t line) :
+    postfix_declarators(postfix_declarators), pointer(pointer), line(line) {
+
     if (postfix_declarators != NULL) {
       PostfixDeclarator * decl = postfix_declarators->front();
       auto id = dynamic_cast<IdentifierDeclarator *>(decl);
