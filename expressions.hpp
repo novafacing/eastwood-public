@@ -5,15 +5,17 @@
 #include <iostream>
 #include <string>
 #include <vector>
-
 struct Expression;
-
 #include "declarators.hpp"
 #include "check_function_returns.hpp"
 
 struct Expression {
+  /* Data Members */
+
+  /* Constructors & Destructors */
   virtual ~Expression() {}
 
+  /* AST Passes */
   virtual void print(void) = 0;
   virtual int check_assignments_in_expr(void) = 0;
   virtual CheckType check_function_returns(
@@ -23,6 +25,7 @@ struct Expression {
 };
 
 struct PrimaryExpression : Expression {
+  /* Data Members */
   enum class Type {
     ID,
     CONSTANT,
@@ -32,10 +35,10 @@ struct PrimaryExpression : Expression {
   } type;
   std::string expr;
 
+  /* Constructors & Destructors */
   PrimaryExpression(Type type, std::string expr) : type(type), expr(expr) {}
 
-  // Default destructable
-
+  /* AST Passes */
   int check_assignments_in_expr(void) {
     return 0;
   }
@@ -44,58 +47,53 @@ struct PrimaryExpression : Expression {
 };
 
 struct ParenExpression : Expression {
+  /* Data Members */
   Expression * expr;
 
-  ParenExpression(Expression * expr) : expr(expr) {}
-  virtual ~ParenExpression() {
-    delete expr;
-  }
+  /* Constructors & Destructors */
+  ParenExpression(Expression * expr);
+  virtual ~ParenExpression();
 
+  /* AST Passes */
   int check_assignments_in_expr(void) {
     return expr->check_assignments_in_expr();
   }
-
   virtual void print(void);
   virtual CheckType check_function_returns(const std::map<std::string, CheckType>& fn_list);
 };
 
 struct PostfixExpression : Expression {
-  virtual ~PostfixExpression() {
-    return;
-  }
+  /* Constructors & Destructors */
+  virtual ~PostfixExpression();
+
+  /* AST Passes */
   virtual int check_assignments_in_expr() {
     return 0;
   }
 };
 
 struct StructInitExpr : PostfixExpression {
+  /* Data Members */
   TypeName * name;
   InitializerList * initializer_list;
 
-  StructInitExpr(TypeName * name, InitializerList * initializer_list) :
-    name(name), initializer_list(initializer_list) {}
+  /* Constructors & Destructors */
+  StructInitExpr(TypeName * name, InitializerList * initializer_list);
+  virtual ~StructInitExpr();
 
-  virtual ~StructInitExpr() {
-    delete name;
-    // TODO (brian) maybe delete all members of the list?
-    delete initializer_list;
-  }
-
+  /* AST Passes */
   virtual void print(void);
 };
 
 struct FunctionCall : PostfixExpression {
+  /* Data Members */
   std::vector<Expression *> * args;
 
-  FunctionCall(std::vector<Expression *> * args) : args(args) {}
+  /* Constructors & Destructors */
+  FunctionCall(std::vector<Expression *> * args);
+  virtual ~FunctionCall();
 
-  virtual ~FunctionCall() {
-    for (auto arg : *args) {
-      delete arg;
-    }
-    delete args;
-  }
-
+  /* AST Passes */
   virtual int check_assignments_in_expr() {
     int child_assignments = 0;
     for (auto exp : *args) {
@@ -109,14 +107,14 @@ struct FunctionCall : PostfixExpression {
 };
 
 struct ArrayAccess : PostfixExpression {
+  /* Data Members */
   Expression * expr;
 
-  ArrayAccess(Expression * expr) : expr(expr) {}
+  /* Constructors & Destructors */
+  ArrayAccess(Expression * expr);
+  virtual ~ArrayAccess();
 
-  virtual ~ArrayAccess() {
-    delete expr;
-  }
-
+  /* AST Passes */
   virtual int check_assignments_in_expr() {
     return expr->check_assignments_in_expr();
   }
@@ -126,14 +124,14 @@ struct ArrayAccess : PostfixExpression {
 };
 
 struct StructAccess : PostfixExpression {
+  /* Data Members */
   std::string field;
   bool pointer;
 
-  // Default destructable
+  /* Constructors & Destructors */
+  StructAccess(std::string field, bool pointer);
 
-  StructAccess(std::string field, bool pointer) :
-    field(field), pointer(pointer) {}
-
+  /* AST Passes */
   virtual void print(void);
 };
 
@@ -152,17 +150,14 @@ struct DecPostfixExpr : PostfixExpression {
 };
 
 struct PostfixExpressions : Expression {
+  /* Data Members */
   std::vector<Expression *> * postfix_expressions;
 
-  PostfixExpressions() : postfix_expressions(new std::vector<Expression *>()) {}
+  /* Constructors & Destructors */
+  PostfixExpressions();
+  virtual ~PostfixExpressions();
 
-  virtual ~PostfixExpressions() {
-    for(auto expr : *postfix_expressions) {
-      delete expr;
-    }
-    delete postfix_expressions;
-  }
-
+  /* AST Passes */
   void push_back(Expression * pe) {
     postfix_expressions->push_back(pe);
   }
@@ -181,14 +176,14 @@ struct PostfixExpressions : Expression {
 };
 
 struct UnaryExpression : Expression {
+  /* Data Members */
   Expression * expr;
 
-  UnaryExpression(Expression * expr) : expr(expr) {}
+  /* Constructors & Destructors */
+  UnaryExpression(Expression * expr);
+  virtual ~UnaryExpression();
 
-  virtual ~UnaryExpression() {
-    delete expr;
-  }
-
+  /* AST Passes */
   virtual int check_assignments_in_expr(void) {
     return expr->check_assignments_in_expr();
   }
@@ -197,8 +192,12 @@ struct UnaryExpression : Expression {
 };
 
 struct IncUnaryExpr : UnaryExpression {
-  IncUnaryExpr(Expression * expr) : UnaryExpression(expr) {}
+  /* Data Members */
 
+  /* Constructors & Destructors */
+  IncUnaryExpr(Expression * expr);
+
+  /* AST Passes */
   virtual int check_assignments_in_expr() {
     return 1 + expr->check_assignments_in_expr();
   }
@@ -207,8 +206,12 @@ struct IncUnaryExpr : UnaryExpression {
 };
 
 struct DecUnaryExpr : UnaryExpression {
-  DecUnaryExpr(Expression * expr) : UnaryExpression(expr) {}
+  /* Data Members */
 
+  /* Constructors & Destructors */
+  DecUnaryExpr(Expression * expr);
+
+  /* AST Passes */
   virtual int check_assignments_in_expr() {
     return 1 + expr->check_assignments_in_expr();
   }
@@ -217,6 +220,7 @@ struct DecUnaryExpr : UnaryExpression {
 };
 
 struct UnaryOpExpr : UnaryExpression {
+  /* Data Members */
   enum class Op {
     REFERENCE,
     DEREFERENCE,
@@ -225,8 +229,11 @@ struct UnaryOpExpr : UnaryExpression {
     BIT_NEGATION,
     LOG_NEGATION,
   } op;
-  UnaryOpExpr(Expression * expr, Op op) : UnaryExpression(expr), op(op) {}
 
+  /* Constructors & Destructors */
+  UnaryOpExpr(Expression * expr, Op op);
+
+  /* AST Passes */
   virtual int check_assignments_in_expr() {
     return 0;
   }
@@ -235,14 +242,14 @@ struct UnaryOpExpr : UnaryExpression {
 };
 
 struct TypeExpression : Expression {
+  /* Data Members */
   TypeName * type;
 
-  TypeExpression(TypeName * type) : type(type) {}
+  /* Constructors & Destructors */
+  TypeExpression(TypeName * type);
+  virtual ~TypeExpression();
 
-  virtual ~TypeExpression() {
-    delete type;
-  }
-
+  /* AST Passes */
   virtual int check_assignments_in_expr() {
     return 0;
   }
@@ -251,8 +258,12 @@ struct TypeExpression : Expression {
 };
 
 struct SizeofExpr : UnaryExpression {
-  SizeofExpr(Expression * expr) : UnaryExpression(expr) {}
+  /* Data Members */
 
+  /* Constructors & Destructors */
+  SizeofExpr(Expression * expr);
+
+  /* AST Passes */
   virtual int check_assignments_in_expr() {
     return expr->check_assignments_in_expr();
   }
@@ -261,17 +272,15 @@ struct SizeofExpr : UnaryExpression {
 };
 
 struct BinaryExpression : Expression{
+  /* Data Members */
   Expression * left;
   Expression * right;
 
-  BinaryExpression(Expression * left, Expression * right) : left(left),
-    right(right) {}
+  /* Constructors & Destructors */
+  BinaryExpression(Expression * left, Expression * right);
+  virtual ~BinaryExpression();
 
-  virtual ~BinaryExpression() {
-    delete left;
-    delete right;
-  }
-
+  /* AST Passes */
   virtual int check_assignments_in_expr() {
     return left->check_assignments_in_expr() + right->check_assignments_in_expr();
   }
@@ -280,63 +289,66 @@ struct BinaryExpression : Expression{
 };
 
 struct CastExpression : Expression {
+  /* Data Members */
   TypeName * type_name;
   Expression * expr;
 
-  CastExpression(TypeName * type_name, Expression * expr) :
-    type_name(type_name), expr(expr) {}
+  /* Constructors & Destructors */
+  CastExpression(TypeName * type_name, Expression * expr);
+  virtual ~CastExpression();
 
-  virtual ~CastExpression() {
-    delete type_name;
-    delete expr;
-  }
-
-  virtual int check_assignments_in_expr() {
-    return expr->check_assignments_in_expr();
-  }
-
+  /* AST Passes */
+  virtual int check_assignments_in_expr(void);
   virtual void print(void);
-  virtual CheckType check_function_returns(const std::map<std::string, CheckType>& fn_list);
+  virtual CheckType check_function_returns(const std::map<std::string,
+      CheckType>& fn_list);
 };
 
 struct MultExpression : BinaryExpression {
+  /* Data Members */
   enum class Op {
     MULT,
     DIV,
     MOD,
   } op;
 
-  MultExpression(Op op, Expression * left, Expression * right) :
-    BinaryExpression(left, right), op(op) {}
+  /* Constructors & Destructors */
+  MultExpression(Op op, Expression * left, Expression * right);
 
+  /* AST Passes */
   virtual void print(void);
 };
 
 struct AddExpression : BinaryExpression {
+  /* Data Members */
   enum class Op {
     ADD,
     SUB,
   } op;
 
-  AddExpression(Op op, Expression * left, Expression * right) :
-    BinaryExpression(left, right), op(op) {}
+  /* Constructors & Destructors */
+  AddExpression(Op op, Expression * left, Expression * right);
 
+  /* AST Passes */
   virtual void print(void);
 };
 
 struct ShiftExpression : BinaryExpression {
+  /* Data Members */
   enum class Op {
     RIGHT,
     LEFT,
   } op;
 
-  ShiftExpression(Op op, Expression * left, Expression * right) :
-    BinaryExpression(left, right), op(op) {}
+  /* Constructors & Destructors */
+  ShiftExpression(Op op, Expression * left, Expression * right);
 
+  /* AST Passes */
   virtual void print(void);
 };
 
 struct RelationalExpression : BinaryExpression {
+  /* Data Members */
   enum class Op {
     LT,
     LE,
@@ -344,111 +356,115 @@ struct RelationalExpression : BinaryExpression {
     GT,
   } op;
 
-  RelationalExpression(Op op, Expression * left, Expression * right) :
-    BinaryExpression(left, right), op(op) {}
+  /* Constructors & Destructors */
+  RelationalExpression(Op op, Expression * left, Expression * right);
 
+  /* AST Passes */
   virtual void print(void);
-  virtual CheckType check_function_returns(const std::map<std::string, CheckType>& fn_list);
+  virtual CheckType check_function_returns(const std::map<std::string,
+      CheckType>& fn_list);
 };
 
 struct EqualityExpression : BinaryExpression {
+  /* Data Members */
   enum class Op {
     EQ,
     NEQ,
   } op;
 
-  EqualityExpression(Op op, Expression * left, Expression * right) :
-    BinaryExpression(left, right), op(op) {}
+  /* Constructors & Destructors */
+  EqualityExpression(Op op, Expression * left, Expression * right);
 
+  /* AST Passes */
   virtual void print(void);
-  virtual CheckType check_function_returns(const std::map<std::string, CheckType>& fn_list);
+  virtual CheckType check_function_returns(const std::map<std::string,
+      CheckType>& fn_list);
 };
 
 struct AndExpression : BinaryExpression {
-  AndExpression(Expression * left, Expression * right) :
-    BinaryExpression(left, right) {}
+  /* Data Members */
 
+  /* Constructors & Destructors */
+  AndExpression(Expression * left, Expression * right);
+
+  /* AST Passes */
   virtual void print(void);
 };
 
 struct XorExpression : BinaryExpression {
-  XorExpression(Expression * left, Expression * right) :
-    BinaryExpression(left, right) {}
+  /* Data Members */
 
+  /* Constructors & Destructors */
+  XorExpression(Expression * left, Expression * right);
+
+  /* AST Passes */
   virtual void print(void);
 };
 
 struct OrExpression : BinaryExpression {
-  OrExpression(Expression * left, Expression * right) :
-    BinaryExpression(left, right) {}
+  /* Data Members */
 
+  /* Constructors & Destructors */
+  OrExpression(Expression * left, Expression * right);
+
+  /* AST Passes */
   virtual void print(void);
 };
 
 struct LogAndExpression : BinaryExpression {
-  LogAndExpression(Expression * left, Expression * right) :
-    BinaryExpression(left, right) {}
+  /* Data Members */
 
+  /* Constructors & Destructors */
+  LogAndExpression(Expression * left, Expression * right);
+
+  /* AST Passes */
   virtual void print(void);
 };
 
 struct LogOrExpression : BinaryExpression {
-  LogOrExpression(Expression * left, Expression * right) :
-    BinaryExpression(left, right) {}
+  /* Data Members */
 
+  /* Constructors & Destructors */
+  LogOrExpression(Expression * left, Expression * right);
+
+  /* AST Passes */
   virtual void print(void);
 };
 
 struct ConditionalExpression : Expression {
+  /* Data Members */
   Expression * condition;
   Expression * left;
   Expression * right;
 
+  /* Constructors & Destructors */
   ConditionalExpression(Expression * condition, Expression * left,
-    Expression * right) : condition(condition), left(left), right(right) {}
+    Expression * right);
 
-  virtual ~ConditionalExpression() {
-    delete condition;
-    delete left;
-    delete right;
-  }
+  virtual ~ConditionalExpression();
 
-  virtual int check_assignments_in_expr(void) {
-    return left->check_assignments_in_expr() + right->check_assignments_in_expr();
-  }
-
+  /* AST Passes */
+  virtual int check_assignments_in_expr(void);
   virtual void print(void);
   virtual CheckType check_function_returns(const std::map<std::string, CheckType>& fn_list);
 };
 
 struct ComaExpression : Expression {
+  /* Data Members */
   std::vector<Expression *> expressions;
 
-  ComaExpression(Expression * expr) {
-    expressions.push_back(expr);
-  }
+  /* Constructors & Destructors */
+  ComaExpression(Expression * expr);
+  virtual ~ComaExpression();
 
-  virtual ~ComaExpression() {
-    for (auto expr : expressions) {
-      delete expr;
-    }
-  }
-
-  virtual int check_assignments_in_expr(void) {
-    int num_child_expressions = 0;
-
-    for (auto exp : expressions) {
-      num_child_expressions += exp->check_assignments_in_expr();
-    }
-
-    return num_child_expressions;
-  }
-
+  /* AST Passes */
+  virtual int check_assignments_in_expr(void);
   virtual void print(void);
   virtual CheckType check_function_returns(const std::map<std::string, CheckType>& fn_list);
 };
 
 struct AssignmentExpression : BinaryExpression {
+  /* Data Members */
   enum class Op {
     ASSIGN,
     MUL_ASSIGN,
@@ -463,13 +479,11 @@ struct AssignmentExpression : BinaryExpression {
     OR_ASSIGN,
   } op;
 
-  AssignmentExpression(Op op, Expression * left, Expression * right) :
-    BinaryExpression(left, right), op(op) {}
+  /* Constructors & Destructors */
+  AssignmentExpression(Op op, Expression * left, Expression * right);
 
-  virtual int check_assignments_in_expr(void) {
-    return 1 + left->check_assignments_in_expr() + right->check_assignments_in_expr();
-  }
-
+  /* AST Passes */
+  virtual int check_assignments_in_expr(void);
   virtual void print(void);
   virtual CheckType check_function_returns(const std::map<std::string, CheckType>& fn_list);
 };

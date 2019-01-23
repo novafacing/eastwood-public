@@ -11,6 +11,8 @@ YACC=bison -d -t --debug --verbose
 EDIT_MODE_ON=true
 DEBUG=
 
+AST_NODE_OBJS=expressions.o statements.o declarators.o non_code.o nodes.o
+
 ifdef DEBUG
 	CCFLAGS+= -DDEBUG -DDEBUG_COLOR -fsanitize=address -fsanitize=undefined
 endif
@@ -56,8 +58,23 @@ check_function_returns.o: check_function_returns.cpp nodes.hpp
 error.o: error.cc error.hpp
 	$(CC) $(CCFLAGS) $(WARNFLAGS) -c error.cc
 
-linter: y.tab.o lex.yy.o linter.o error.o printer.o ./get_types/lex.yy.o ./get_types/get_types.tab.o check_function_returns.o check_indents.o
-	$(CC) $(CCFLAGS) $(WARNFLAGS) -o linter linter.o printer.o check_function_returns.o lex.yy.o y.tab.o ./get_types/lex.yy.o ./get_types/get_types.tab.o error.o check_indents.o $(LDFLAGS)
+expressions.o: expressions.cpp expressions.hpp declarators.hpp declarators.cpp
+	$(CC) $(CCFLAGS) $(WARNFLAGS) -c expressions.cpp
+
+statements.o: statements.cpp statements.hpp non_code.hpp non_code.cpp
+	$(CC) $(CCFLAGS) $(WARNFLAGS) -c statements.cpp
+
+declarators.o: declarators.cpp declarators.hpp expressions.hpp expressions.cpp
+	$(CC) $(CCFLAGS) $(WARNFLAGS) -c declarators.cpp
+
+non_code.o: non_code.cpp non_code.hpp
+	$(CC) $(CCFLAGS) $(WARNFLAGS) -c non_code.cpp
+
+nodes.o: nodes.cpp nodes.hpp
+	$(CC) $(CCFLAGS) $(WARNFLAGS) -c nodes.cpp
+
+linter: y.tab.o lex.yy.o linter.o error.o printer.o ./get_types/lex.yy.o ./get_types/get_types.tab.o check_function_returns.o check_indents.o $(AST_NODE_OBJS)
+	$(CC) $(CCFLAGS) $(WARNFLAGS) -o linter linter.o printer.o check_function_returns.o lex.yy.o y.tab.o ./get_types/lex.yy.o ./get_types/get_types.tab.o error.o check_indents.o $(AST_NODE_OBJS) $(LDFLAGS)
 
 .PHONY: clean
 clean:
