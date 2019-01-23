@@ -4,12 +4,20 @@
 #include <string>
 #include <vector>
 
+struct Expression;
+struct TypeName;
+struct Designator;
+struct Initializer;
+typedef std::vector<std::tuple<std::vector<Designator *> *, Initializer *>>
+  InitializerList;
+
 #include "expressions.hpp"
 
 struct StructSpecifier;
 struct EnumerationSpecifier;
 
 struct DeclarationSpecifier {
+  /* Data Members */
   enum class SpecType {
     STORAGE_CLASS,
     TYPE_SPECIFIER,
@@ -56,278 +64,168 @@ struct DeclarationSpecifier {
 
     /* Alignment Spec */
     ALIGNAS,
-  };
+  } spec;
 
-  Spec spec;
+  /* Constructors & Destructors */
+  DeclarationSpecifier(Spec spec);
+  virtual ~DeclarationSpecifier();
 
-  SpecType get_spec_group(void) {
-    switch (spec) {
-      case Spec::TYPEDEF:
-      case Spec::EXTERN:
-      case Spec::STATIC:
-      case Spec::THREAD_LOCAL:
-      case Spec::AUTO:
-      case Spec::REGISTER:
-        return SpecType::STORAGE_CLASS;
+  /* Accessors & Mutators */
+  SpecType get_spec_group(void);
 
-      case Spec::VOID:
-      case Spec::CHAR:
-      case Spec::SHORT:
-      case Spec::INT:
-      case Spec::LONG:
-      case Spec::FLOAT:
-      case Spec::DOUBLE:
-      case Spec::SIGNED:
-      case Spec::UNSIGNED:
-      case Spec::BOOL:
-      case Spec::COMPLEX:
-      case Spec::IMAGINARY:
-      case Spec::USER_DEFINED:
-      case Spec::STRUCT:
-      case Spec::ENUM:
-        return SpecType::TYPE_SPECIFIER;
-
-      case Spec::CONST:
-      case Spec::RESTRICT:
-      case Spec::VOLATILE:
-      case Spec::ATOMIC:
-        return SpecType::TYPE_QUALIFIER;
-
-      case Spec::INLINE:
-      case Spec::NORETURN:
-        return SpecType::FUNCTION_SPECIFIER;
-
-      case Spec::ALIGNAS:
-        return SpecType::ALIGNMENT_SPECIFIER;
-    }
-  }
-
-  DeclarationSpecifier(Spec spec) : spec(spec) {}
-
-  virtual ~DeclarationSpecifier() {}
-
+  /* AST Passes */
   virtual void print(void);
 };
 
 struct TypeDefSpecifier : DeclarationSpecifier {
+  /* Data Members */
   std::string type;
 
-  TypeDefSpecifier(std::string type) : DeclarationSpecifier(Spec::USER_DEFINED),
-    type(type) {}
+  /* Constructors & Destructors */
+  TypeDefSpecifier(std::string type);
 
+  /* AST Passes */
   virtual void print(void);
 };
 
 struct Pointer {
+  /* Data Members */
   std::vector<std::vector<DeclarationSpecifier *> *> * qualifiers;
 
-  Pointer(std::vector<std::vector<DeclarationSpecifier *> *> * qualifiers) :
-    qualifiers(qualifiers) {}
+  /* Constructors & Destructors */
+  Pointer(std::vector<std::vector<DeclarationSpecifier *> *> * qualifiers);
+  virtual ~Pointer();
 
-  virtual ~Pointer() {
-    for (auto qual_list : *qualifiers) {
-      for (auto decl_spec : *qual_list) {
-        delete decl_spec;
-      }
-      delete qual_list;
-    }
-    delete qualifiers;
-  }
-
+  /* AST Passes */
   virtual void print(void);
 };
 
 struct PostfixDeclarator {
-  virtual ~PostfixDeclarator() {}
+  /* Data Members */
 
+  /* Constructors & Destructors */
+  virtual ~PostfixDeclarator();
+
+  /* AST Passes */
   virtual void print(void) = 0;
 };
 
 struct ArrayDeclarator : PostfixDeclarator {
+  /* Data Members */
   bool is_static;
   std::vector<DeclarationSpecifier *> * type_qual_list;
   Expression * assignment;
 
+  /* Constructors & Destructors */
   ArrayDeclarator(bool is_static,
-                  std::vector<DeclarationSpecifier *> * type_qual_list,
-                  Expression * assignment) : is_static(is_static),
-    type_qual_list(type_qual_list), assignment(assignment) { }
+    std::vector<DeclarationSpecifier *> * type_qual_list,
+    Expression * assignment);
+  virtual ~ArrayDeclarator();
 
-  virtual ~ArrayDeclarator() {
-    delete assignment;
-
-    if (type_qual_list) {
-      for (auto decl_spec : *type_qual_list) {
-        delete decl_spec;
-      }
-      delete type_qual_list;
-    }
-  }
-
+  /* AST Passes */
   virtual void print(void);
 };
 
 struct IdentifierDeclarator : PostfixDeclarator {
+  /* Data Members */
   std::string name;
 
-  IdentifierDeclarator(std::string name) : name(name) {}
+  /* Constructors & Destructors */
+  IdentifierDeclarator(std::string name);
 
+  /* AST Passes */
   virtual void print(void);
 };
 
 struct Declarator {
+  /* Data Members */
   std::vector<PostfixDeclarator *> * postfix_declarators;
   Pointer * pointer;
   std::string name;
   bool abstract;
   std::uint64_t line;
 
+  /* Constructors & Destructors */
   Declarator(std::vector<PostfixDeclarator *> * postfix_declarators,
-  Pointer * pointer, std::uint64_t line) :
-    postfix_declarators(postfix_declarators), pointer(pointer), line(line) {
+    Pointer * pointer, std::uint64_t line);
+  virtual ~Declarator();
 
-    if (postfix_declarators != NULL) {
-      PostfixDeclarator * decl = postfix_declarators->front();
-      auto id = dynamic_cast<IdentifierDeclarator *>(decl);
-      if (id != NULL) {
-        name = id->name;
-        abstract = false;
-      } else {
-        abstract = true;
-      }
-    } else {
-      abstract = true;
-    }
-  }
-
-  virtual ~Declarator() {
-    delete pointer;
-    if (postfix_declarators) {
-      for (auto pf_decl : *postfix_declarators) {
-        delete pf_decl;
-      }
-    }
-  }
-
+  /* AST Passes */
   virtual void print(void);
 };
 
 struct FunctionPointerDeclarator : PostfixDeclarator {
+  /* Data Members */
   Declarator * declarator;
 
-  FunctionPointerDeclarator(Declarator * declarator) : declarator(declarator) {}
+  /* Constructors & Destructors */
+  FunctionPointerDeclarator(Declarator * declarator);
+  virtual ~FunctionPointerDeclarator();
 
-  virtual ~FunctionPointerDeclarator() {
-    delete declarator;
-  }
-
-  virtual void print(void);
-};
-
-struct TypeName {
-  std::vector<DeclarationSpecifier *> * spec_qual_list;
-  Declarator * abstract_decl;
-
-  TypeName(std::vector<DeclarationSpecifier *> * spec_qual_list,
-    Declarator * abstract_decl) : spec_qual_list(spec_qual_list),
-    abstract_decl(abstract_decl) {}
-
-  virtual ~TypeName() {
-    delete abstract_decl;
-    for (auto decl_spec : *spec_qual_list) {
-      delete decl_spec;
-    }
-  }
-
+  /* AST Passes */
   virtual void print(void);
 };
 
 struct ParameterDeclaration {
+  /* Data Members */
   std::vector<DeclarationSpecifier *> * declaration_specifiers;
   Declarator * declarator;
 
+  /* Constructors & Destructors */
   ParameterDeclaration(
-      std::vector<DeclarationSpecifier *> * declaration_specifiers,
-      Declarator * declarator) :
-    declaration_specifiers(declaration_specifiers), declarator(declarator) {}
+    std::vector<DeclarationSpecifier *> * declaration_specifiers,
+    Declarator * declarator);
+  virtual ~ParameterDeclaration();
 
-  virtual ~ParameterDeclaration() {
-    delete declarator;
-    for (auto decl_spec : *declaration_specifiers) {
-      delete decl_spec;
-    }
-  }
-
+  /* AST Passes */
   virtual void print(void);
 };
 
 struct FunctionParamDeclarator : PostfixDeclarator {
+  /* Data Members */
   std::vector<ParameterDeclaration *> * param_list;
   std::vector<std::string> * id_list;
 
-  FunctionParamDeclarator() :
-    param_list(NULL), id_list(NULL) {}
+  /* Constructors & Destructors */
+  FunctionParamDeclarator();
+  FunctionParamDeclarator(std::vector<ParameterDeclaration *> * param_list);
+  FunctionParamDeclarator(std::vector<std::string> * id_list);
+  virtual ~FunctionParamDeclarator();
 
-  FunctionParamDeclarator(std::vector<ParameterDeclaration *> * param_list) :
-    param_list(param_list), id_list(NULL) {}
-
-  FunctionParamDeclarator(std::vector<std::string> * id_list) :
-    param_list(NULL), id_list(id_list) {}
-
-  virtual ~FunctionParamDeclarator() {
-    if (param_list) {
-      for (auto param_decl : *param_list) {
-        delete param_decl;
-      }
-    }
-
-    delete id_list;
-  }
-
+  /* AST Passes */
   virtual void print(void);
 };
 
 struct StructDeclarator {
+  /* Data Members */
   Declarator * declarator;
   Expression * const_expr;
 
-  StructDeclarator(Declarator * declarator, Expression * const_expr) :
-    declarator(declarator), const_expr(const_expr) {}
+  /* Constructors & Destructors */
+  StructDeclarator(Declarator * declarator, Expression * const_expr);
+  virtual ~StructDeclarator();
 
-  virtual ~StructDeclarator() {
-    delete declarator;
-    delete const_expr;
-  }
-
+  /* AST Passes */
   virtual void print(void);
 };
 
 struct StructDeclaration {
+  /* Data Members */
   std::vector<DeclarationSpecifier *> * spec_qual_list;
   std::vector<StructDeclarator *> * struct_decl_list;
 
-  StructDeclaration(std::vector<DeclarationSpecifier *> * spec_qual_list,
-    std::vector<StructDeclarator *> * struct_decl_list) :
-    spec_qual_list(spec_qual_list), struct_decl_list(struct_decl_list) {}
+  /* Constructors & Destructors */
+  StructDeclaration(
+    std::vector<DeclarationSpecifier *> * spec_qual_list,
+    std::vector<StructDeclarator *> * struct_decl_list);
+  virtual ~StructDeclaration();
 
-  virtual ~StructDeclaration() {
-    for (auto decl_spec : *spec_qual_list) {
-      delete decl_spec;
-    }
-    delete spec_qual_list;
-
-    if (struct_decl_list) {
-      for (auto struct_decl : *struct_decl_list) {
-        delete struct_decl;
-      }
-      delete struct_decl_list;
-    }
-  }
-
+  /* AST Passes */
   virtual void print(void);
 };
 
 struct StructSpecifier : DeclarationSpecifier {
+  /* Data Members */
   enum class Type {
     STRUCT,
     UNION,
@@ -335,86 +233,82 @@ struct StructSpecifier : DeclarationSpecifier {
   std::string * name;
   std::vector<StructDeclaration *> * struct_decl_list;
 
+  /* Constructors & Destructors */
   StructSpecifier(Type type, std::string * name,
-      std::vector<StructDeclaration *> * struct_decl_list) :
-      DeclarationSpecifier(Spec::STRUCT), type(type), name(name),
-      struct_decl_list(struct_decl_list) {}
+      std::vector<StructDeclaration *> * struct_decl_list);
+  virtual ~StructSpecifier();
 
-  virtual ~StructSpecifier() {
-    delete name;
-    if (struct_decl_list) {
-      for (auto struct_decl : *struct_decl_list) {
-        delete struct_decl;
-      }
-      delete struct_decl_list;
-    }
-  }
-
+  /* AST Passes */
   virtual void print(void);
 };
 
 struct Enumerator {
+  /* Data Members */
   std::string enum_const;
   Expression * expr;
 
-  Enumerator(std::string enum_const, Expression * expr) :
-    enum_const(enum_const), expr(expr) {}
+  /* Constructors & Destructors */
+  Enumerator(std::string enum_const, Expression * expr);
+  virtual ~Enumerator();
 
-  virtual ~Enumerator() {
-    delete expr;
-  }
-
+  /* AST Passes */
   virtual void print(void);
 };
 
 struct EnumerationSpecifier : DeclarationSpecifier {
+  /* Data Members */
   std::string * name;
   std::vector<Enumerator *> * enumerators;
 
+  /* Constructors & Destructors */
   EnumerationSpecifier(std::string * name,
-      std::vector<Enumerator *> * enumerators) :
-      DeclarationSpecifier(Spec::ENUM), name(name), enumerators(enumerators) {}
+    std::vector<Enumerator *> * enumerators);
+  virtual ~EnumerationSpecifier();
 
-  virtual ~EnumerationSpecifier() {
-    delete name;
-    if (enumerators) {
-      for(auto enumerator : *enumerators) {
-        delete enumerator;
-      }
-      delete enumerators;
-    }
-  }
-
+  /* AST Passes */
   virtual void print(void);
 };
 
 struct Designator {
-  virtual ~Designator() {}
+  /* Data Members */
+
+  /* Constructors & Destructors */
+  virtual ~Designator();
+
+  /* AST Passes */
   virtual void print(void) = 0;
 };
 
 struct ArrayDesignator : Designator {
+  /* Data Members */
   Expression * expr;
 
-  ArrayDesignator(Expression * expr) : expr(expr) {}
+  /* Constructors & Destructors */
+  ArrayDesignator(Expression * expr);
+  virtual ~ArrayDesignator();
 
-  virtual ~ArrayDesignator() {
-    delete expr;
-  }
-
+  /* AST Passes */
   virtual void print(void);
 };
 
 struct StructDesignator : Designator {
+  /* Data Members */
   std::string name;
 
-  StructDesignator(std::string name) : name(name) {}
+  /* Constructors & Destructors */
+  StructDesignator(std::string name);
 
+  /* AST Passes */
   virtual void print(void);
 };
 
 struct Initializer {
-  virtual ~Initializer() {}
+  /* Data Members */
+
+  /* Constructors & Destructors */
+  virtual ~Initializer();
+
+  /* AST Passes */
   virtual void print(void) = 0;
 };
 
@@ -424,51 +318,58 @@ typedef std::vector<std::tuple<std::vector<Designator *> *, Initializer *>>
 void print_initializer_list(InitializerList * initializer_list);
 
 struct NestedInitializer : Initializer {
+  /* Data Members */
   InitializerList * initializer_list;
 
-  NestedInitializer(InitializerList * initializer_list):
-    initializer_list(initializer_list) {}
+  /* Constructors & Destructors */
+  NestedInitializer(InitializerList * initializer_list);
+  virtual ~NestedInitializer();
 
-  virtual ~NestedInitializer() {
-    for (auto [designators, initializer] : *initializer_list) {
-      delete initializer;
-      if (designators) {
-        for (auto designator : *designators) {
-          delete designator;
-        }
-      }
-    }
-  }
-
+  /* AST Passes */
   virtual void print(void);
 };
 
 struct AssignmentInitializer : Initializer {
+  /* Data Members */
   Expression * expr;
 
-  AssignmentInitializer(Expression * expr) : expr(expr) {}
+  /* Constructors & Destructors */
+  AssignmentInitializer(Expression * expr);
+  virtual ~AssignmentInitializer();
 
-  virtual ~AssignmentInitializer() {
-    delete expr;
-  }
-
+  /* AST Passes */
   virtual void print(void);
 };
 
 struct InitDeclarator {
+  /* Data Members */
   Declarator * declarator;
   Initializer * initializer;
   bool assignment;
 
-  InitDeclarator(Declarator * declarator, Initializer * initializer, bool assignment) :
-    declarator(declarator), initializer(initializer), assignment(assignment) {}
+  /* Constructors & Destructors */
+  InitDeclarator(Declarator * declarator, Initializer * initializer,
+    bool assignment);
+  virtual ~InitDeclarator();
 
-  virtual ~InitDeclarator() {
-    delete declarator;
-    delete initializer;
-  }
+  /* Accessors & Mutators */
+  bool has_assignment();
 
-  bool has_assignment() { return assignment; }
+  /* AST Passes */
+  virtual void print(void);
+};
+
+struct TypeName {
+  /* Data Members */
+  std::vector<DeclarationSpecifier *> * spec_qual_list;
+  Declarator * abstract_decl;
+
+  /* Constructors & Destructors */
+  TypeName(std::vector<DeclarationSpecifier *> * spec_qual_list,
+    Declarator * abstract_decl);
+  virtual ~TypeName();
+
+  /* AST Passes */
   virtual void print(void);
 };
 

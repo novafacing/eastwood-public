@@ -14,29 +14,18 @@ struct TranslationUnit {
   /*
    * This is a list of declarations and non_code blocks, which make up the file
    */
+  /* Data Members */
   std::vector<ExternalDeclaration *> decls;
   std::vector<NonCode *> non_codes;
 
-  TranslationUnit* add_declaration(ExternalDeclaration * decl) {
-    decls.push_back(decl);
-    return this;
-  }
+  /* Constructors & Destructors */
+  virtual ~TranslationUnit();
 
-  TranslationUnit * add_non_code(NonCode * non_code) {
-    non_codes.push_back(non_code);
-    return this;
-  }
+  /* Accessors & Mutators */
+  TranslationUnit* add_declaration(ExternalDeclaration * decl);
+  TranslationUnit * add_non_code(NonCode * non_code);
 
-  virtual ~TranslationUnit() {
-    for (auto decl : decls) {
-      delete decl;
-    }
-
-    for (auto nc : non_codes) {
-      delete nc;
-    }
-  }
-
+  /* AST Passes */
   virtual void print(void);
   virtual void check_indents(int, int);
 };

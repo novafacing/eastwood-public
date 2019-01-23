@@ -23,198 +23,200 @@ struct Statement {
 };
 
 struct Statement_ {
-  virtual ~Statement_() {}
+  /* Data Members */
+
+  /* Constructors & Destructors */
+  virtual ~Statement_();
+
+  /* AST Passes */
   virtual void print(void) = 0;
-  virtual void check_indents([[maybe_unused]] int current_level, [[maybe_unused]] int increase) {
-    return;
-  }
+  virtual void check_indents([[maybe_unused]] int current_level,
+    [[maybe_unused]] int increase);
 };
 
 struct ExpressionStatement : Statement_ {
+  /* Data Members */
   Expression * expr;
 
-  ExpressionStatement(Expression * expr) : expr(expr) {}
+  /* Constructors & Destructors */
+  ExpressionStatement(Expression * expr);
+  virtual ~ExpressionStatement();
 
-  virtual ~ExpressionStatement() {
-    delete expr;
-  }
-
+  /* AST Passes */
   virtual void print(void);
 };
 
 struct LabeledStatement : Statement_ {
+  /* Data Members */
   Statement_ * nested_stmt;
 
-  LabeledStatement(Statement_ * stmt) : nested_stmt(stmt) {}
+  /* Constructors & Destructors */
+  LabeledStatement(Statement_ * stmt);
+  virtual ~LabeledStatement();
 
-  virtual ~LabeledStatement() {
-    delete nested_stmt;
-  }
+  /* AST Passes */
 };
 
 struct GotoLabelStatement : LabeledStatement {
+  /* Data Members */
   std::string id;
 
-  GotoLabelStatement(std::string id, Statement_ * stmt) :
-    LabeledStatement(stmt), id(id) {}
+  /* Constructors & Destructors */
+  GotoLabelStatement(std::string id, Statement_ * stmt);
 
+  /* AST Passes */
   virtual void print(void);
 };
 
 struct CaseLabelStatement : LabeledStatement {
+  /* Data Members */
   Expression * expr;
 
-  CaseLabelStatement(Expression * expr, Statement_ * stmt) :
-    LabeledStatement(stmt), expr(expr) {}
+  /* Constructors & Destructors */
+  CaseLabelStatement(Expression * expr, Statement_ * stmt);
+  virtual ~CaseLabelStatement();
 
-  virtual ~CaseLabelStatement() {
-    delete expr;
-  }
-
+  /* AST Passes */
   virtual void print(void);
 };
 
 struct DefaultLabelStatement : LabeledStatement {
-  DefaultLabelStatement(Statement_ * stmt) : LabeledStatement(stmt) {}
+  /* Data Members */
 
+  /* Constructors & Destructors */
+  DefaultLabelStatement(Statement_ * stmt);
+
+  /* AST Passes */
   virtual void print(void);
 };
 
 struct GotoStatement : Statement_ {
+  /* Data Members */
   std::string id;
 
-  GotoStatement(std::string id) : id(id) {}
+  /* Constructors & Destructors */
+  GotoStatement(std::string id);
 
+  /* AST Passes */
   virtual void print(void);
 };
 
 struct JumpStatement : Statement_ {
+  /* Data Members */
   enum class Type {
     BREAK,
     CONTINUE,
   } type;
 
-  JumpStatement(Type type) : type(type) {}
+  /* Constructors & Destructors */
+  JumpStatement(Type type);
 
+  /* AST Passes */
   virtual void print(void);
 };
 
 struct ReturnStatement : Statement_ {
+  /* Data Members */
   Expression * expr;
 
-  ReturnStatement(Expression * expr) : expr(expr) {}
+  /* Constructors & Destructors */
+  ReturnStatement(Expression * expr);
+  virtual ~ReturnStatement();
 
-  virtual ~ReturnStatement() {
-    delete expr;
-  }
-
+  /* AST Passes */
   virtual void print(void);
 };
 
 struct SelectionStatement : Statement_ {
+  /* Data Members */
   Expression * condition;
 
-  SelectionStatement(Expression * condition) : condition(condition) {}
+  /* Constructors & Destructors */
+  SelectionStatement(Expression * condition);
+  virtual ~SelectionStatement();
 
-  virtual ~SelectionStatement() {
-    delete condition;
-  }
+  /* AST Passes */
 };
 
 struct IfStatement : SelectionStatement {
+  /* Data Members */
   Statement_ * left;
   Statement_ * right;
 
-  IfStatement(Expression * condition, Statement_ * left, Statement_ * right) :
-    SelectionStatement(condition), left(left), right(right) {}
+  /* Constructors & Destructors */
+  IfStatement(Expression * condition, Statement_ * left, Statement_ * right);
+  virtual ~IfStatement();
 
-  virtual ~IfStatement() {
-    delete left;
-    delete right;
-  }
-
+  /* AST Passes */
   virtual void print(void);
   virtual void check_indents(int, int);
 };
 
 struct CaseStatement : SelectionStatement {
+  /* Data Members */
   Statement_ * body;
 
-  CaseStatement(Expression * condition,  Statement_ * body) :
-    SelectionStatement(condition), body(body) {}
+  /* Constructors & Destructors */
+  CaseStatement(Expression * condition,  Statement_ * body);
+  virtual ~CaseStatement();
 
-  virtual ~CaseStatement() {
-    delete body;
-  }
-
+  /* AST Passes */
   virtual void print(void);
 };
 
 struct IterationStatement : Statement_ {
+  /* Data Members */
   Expression * condition;
   Statement_ * body;
 
-  IterationStatement(Expression * condition, Statement_ * body) :
-    condition(condition), body(body) {}
+  /* Constructors & Destructors */
+  IterationStatement(Expression * condition, Statement_ * body);
+  virtual ~IterationStatement();
 
-  virtual ~IterationStatement() {
-    delete condition;
-    delete body;
-  }
+  /* AST Passes */
 };
 
 struct WhileStatement : IterationStatement {
+  /* Data Members */
   enum class Type {
     DO_WHILE,
     WHILE,
   } type;
 
-  WhileStatement(Expression * condition, Statement_ * body, Type type) :
-    IterationStatement(condition, body), type(type) {}
+  /* Constructors & Destructors */
+  WhileStatement(Expression * condition, Statement_ * body, Type type);
 
+  /* AST Passes */
   virtual void print(void);
   virtual void check_indents(int, int);
 };
 
 struct ForStatement : IterationStatement {
+  /* Data Members */
   Statement_ * initialization;
   Expression * increment;
 
+  /* Constructors & Destructors */
   ForStatement(Statement_ * initialization, Expression * condition,
-    Expression * increment, Statement_ * body) :
-    IterationStatement(condition, body), initialization(initialization),
-    increment(increment) {}
+    Expression * increment, Statement_ * body);
+  virtual ~ForStatement();
 
-  virtual ~ForStatement() {
-    delete initialization;
-    delete increment;
-  }
-
+  /* AST Passes */
   virtual void print(void);
   virtual void check_indents(int, int);
 };
 
 struct CompoundStatement : Statement_ {
+  /* Data Members */
   std::vector<Statement_ *> *statements;
   std::vector<NonCode *> *non_codes;
 
-  CompoundStatement(std::tuple<std::vector<Statement_ *> *, std::vector<NonCode *> *> *vecs) {
-    this->statements = std::get<0>(*vecs);
-    this->non_codes = std::get<1>(*vecs);
-  }
+  /* Constructors & Destructors */
+  CompoundStatement(std::tuple<std::vector<Statement_ *> *,
+    std::vector<NonCode *> *> *vecs);
+  virtual ~CompoundStatement();
 
-  virtual ~CompoundStatement() {
-    for (auto stmt : *statements) {
-      delete stmt;
-    }
-    delete statements;
-
-    for (auto nc : *non_codes) {
-      delete nc;
-    }
-    delete non_codes;
-  }
-
+  /* AST Passes */
   virtual void print(void);
   virtual void check_indents(int, int);
 };

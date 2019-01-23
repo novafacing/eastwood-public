@@ -6,9 +6,6 @@
 
 namespace fs = std::experimental::filesystem;
 
-/*
- * Preprocessor Directive Nodes
- */
 struct Include {
   bool local;
   fs::path file;

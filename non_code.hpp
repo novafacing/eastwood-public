@@ -27,69 +27,12 @@ struct NonCode {
   bool contains_newlines = false;
   bool contains_comments = false;
 
-  inline void add(bool is_space) {
-    if (is_space) {
-      contains_spaces = true;
-    } else {
-      contains_tabs = true;
-    }
-    level++;
-  }
-
-  inline void add(Type nc_type, std::uint64_t line, std::string comment = "") {
-    if (start_line == -1) {
-      start_line = line;
-    } else {
-      end_line = line;
-    }
-
-    non_code_list.push_back(nc_type);
-    switch (nc_type) {
-      case Type::SPACE:
-        contains_spaces = true;
-        level++;
-        break;
-      case Type::TAB:
-        contains_tabs = true;
-        break;
-      case Type::NEWLINE:
-        contains_newlines = true;
-        break;
-      case Type::ML_COMMENT:
-        comment = "/*" + comment;
-        [[fallthrough]];
-      case Type::SL_COMMENT:
-        contains_comments = true;
-        comments.push_back(comment);
-        break;
-    }
-  }
-
-  inline bool single_space(void) {
-    return 1 == level && !contains_tabs &&
-      !contains_newlines && !contains_comments;
-  }
-
-  inline bool empty_line(void) {
-    return !contains_tabs && !contains_spaces && !contains_comments &&
-      non_code_list.size() == 2;
-  }
-
-  inline bool padded_both(void) {
-    return non_code_list.size() == 5 &&
-      non_code_list[0] == Type::NEWLINE &&
-      non_code_list[1] == Type::NEWLINE &&
-      non_code_list[2] == Type::ML_COMMENT &&
-      non_code_list[3] == Type::NEWLINE &&
-      non_code_list[4] == Type::NEWLINE;
-  }
-
-  inline bool padded_below(void) {
-    return non_code_list.size() == 3 &&
-      non_code_list[0] == Type::ML_COMMENT &&
-      non_code_list[1] == Type::NEWLINE &&
-      non_code_list[2] == Type::NEWLINE;
-  }
+  void add(bool is_space);
+  void add(Type nc_type, std::uint64_t line, std::string comment = "");
+  bool single_space(void);
+  bool empty_line(void);
+  bool padded_both(void);
+  bool padded_below(void);
 };
 
 #endif // NON_CODE_HPP
