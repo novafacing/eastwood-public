@@ -78,7 +78,7 @@ void TranslationUnit::check_indents(int current_level, int increase) {
 
 void CompoundStatement::check_indents(int current_level, int increase) {
   for (auto& stat : *(statements)) {
-    stat->check_indents(current_level, increase);
+    stat->check_indents(current_level + increase, increase);
   }
 
   for (auto it = non_codes->begin(); it != non_codes->end() - 1; it++) {
@@ -135,16 +135,16 @@ void CaseStatement::check_indents(int current_level, int increase) {
 }
 
 void WhileStatement::check_indents(int current_level, int increase) {
-  check_iteration_statement(last_noncode, body, current_level + increase, increase);
+  check_iteration_statement(last_noncode, body, current_level, increase);
 }
 
 void IfStatement::check_indents(int current_level, int increase) {
-  check_iteration_statement(last_noncode, left, current_level + increase, increase);
-  check_iteration_statement(last_noncode, right, current_level + increase, increase);
+  check_iteration_statement(last_noncode, left, current_level, increase);
+  check_iteration_statement(last_noncode, right, current_level, increase);
 }
 
 void ForStatement::check_indents(int current_level, int increase) {
-  check_iteration_statement(last_noncode, body, current_level + increase, increase);
+  check_iteration_statement(last_noncode, body, current_level, increase);
 }
 
 void CaseLabelStatement::check_indents(int current_level,
