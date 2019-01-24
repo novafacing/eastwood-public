@@ -1,40 +1,38 @@
+#include "linter.hpp"
+
+/* C++ System */
 #include <algorithm>
+#include <cctype>
 #include <cstdio>
-#include <vector>
-#include <string>
-#include <optional>
-#include <regex>
 #include <experimental/filesystem>
 #include <fstream>
-#include <cctype>
 #include <functional>
+#include <optional>
+#include <regex>
+#include <string>
 #include <variant>
+#include <vector>
+
+/* Third Party */
 #include <tclap/CmdLine.h>
 
+/* C System */
 #include <unistd.h>
 
+/* Project */
 #include "error.hpp"
 #include "nodes.hpp"
 
-#include "linter.hpp"
-
 namespace fs = std::experimental::filesystem;
-
-int yyparse(void);
-int get_typeparse(void);
-
-extern int yydebug;
-extern FILE *yyin;
-extern FILE *get_typein;
 
 enum class FileType {
   C_SOURCE,
   C_HEADER,
 };
 
+/* Global Variables */
 fs::path file_to_check;
 FileType linted_file_type;
-
 std::vector<Error> error_list;
 std::vector<Include> include_list;
 std::vector<Define> define_list;
@@ -44,19 +42,37 @@ std::vector<std::string> comment_list;
 TranslationUnit * tu;
 std::set<std::string> defined_types;
 
-// CLI Args
+/* CLI Args */
 TCLAP::CmdLine cmd("Eastwood, a C lint tool", ' ', "alpha.0");
-TCLAP::SwitchArg debug_switch("d", "debug", "Print flex/bison debug information", cmd, false);
-TCLAP::SwitchArg variable_switch("v", "variables", "Print all variables", cmd, false);
-TCLAP::SwitchArg function_length("l", "function_length", "Warn for functions that exceed max function length", cmd, false);
-TCLAP::SwitchArg function_header("c", "function_header", "Print function header for each function (will not print if Rule 7 already fails)", cmd, false);
-TCLAP::SwitchArg same_line_comment("s", "same_line_comment", "Warn for comments that are beside code", cmd, false);
-TCLAP::SwitchArg print_comments("p", "print_comments", "Printf comments which aren't function headers or footers (unless there were malformed function headers or footers in which case those are printed as well)", cmd, false);
-TCLAP::SwitchArg dump_code("", "dump", "Dump the code from the AST", cmd, false);
-TCLAP::SwitchArg dump_types("", "types", "Dump the types from the parser's first pass", cmd, false);
-TCLAP::SwitchArg dump_score("", "score", "Print the score deduction calculated from the number of unique errors", cmd, false);
-TCLAP::UnlabeledMultiArg<std::string> file_args("files", "The names of all files to be linted", true, "files to lint", false);
-
+TCLAP::SwitchArg debug_switch(
+    "d", "debug", "Print flex/bison debug information", cmd, false);
+TCLAP::SwitchArg variable_switch(
+    "v", "variables", "Print all variables", cmd, false);
+TCLAP::SwitchArg function_length(
+    "l", "function_length",
+    "Warn for functions that exceed max function length", cmd, false);
+TCLAP::SwitchArg function_header(
+    "c", "function_header",
+    "Print function header for each function "
+    "(will not print if Rule 7 already fails)", cmd, false);
+TCLAP::SwitchArg same_line_comment(
+    "s", "same_line_comment", "Warn for comments that are beside code",
+    cmd, false);
+TCLAP::SwitchArg print_comments(
+    "p", "print_comments", "Printf comments which aren't function headers or "
+    "footers (unless there were malformed function headers or footers in which "
+    "case those are printed as well)", cmd, false);
+TCLAP::SwitchArg dump_code(
+    "", "dump", "Dump the code from the AST", cmd, false);
+TCLAP::SwitchArg dump_types(
+    "", "types", "Dump the types from the parser's first pass", cmd, false);
+TCLAP::SwitchArg dump_score(
+    "", "score",
+    "Print the score deduction calculated from the number of unique errors",
+    cmd, false);
+TCLAP::UnlabeledMultiArg<std::string> file_args(
+    "files", "The names of all files to be linted", true, "files to lint",
+    false);
 
 std::vector<Error> check_variable(Declarator * decl) {
   std::regex local_regex{R"([a-z][a-z_]*)"};
@@ -96,23 +112,27 @@ std::vector<Error> check_global_variable(Declarator * decl) {
 
 void check_internal_spacing(NonCode * indent, std::uint64_t line) {
   if (!indent->single_space()) {
-    error_list.emplace_back(Rule::R_3_C, "Space required after internal commas", line);
+    error_list.emplace_back(Rule::R_3_C,
+      "Space required after internal commas", line);
   }
 }
 
 void check_operation_spacing(NonCode * indent, std::uint64_t line) {
   if (!indent->single_space()) {
-    error_list.emplace_back(Rule::R_3_B, "Space requred around operators", line);
+    error_list.emplace_back(Rule::R_3_B,
+      "Space requred around operators", line);
   }
 }
 
 void check_control_flow_spacing(NonCode * indent, std::uint64_t line) {
   if (!indent->single_space()) {
-    error_list.emplace_back(Rule::R_3_A, "Space required between structure control and flow commands", line);
+    error_list.emplace_back(Rule::R_3_A,
+      "Space required between structure control and flow commands", line);
   }
 }
 
-void check_space_arithmetic(NonCode * left, NonCode * right, std::uint64_t line) {
+void check_space_arithmetic(NonCode * left, NonCode * right,
+  std::uint64_t line) {
   check_operation_spacing(left, line);
   check_operation_spacing(right, line);
   delete left;
@@ -132,23 +152,32 @@ bool is_paren_or_primary_or_neg(Expression * expr) {
   }
 }
 
-void check_sub_expr_parens(Expression * left, Expression * right, std::size_t line) {
-  if (!is_paren_or_primary_or_neg(left) || !is_paren_or_primary_or_neg(right)) {
-    error_list.emplace_back(Rule::R_6, "Subexpressions must be placed in parens", line);
+void check_sub_expr_parens(Expression * left,
+  Expression * right, std::size_t line) {
+  if (!is_paren_or_primary_or_neg(left) ||
+      !is_paren_or_primary_or_neg(right)) {
+    error_list.emplace_back(Rule::R_6,
+      "Subexpressions must be placed in parens", line);
   }
 }
 
 void check_headers(void) {
   std::string impl_header = file_to_check.stem().string() + ".h";
 
-  // Check that the header being implemented is the first file included if it exists
+  /*
+   * Check that the header being implemented is the first 
+   * file included if it exists
+   */
   if (linted_file_type == FileType::C_SOURCE) {
-    auto it = std::find_if(include_list.begin(), include_list.end(), [&](auto& x) {return x.file == impl_header;});
+    auto it = std::find_if(include_list.begin(), include_list.end(),
+      [&](auto& x) {return x.file == impl_header;});
 
     if (it != include_list.begin() && it != include_list.end()) {
-      error_list.emplace_back(Rule::R_8_E, "The header being implemented must be listed first", it->line);
+      error_list.emplace_back(Rule::R_8_E,
+        "The header being implemented must be listed first", it->line);
     } else if (it == include_list.end()) {
-      error_list.emplace_back(Rule::R_8_A, "Missing header file for current source file", 0);
+      error_list.emplace_back(Rule::R_8_A,
+        "Missing header file for current source file", 0);
     }
   }
 
@@ -156,10 +185,14 @@ void check_headers(void) {
   for (auto& incl : include_list) {
     if (incl.local) {
       if (!fs::exists(incl.file)) {
-        if(incl.file == fs::path(impl_header)) {
-          error_list.emplace_back(Rule::R_8_A, "The .c file you are implementing should have an associated .h file", incl.line);
+        if (incl.file == fs::path(impl_header)) {
+          error_list.emplace_back(Rule::R_8_A,
+            "The .c file you are implementing should have an associated "
+            ".h file", incl.line);
         } else {
-          error_list.emplace_back(Rule::R_8_G, "Locally included file not found in the project directory", incl.line);
+          error_list.emplace_back(Rule::R_8_G,
+            "Locally included file not found in the project directory",
+            incl.line);
         }
       }
     }
@@ -169,7 +202,9 @@ void check_headers(void) {
   // in the include (if there is a ../ then there is a ./ so only check ./
   for (auto& incl : include_list) {
     if (incl.file.native().find("./") != std::string::npos) {
-      error_list.emplace_back(Rule::R_8_D, "There should be no unix path shortcuts in include statements.", incl.line);
+      error_list.emplace_back(Rule::R_8_D,
+        "There should be no unix path shortcuts in include statements.",
+        incl.line);
     }
   }
 
@@ -192,7 +227,9 @@ void check_headers(void) {
 
   for (; it != include_list.end(); it++) {
     if (!it->local) {
-      error_list.emplace_back(Rule::R_8_E, "All non-local includes should appear before any local includes", it->line);
+      error_list.emplace_back(Rule::R_8_E,
+        "All non-local includes should appear before any local includes",
+        it->line);
     }
   }
 }
@@ -212,29 +249,30 @@ void check_pre_function_comment(NonCode * non_code) {
 
       if (non_code->non_code_list.size() < 5) {
         error_list.emplace_back(Rule::R_5_E,
-              "Function header comment doesn't have proper blank lines surrounding it", 1);
- 
+          "Function header comment doesn't have proper blank lines "
+          "surrounding it", 1);
       } else {
         std::vector<NonCode::Type> correct_order = {NonCode::Type::NEWLINE,
                                                     NonCode::Type::NEWLINE,
                                                     NonCode::Type::ML_COMMENT,
                                                     NonCode::Type::NEWLINE,
-                                                    NonCode::Type::NEWLINE,};
+                                                    NonCode::Type::NEWLINE, };
         auto it = non_code->non_code_list.rbegin();
         for (int i = 0; i < 5; it++, i++) {
           if (*it != correct_order[i]) {
             error_list.emplace_back(Rule::R_5_E,
-              "Function header comment doesn't have proper blank lines surrounding it", 1);
+              "Function header comment doesn't have proper blank lines "
+              "surrounding it", 1);
           }
         }
       }
 
-      for (auto it = non_code->non_code_list.rbegin(); it < non_code->non_code_list.rend() - 1; it++) {
+      for (auto it = non_code->non_code_list.rbegin();
+        it < non_code->non_code_list.rend() - 1; it++) {
         if (*it == NonCode::Type::ML_COMMENT) {
           if (*(it + 1) != NonCode::Type::NEWLINE) {
             error_list.emplace_back(Rule::R_7,
               "Function header comment malformed", 1);
-
           }
 
           break;
@@ -258,7 +296,8 @@ void check_post_function_comment(NonCode * non_code, std::string name) {
       // after the function and check it against the regex
       // and additionaly check that the name matches properly
       if (!std::regex_match(non_code->comments.front(), results, post_regex) ||
-          results[1] != name || non_code->non_code_list[0] != NonCode::Type::SPACE ||
+          results[1] != name ||
+          non_code->non_code_list[0] != NonCode::Type::SPACE ||
           non_code->non_code_list[1] != NonCode::Type::ML_COMMENT) {
         error_list.emplace_back(Rule::R_5_D,
           "Function footer comment malformed", 1);
@@ -276,7 +315,8 @@ void check_function_comments(void) {
   for (std::size_t i = 0; i < decls.size(); i++) {
     if (dynamic_cast<FunctionDefinition *>(decls[i]) != NULL) {
       check_pre_function_comment(non_codes[i]);
-      check_post_function_comment(non_codes[i+1], dynamic_cast<FunctionDefinition *>(decls[i])->decl->name);
+      check_post_function_comment(non_codes[i+1],
+        dynamic_cast<FunctionDefinition *>(decls[i])->decl->name);
     }
   }
 }
@@ -288,7 +328,8 @@ void check_header_guard(void) {
 
   std::string header_name = file_to_check;
   fs::path abs_path = fs::absolute(fs::path(header_name));
-  std::string command = "gcc -o /dev/null -c " + abs_path.native() + " > /dev/null 2>&1";
+  std::string command = "gcc -o /dev/null -c " + abs_path.native() +
+    " > /dev/null 2>&1";
   int status = std::system(command.c_str());
   if (WEXITSTATUS(status) == EXIT_FAILURE) {
     error_list.emplace_back(Rule::R_8_B, "Every .h must compile on its own");
@@ -310,7 +351,8 @@ void check_header_guard(void) {
   if (it == define_list.end()) {
     error_list.emplace_back(Rule::R_8_C, "Include guard #ifndef missing", 0);
   } else if (it->line != 0) {
-    error_list.emplace_back(Rule::R_8_C, "#ifndef line should be the first line in the file", it->line);
+    error_list.emplace_back(Rule::R_8_C,
+      "#ifndef line should be the first line in the file", it->line);
   }
 
   // Check that there is an
@@ -324,7 +366,8 @@ void check_header_guard(void) {
   if (it == define_list.end()) {
     error_list.emplace_back(Rule::R_8_C, "Include guard #define missing", 0);
   } else if (it->line != 1) {
-    error_list.emplace_back(Rule::R_8_C, "#define line should be the second line in the file", it->line);
+    error_list.emplace_back(Rule::R_8_C,
+      "#define line should be the second line in the file", it->line);
   }
 
   // Check that there is an
@@ -333,7 +376,8 @@ void check_header_guard(void) {
   //
   // line at the end of the file
   if (define_list.empty() || define_list.back().type != DefineType::ENDIF) {
-    error_list.emplace_back(Rule::R_8_C, "Header file should end with #endif closing out the header guard", 0);
+    error_list.emplace_back(Rule::R_8_C,
+      "Header file should end with #endif closing out the header guard", 0);
   }
 }
 
@@ -377,16 +421,19 @@ void check_for_tabs(std::vector<std::string> file_lines) {
   int lineno = 0;
   for (auto& line : file_lines) {
     if (line.back() == ' ' || line.back() == '\t') {
-      error_list.emplace_back(Rule::R_3_E, "Trailing whitespace is not allowed", lineno);
+      error_list.emplace_back(Rule::R_3_E,
+        "Trailing whitespace is not allowed", lineno);
     }
 
     if (line.length() > 80) {
-      error_list.emplace_back(Rule::R_2_A, "Line length should be less than or equal to 80 characters.", lineno);
+      error_list.emplace_back(Rule::R_2_A,
+        "Line length should be less than or equal to 80 characters.", lineno);
     }
 
     for (char& c : line) {
       if (c == '\t') {
-        error_list.emplace_back(Rule::R_11_A, "Tabs should not be used", lineno);
+        error_list.emplace_back(Rule::R_11_A,
+          "Tabs should not be used", lineno);
         break;
       }
     }
@@ -404,10 +451,13 @@ void dump_variable_names() {
 }
 
 void check_function_length(int first_lineno, int last_lineno) {
-  // TODO add config for JSON to set maxlen
+  // TODO(brian) add config for JSON to set maxlen
   int maxlen = 50;
-  if (function_length.getValue() && std::abs(last_lineno - first_lineno) > maxlen) {
-    error_list.emplace_back(Rule::R_2_B, "Function length should not exceed " + std::to_string(maxlen) + ".", first_lineno); // TODO Make this a warning
+  if (function_length.getValue() &&
+      std::abs(last_lineno - first_lineno) > maxlen) {
+    error_list.emplace_back(Rule::R_2_B,
+      "Function length should not exceed " + std::to_string(maxlen) +
+      ".", first_lineno);  // TODO(brian) Make this a warning
   }
 }
 
@@ -428,7 +478,8 @@ void print_function_headers() {
     for (std::size_t i = 0; i < decls.size(); i++) {
       if (dynamic_cast<FunctionDefinition *>(decls[i]) != NULL &&
           (non_codes[i])->contains_comments) {
-        std::cout << "Function header for " << dynamic_cast<FunctionDefinition *>(decls[i])->decl->name << std::endl;
+        std::cout << "Function header for " <<
+          dynamic_cast<FunctionDefinition *>(decls[i])->decl->name << std::endl;
         std::cout << (non_codes[i])->comments.back() << std::endl << std::endl;
       }
     }
@@ -437,7 +488,8 @@ void print_function_headers() {
 
 void check_do_while(NonCode *indent, int lineno) {
   if (indent->contains_newlines) {
-    error_list.emplace_back(Rule::R_4_C, "While in Do While must be on same line as closing brace.", lineno);
+    error_list.emplace_back(Rule::R_4_C,
+      "While in Do While must be on same line as closing brace.", lineno);
   }
 }
 
@@ -445,12 +497,15 @@ void check_comment_besides_code(NonCode *comment, int lineno) {
   if (same_line_comment.getValue() == false) {
     return;
   }
-  
-  for (auto it = comment->non_code_list.begin(); it != comment->non_code_list.end(); it++) {
+
+  for (auto it = comment->non_code_list.begin();
+    it != comment->non_code_list.end(); it++) {
     if (*it == NonCode::Type::NEWLINE) {
       return;
-    } else if (*it == NonCode::Type::ML_COMMENT || *it == NonCode::Type::SL_COMMENT) {
-      error_list.emplace_back(Rule::R_5_B, "In general comments should be above code, not besides it", lineno);
+    } else if (*it == NonCode::Type::ML_COMMENT ||
+        *it == NonCode::Type::SL_COMMENT) {
+      error_list.emplace_back(Rule::R_5_B,
+        "In general comments should be above code, not besides it", lineno);
     }
   }
 }
@@ -477,17 +532,20 @@ void print_normal_comments() {
       if (dynamic_cast<FunctionDefinition *>(decls[i]) != NULL) {
         if (delete_above) {
           std::string to_delete = non_codes[i]->comments.back();
-          to_delete = to_delete.substr(2, non_codes[i]->comments.back().length());
+          to_delete =
+            to_delete.substr(2, non_codes[i]->comments.back().length());
 
-          auto it = std::find(comment_list.begin(), comment_list.end(), to_delete);
+          auto it =
+            std::find(comment_list.begin(), comment_list.end(), to_delete);
           comment_list.erase(it);
         }
-        
+
         if (delete_below) {
           std::string to_delete = non_codes[i+1]->comments[0];
           to_delete = to_delete.substr(2, non_codes[i+1]->comments[0].length());
 
-          auto it = std::find(comment_list.begin(), comment_list.end(), to_delete);
+          auto it =
+            std::find(comment_list.begin(), comment_list.end(), to_delete);
           comment_list.erase(it);
         }
       }
@@ -543,7 +601,7 @@ std::vector<std::string> check_for_errors(std::string filepath) {
 
   std::vector<std::string> file_lines;
   std::string line;
-  for(std::fstream fin(file_to_check); std::getline(fin, line);) {
+  for (std::fstream fin(file_to_check); std::getline(fin, line);) {
     file_lines.push_back(line);
   }
   yyin = fopen(file_to_check.c_str(), "r+");
@@ -572,7 +630,7 @@ int calculate_score(int deduction, int limit) {
     }
   }
 
-  return std::min(limit, (int)broken_rules.size() * deduction);
+  return std::min(limit, static_cast<int>(broken_rules.size() * deduction));
 }
 
 #ifndef TESTING
