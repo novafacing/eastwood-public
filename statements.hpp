@@ -221,6 +221,7 @@ struct CompoundStatement : Statement_ {
   /* AST Passes */
   virtual void print(void);
   virtual void check_indents(int, int);
+  virtual void case_check_indents(int, int);
 };
 
 #endif // STATEMENTS_HPP
