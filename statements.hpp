@@ -142,9 +142,10 @@ struct IfStatement : SelectionStatement {
   /* Data Members */
   Statement_ * left;
   Statement_ * right;
+  NonCode * last_noncode;
 
   /* Constructors & Destructors */
-  IfStatement(Expression * condition, Statement_ * left, Statement_ * right);
+  IfStatement(Expression * condition, Statement_ * left, Statement_ * right, NonCode * last_noncode);
   virtual ~IfStatement();
 
   /* AST Passes */
@@ -168,9 +169,10 @@ struct IterationStatement : Statement_ {
   /* Data Members */
   Expression * condition;
   Statement_ * body;
+  NonCode * last_noncode;
 
   /* Constructors & Destructors */
-  IterationStatement(Expression * condition, Statement_ * body);
+  IterationStatement(Expression * condition, Statement_ * body, NonCode * last_noncode);
   virtual ~IterationStatement();
 
   /* AST Passes */
@@ -184,7 +186,7 @@ struct WhileStatement : IterationStatement {
   } type;
 
   /* Constructors & Destructors */
-  WhileStatement(Expression * condition, Statement_ * body, Type type);
+  WhileStatement(Expression * condition, Statement_ * body, Type type, NonCode * last_noncode);
 
   /* AST Passes */
   virtual void print(void);
@@ -198,7 +200,7 @@ struct ForStatement : IterationStatement {
 
   /* Constructors & Destructors */
   ForStatement(Statement_ * initialization, Expression * condition,
-    Expression * increment, Statement_ * body);
+    Expression * increment, Statement_ * body, NonCode * last_noncode);
   virtual ~ForStatement();
 
   /* AST Passes */

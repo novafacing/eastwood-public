@@ -95,8 +95,8 @@ SelectionStatement::~SelectionStatement() {}
  **************************************
  */
 IfStatement::IfStatement(Expression * condition, Statement_ * left,
-  Statement_ * right) :
-  SelectionStatement(condition), left(left), right(right) {}
+  Statement_ * right, NonCode * last_noncode) :
+  SelectionStatement(condition), left(left), right(right), last_noncode(last_noncode) {}
 
 IfStatement::~IfStatement() {
   delete left;
@@ -119,8 +119,8 @@ CaseStatement::~CaseStatement() {
  **************************************
  */
 IterationStatement::IterationStatement(Expression * condition,
-  Statement_ * body) :
-  condition(condition), body(body) {}
+  Statement_ * body, NonCode * last_noncode) :
+  condition(condition), body(body), last_noncode(last_noncode) {}
 
 IterationStatement::~IterationStatement() {
   delete condition;
@@ -132,16 +132,16 @@ IterationStatement::~IterationStatement() {
  **************************************
  */
 WhileStatement::WhileStatement(Expression * condition, Statement_ * body,
-  Type type) :
-  IterationStatement(condition, body), type(type) {}
+  Type type, NonCode * last_noncode) :
+  IterationStatement(condition, body, last_noncode), type(type) {}
 
 /**************************************
  * ForStatement
  **************************************
  */
 ForStatement::ForStatement(Statement_ * initialization, Expression * condition,
-  Expression * increment, Statement_ * body) :
-  IterationStatement(condition, body), initialization(initialization),
+  Expression * increment, Statement_ * body, NonCode * last_noncode) :
+  IterationStatement(condition, body, last_noncode), initialization(initialization),
   increment(increment) {}
 
 ForStatement::~ForStatement() {

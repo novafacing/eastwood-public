@@ -1275,7 +1275,7 @@ selection_statement
     }
 
     check_control_flow_spacing($2, @2.first_line-1);
-    $$ = new IfStatement($5, $9, $13);
+    $$ = new IfStatement($5, $9, $13, $8);
     delete $2;
     delete $6;
     delete $8;
@@ -1287,7 +1287,7 @@ selection_statement
     }
 
     check_control_flow_spacing($2, @2.first_line-1);
-    $$ = new IfStatement($5, $9, NULL);
+    $$ = new IfStatement($5, $9, NULL, $8);
     delete $2;
     delete $6;
   }
@@ -1307,7 +1307,7 @@ iteration_statement
     }
 
     check_control_flow_spacing($2, @2.first_line-1);
-    $$ = new WhileStatement($5, $9, WhileStatement::Type::WHILE);
+    $$ = new WhileStatement($5, $9, WhileStatement::Type::WHILE, $8);
     delete $2;
     delete $6;
   }
@@ -1320,11 +1320,11 @@ iteration_statement
     check_control_flow_spacing($4, @4.first_line-1);
     check_do_while($4, @5.first_line - 1);
     check_control_flow_spacing($6, @6.first_line-1);
-    $$ = new WhileStatement($9, $3, WhileStatement::Type::DO_WHILE);
+    $$ = new WhileStatement($9, $3, WhileStatement::Type::DO_WHILE, $2);
   }
   | FOR non_code '(' non_code expression_statement non_code expression_statement non_code ')' non_code statement {
     check_control_flow_spacing($2, @6.first_line-1);
-    $$ = new ForStatement($5, static_cast<ExpressionStatement *>($7)->expr, NULL, $11);
+    $$ = new ForStatement($5, static_cast<ExpressionStatement *>($7)->expr, NULL, $11, $10);
     delete $2;
     // TODO add more indentation between statements
   }
@@ -1332,7 +1332,7 @@ iteration_statement
     check_control_flow_spacing($2, @2.first_line-1);
     check_internal_spacing($6, @6.first_line-1);
     check_internal_spacing($8, @8.first_line-1);
-    $$ = new ForStatement($5, static_cast<ExpressionStatement *>($7)->expr, $9, $13);
+    $$ = new ForStatement($5, static_cast<ExpressionStatement *>($7)->expr, $9, $13, $12);
     delete $2;
     // TODO add more indentation between statements
   }
@@ -1341,7 +1341,7 @@ iteration_statement
     check_internal_spacing($6, @6.first_line-1);
     check_internal_spacing($8, @8.first_line-1);
     // TODO handle declaration
-    $$ = new ForStatement(NULL, static_cast<ExpressionStatement *>($7)->expr, NULL, $11);
+    $$ = new ForStatement(NULL, static_cast<ExpressionStatement *>($7)->expr, NULL, $11, $10);
     delete $2;
     // TODO add more indentation between statements
   }
@@ -1350,7 +1350,7 @@ iteration_statement
     check_internal_spacing($6, @6.first_line-1);
     check_internal_spacing($8, @8.first_line-1);
     // TODO handle declaration
-    $$ = new ForStatement(NULL, static_cast<ExpressionStatement *>($7)->expr, $9, $13);
+    $$ = new ForStatement(NULL, static_cast<ExpressionStatement *>($7)->expr, $9, $13, $12);
     delete $2;
     // TODO add more indentation between statements
   }

@@ -22,7 +22,10 @@ all: linter
 ./get_types/lex.yy.cc: ./get_types/get_types.l
 	$(LEX) -o ./get_types/lex.yy.cc ./get_types/get_types.l
 
-./get_types/lex.yy.o: ./get_types/lex.yy.cc
+./get_types/get_types.tab.hh: ./get_types/get_types.y
+	$(YACC) -o ./get_types/get_types.tab.cc ./get_types/get_types.y
+
+./get_types/lex.yy.o: ./get_types/lex.yy.cc ./get_types/get_types.tab.cc ./get_types/get_types.tab.hh
 	$(CC) $(CCFLAGS) -o ./get_types/lex.yy.o -c ./get_types/lex.yy.cc
 
 ./get_types/get_types.tab.cc: ./get_types/get_types.y
@@ -48,6 +51,7 @@ linter.o: linter.cc linter.hpp nodes.hpp error.hpp
 
 printer.o: printer.cpp nodes.hpp
 	$(CC) $(CCFLAGS) $(WARNFLAGS) -c printer.cpp
+
 
 check_indents.o: check_indents.cpp nodes.hpp linter.hpp error.hpp
 	$(CC) $(CCFLAGS) $(WARNFLAGS) -c check_indents.cpp
