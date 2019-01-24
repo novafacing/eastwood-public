@@ -1210,7 +1210,7 @@ labeled_statement
       $$ = new GotoLabelStatement($1, $5);
     }
   | CASE non_code constant_expression non_code ':' non_code statement {
-      $$ = new CaseLabelStatement($3, $7);
+      $$ = new CaseLabelStatement($3, $7, $6);
     }
   | DEFAULT non_code ':' non_code statement {
       $$ = new DefaultLabelStatement($5);

@@ -91,6 +91,17 @@ void CompoundStatement::case_check_indents(int current_level, int increase) {
   }
 }
 
+void CaseStatement::check_indents(int current_level, int increase) {
+  // TODO check last_noncode
+
+  if (dynamic_cast<CompoundStatement *>(body)) {
+    dynamic_cast<CompoundStatement *>(body)->
+      case_check_indents(current_level + increase, increase);
+  } else {
+    body->check_indents(current_level + increase, increase);
+  }
+}
+
 void WhileStatement::check_indents(int current_level, int increase) {
   check_iteration_statement(last_noncode, body, current_level, increase);
 }
@@ -102,6 +113,10 @@ void IfStatement::check_indents(int current_level, int increase) {
 
 void ForStatement::check_indents(int current_level, int increase) {
   check_iteration_statement(last_noncode, body, current_level, increase);
+}
+
+void CaseLabelStatement::check_indents(int current_level, [[maybe_unused]] int increase) {
+  check_indent_level(current_level, last_noncode);
 }
 
 static void check_iteration_statement(NonCode * nc, Statement_ *body, int level, int increase) {
