@@ -1,7 +1,7 @@
 cc= clang
 CC= clang++
 ccFLAGS= -ggdb3 -std=c11
-CCFLAGS= -ggdb3 -std=c++17 -I ./third_party/tclap-1.2.2/include -ferror-limit=250
+CCFLAGS= -ggdb3 -std=c++17 -I ./third_party/tclap-1.2.2/include
 LDFLAGS= -lstdc++fs
 WARNFLAGS= -Wall -Wextra -pedantic
 
@@ -59,8 +59,8 @@ check_indents.o: check_indents.cpp nodes.hpp linter.hpp error.hpp
 check_function_returns.o: check_function_returns.cpp nodes.hpp
 	$(CC) $(CCFLAGS) $(WARNFLAGS) -c check_function_returns.cpp
 
-error.o: error.cc error.hpp
-	$(CC) $(CCFLAGS) $(WARNFLAGS) -c error.cc
+error.o: error.cpp error.hpp
+	$(CC) $(CCFLAGS) $(WARNFLAGS) -c error.cpp
 
 expressions.o: expressions.cpp expressions.hpp declarators.hpp declarators.cpp
 	$(CC) $(CCFLAGS) $(WARNFLAGS) -c expressions.cpp
