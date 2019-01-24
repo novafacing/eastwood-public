@@ -20,14 +20,19 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-#ifndef EXPRESSIONS_HPP
-#define EXPRESSIONS_HPP
+#ifndef EXPRESSIONS_HPP_
+#define EXPRESSIONS_HPP_
 
-#include <map>
+/* C++ System */
 #include <iostream>
+#include <map>
 #include <string>
 #include <vector>
+
+/* Cyclic Dependency Forward Declarations */
 struct Expression;
+
+/* Project */
 #include "declarators.hpp"
 #include "check_function_returns.hpp"
 
@@ -73,7 +78,7 @@ struct ParenExpression : Expression {
   Expression * expr;
 
   /* Constructors & Destructors */
-  ParenExpression(Expression * expr);
+  explicit ParenExpression(Expression * expr);
   virtual ~ParenExpression();
 
   /* AST Passes */
@@ -81,7 +86,8 @@ struct ParenExpression : Expression {
     return expr->check_assignments_in_expr();
   }
   virtual void print(void);
-  virtual CheckType check_function_returns(const std::map<std::string, CheckType>& fn_list);
+  virtual CheckType check_function_returns(const std::map<std::string,
+    CheckType>& fn_list);
 };
 
 struct PostfixExpression : Expression {
@@ -112,7 +118,7 @@ struct FunctionCall : PostfixExpression {
   std::vector<Expression *> * args;
 
   /* Constructors & Destructors */
-  FunctionCall(std::vector<Expression *> * args);
+  explicit FunctionCall(std::vector<Expression *> * args);
   virtual ~FunctionCall();
 
   /* AST Passes */
@@ -125,7 +131,8 @@ struct FunctionCall : PostfixExpression {
   }
 
   virtual void print(void);
-  virtual CheckType check_function_returns(const std::map<std::string, CheckType>& fn_list);
+  virtual CheckType check_function_returns(const std::map<std::string,
+    CheckType>& fn_list);
 };
 
 struct ArrayAccess : PostfixExpression {
@@ -133,7 +140,7 @@ struct ArrayAccess : PostfixExpression {
   Expression * expr;
 
   /* Constructors & Destructors */
-  ArrayAccess(Expression * expr);
+  explicit ArrayAccess(Expression * expr);
   virtual ~ArrayAccess();
 
   /* AST Passes */
@@ -142,7 +149,8 @@ struct ArrayAccess : PostfixExpression {
   }
 
   virtual void print(void);
-  virtual CheckType check_function_returns(const std::map<std::string, CheckType>& fn_list);
+  virtual CheckType check_function_returns(const std::map<std::string,
+    CheckType>& fn_list);
 };
 
 struct StructAccess : PostfixExpression {
@@ -158,14 +166,12 @@ struct StructAccess : PostfixExpression {
 };
 
 struct IncPostfixExpr : PostfixExpression {
-
   // Default destructable
 
   virtual void print(void);
 };
 
 struct DecPostfixExpr : PostfixExpression {
-
   // Default destructable
 
   virtual void print(void);
@@ -194,7 +200,8 @@ struct PostfixExpressions : Expression {
 
   virtual void print(void);
 
-  virtual CheckType check_function_returns(const std::map<std::string, CheckType>& fn_list);
+  virtual CheckType check_function_returns(const std::map<std::string,
+    CheckType>& fn_list);
 };
 
 struct UnaryExpression : Expression {
@@ -202,7 +209,7 @@ struct UnaryExpression : Expression {
   Expression * expr;
 
   /* Constructors & Destructors */
-  UnaryExpression(Expression * expr);
+  explicit UnaryExpression(Expression * expr);
   virtual ~UnaryExpression();
 
   /* AST Passes */
@@ -210,14 +217,15 @@ struct UnaryExpression : Expression {
     return expr->check_assignments_in_expr();
   }
 
-  virtual CheckType check_function_returns(const std::map<std::string, CheckType>& fn_list);
+  virtual CheckType check_function_returns(const std::map<std::string,
+    CheckType>& fn_list);
 };
 
 struct IncUnaryExpr : UnaryExpression {
   /* Data Members */
 
   /* Constructors & Destructors */
-  IncUnaryExpr(Expression * expr);
+  explicit IncUnaryExpr(Expression * expr);
 
   /* AST Passes */
   virtual int check_assignments_in_expr() {
@@ -231,7 +239,7 @@ struct DecUnaryExpr : UnaryExpression {
   /* Data Members */
 
   /* Constructors & Destructors */
-  DecUnaryExpr(Expression * expr);
+  explicit DecUnaryExpr(Expression * expr);
 
   /* AST Passes */
   virtual int check_assignments_in_expr() {
@@ -268,7 +276,7 @@ struct TypeExpression : Expression {
   TypeName * type;
 
   /* Constructors & Destructors */
-  TypeExpression(TypeName * type);
+  explicit TypeExpression(TypeName * type);
   virtual ~TypeExpression();
 
   /* AST Passes */
@@ -283,7 +291,7 @@ struct SizeofExpr : UnaryExpression {
   /* Data Members */
 
   /* Constructors & Destructors */
-  SizeofExpr(Expression * expr);
+  explicit SizeofExpr(Expression * expr);
 
   /* AST Passes */
   virtual int check_assignments_in_expr() {
@@ -304,10 +312,12 @@ struct BinaryExpression : Expression{
 
   /* AST Passes */
   virtual int check_assignments_in_expr() {
-    return left->check_assignments_in_expr() + right->check_assignments_in_expr();
+    return left->check_assignments_in_expr() +
+      right->check_assignments_in_expr();
   }
 
-  virtual CheckType check_function_returns(const std::map<std::string, CheckType>& fn_list);
+  virtual CheckType check_function_returns(const std::map<std::string,
+    CheckType>& fn_list);
 };
 
 struct CastExpression : Expression {
@@ -468,7 +478,8 @@ struct ConditionalExpression : Expression {
   /* AST Passes */
   virtual int check_assignments_in_expr(void);
   virtual void print(void);
-  virtual CheckType check_function_returns(const std::map<std::string, CheckType>& fn_list);
+  virtual CheckType check_function_returns(const std::map<std::string,
+    CheckType>& fn_list);
 };
 
 struct ComaExpression : Expression {
@@ -476,13 +487,14 @@ struct ComaExpression : Expression {
   std::vector<Expression *> expressions;
 
   /* Constructors & Destructors */
-  ComaExpression(Expression * expr);
+  explicit ComaExpression(Expression * expr);
   virtual ~ComaExpression();
 
   /* AST Passes */
   virtual int check_assignments_in_expr(void);
   virtual void print(void);
-  virtual CheckType check_function_returns(const std::map<std::string, CheckType>& fn_list);
+  virtual CheckType check_function_returns(const std::map<std::string,
+    CheckType>& fn_list);
 };
 
 struct AssignmentExpression : BinaryExpression {
@@ -507,7 +519,8 @@ struct AssignmentExpression : BinaryExpression {
   /* AST Passes */
   virtual int check_assignments_in_expr(void);
   virtual void print(void);
-  virtual CheckType check_function_returns(const std::map<std::string, CheckType>& fn_list);
+  virtual CheckType check_function_returns(const std::map<std::string,
+    CheckType>& fn_list);
 };
 
-#endif // EXPRESSIONS_HPP
+#endif  // EXPRESSIONS_HPP_

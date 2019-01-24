@@ -26,7 +26,8 @@
 #include "nodes.hpp"
 #include "error.hpp"
 
-static void check_iteration_statement(NonCode * nc, Statement_ *body, int level, int increase);
+static void check_iteration_statement(NonCode * nc, Statement_ *body,
+  int level, int increase);
 
 static void check_indent_level(int level,
   const std::vector<NonCode::Type>& nc_list,
@@ -51,19 +52,21 @@ static void check_indent_level(int level, const NonCode * nc) {
 }
 
 void TranslationUnit::check_indents(int current_level, int increase) {
-  for (auto& decl: decls) {
+  for (auto& decl : decls) {
     if (decl == NULL) {
       continue;
     }
 
     if (dynamic_cast<FunctionDefinition *>(decl) != NULL) {
-      (dynamic_cast<FunctionDefinition *>(decl))->statement->check_indents(current_level + increase, increase);
+      (dynamic_cast<FunctionDefinition *>(decl))->
+        statement->check_indents(current_level + increase, increase);
     }
   }
 
   for (auto it = non_codes.begin(); it != non_codes.end() - 1; it++) {
     if ((*it)->non_code_list.back() != NonCode::Type::NEWLINE) {
-      error_list.emplace_back(Rule::R_4_A, "Indentation error", (*it)->start_line);
+      error_list.emplace_back(Rule::R_4_A,
+        "Indentation error", (*it)->start_line);
     }
   }
 }
@@ -74,7 +77,6 @@ void CompoundStatement::check_indents(int current_level, int increase) {
   }
 
   for (auto it = non_codes->begin(); it != non_codes->end() - 1; it++) {
-
     int temp = current_level;
     auto rev = (*it)->non_code_list.rbegin();
     for (; rev != (*it)->non_code_list.rend(); rev++) {
@@ -85,8 +87,10 @@ void CompoundStatement::check_indents(int current_level, int increase) {
       }
     }
 
-    if (temp != 0 || rev == (*it)->non_code_list.rend() || *(rev) != NonCode::Type::NEWLINE) {
-      error_list.emplace_back(Rule::R_4_A, "Indentation error", (*it)->start_line);
+    if (temp != 0 || rev == (*it)->non_code_list.rend() ||
+        *(rev) != NonCode::Type::NEWLINE) {
+      error_list.emplace_back(Rule::R_4_A,
+        "Indentation error", (*it)->start_line);
     }
   }
 }
@@ -114,7 +118,7 @@ void CompoundStatement::case_check_indents(int current_level, int increase) {
 }
 
 void CaseStatement::check_indents(int current_level, int increase) {
-  // TODO check last_noncode
+  // TODO(brian) check last_noncode
 
   if (dynamic_cast<CompoundStatement *>(body)) {
     dynamic_cast<CompoundStatement *>(body)->
@@ -137,12 +141,14 @@ void ForStatement::check_indents(int current_level, int increase) {
   check_iteration_statement(last_noncode, body, current_level, increase);
 }
 
-void CaseLabelStatement::check_indents(int current_level, [[maybe_unused]] int increase) {
+void CaseLabelStatement::check_indents(int current_level,
+  [[maybe_unused]] int increase) {
   check_indent_level(current_level, last_noncode);
 }
 
-static void check_iteration_statement(NonCode * nc, Statement_ *body, int level, int increase) {
-  //TODO
+static void check_iteration_statement(NonCode * nc, Statement_ *body,
+  int level, int increase) {
+  // TODO(connor)
   int temp = level;
   auto rev = (nc)->non_code_list.rbegin();
   for (; rev != (nc)->non_code_list.rend(); rev++) {
@@ -153,8 +159,9 @@ static void check_iteration_statement(NonCode * nc, Statement_ *body, int level,
     }
   }
 
-  if (temp != 0 || rev == (nc)->non_code_list.rend() || *(rev) != NonCode::Type::NEWLINE) {
-    error_list.emplace_back(Rule::R_4_A, "Indentation error", (nc)->start_line);
+  if (temp != 0 || rev == (nc)->non_code_list.rend() ||
+      *(rev) != NonCode::Type::NEWLINE) {
+    error_list.emplace_back(Rule::R_4_A,
+      "Indentation error", (nc)->start_line);
   }
-
 }

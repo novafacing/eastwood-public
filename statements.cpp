@@ -22,6 +22,11 @@
 
 #include "statements.hpp"
 
+/* C++ System */
+#include <string>
+#include <tuple>
+#include <vector>
+
 /**************************************
  * Statement
  **************************************
@@ -119,7 +124,8 @@ SelectionStatement::~SelectionStatement() {}
  */
 IfStatement::IfStatement(Expression * condition, Statement_ * left,
   Statement_ * right, NonCode * last_noncode) :
-  SelectionStatement(condition), left(left), right(right), last_noncode(last_noncode) {}
+  SelectionStatement(condition), left(left), right(right),
+  last_noncode(last_noncode) {}
 
 IfStatement::~IfStatement() {
   delete left;
@@ -164,8 +170,8 @@ WhileStatement::WhileStatement(Expression * condition, Statement_ * body,
  */
 ForStatement::ForStatement(Statement_ * initialization, Expression * condition,
   Expression * increment, Statement_ * body, NonCode * last_noncode) :
-  IterationStatement(condition, body, last_noncode), initialization(initialization),
-  increment(increment) {}
+  IterationStatement(condition, body, last_noncode),
+  initialization(initialization), increment(increment) {}
 
 ForStatement::~ForStatement() {
   delete initialization;

@@ -9,8 +9,8 @@
 // copies of the Software, and to permit persons to whom the Software is
 // furnished to do so, subject to the following conditions:
 //
-// The above copyright notice and this permission notice shall be included in all
-// copies or substantial portions of the Software.
+// The above copyright notice and this permission notice shall be included in
+// all copies or substantial portions of the Software.
 //
 // THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 // IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
@@ -77,7 +77,7 @@ CheckType PostfixExpressions::check_function_returns(
     const std::map<std::string, CheckType>& fn_list) {
 
   // Check nested expressions
-  // TODO 
+  // TODO(brian) ???
 
   // Check if the expression is a call
   if (postfix_expressions->size() >= 2) {
@@ -158,10 +158,9 @@ CheckType RelationalExpression::check_function_returns(
  */
 
 CheckType Expression::check_function_returns(
-    const std::map<std::string, CheckType>& fn_list) {
+    [[maybe_unused]] const std::map<std::string, CheckType>& fn_list) {
   return CheckType::NONE;
 }
-
 
 CheckType ArrayAccess::check_function_returns(
     const std::map<std::string, CheckType>& fn_list) {

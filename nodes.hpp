@@ -20,8 +20,8 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-#ifndef NODES_HPP
-#define NODES_HPP
+#ifndef NODES_HPP_
+#define NODES_HPP_
 
 #include <vector>
 
@@ -52,4 +52,4 @@ struct TranslationUnit {
   virtual void check_indents(int, int);
 };
 
-#endif  // NODES_HPP
+#endif  // NODES_HPP_

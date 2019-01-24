@@ -82,7 +82,7 @@ linter: y.tab.o lex.yy.o linter.o error.o printer.o ./get_types/lex.yy.o ./get_t
 
 .PHONY: lint
 lint:
-	cpplint *.cpp *.hpp
+	cpplint *.cpp *.hpp linter.cc
 
 .PHONY: clean
 clean:

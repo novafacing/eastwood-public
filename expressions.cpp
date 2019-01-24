@@ -22,6 +22,10 @@
 
 #include "expressions.hpp"
 
+/* C++ System */
+#include <string>
+#include <vector>
+
 /**************************************
  * ParenExpression
  **************************************
@@ -44,12 +48,13 @@ PostfixExpression::~PostfixExpression() {
  * StructInitExpr
  **************************************
  */
-StructInitExpr::StructInitExpr(TypeName * name, InitializerList * initializer_list) :
+StructInitExpr::StructInitExpr(TypeName * name,
+  InitializerList * initializer_list) :
   name(name), initializer_list(initializer_list) {}
 
 StructInitExpr::~StructInitExpr() {
   delete name;
-  // TODO (brian) maybe delete all members of the list?
+  // TODO(brian) maybe delete all members of the list?
   delete initializer_list;
 }
 
@@ -107,7 +112,7 @@ PostfixExpressions::PostfixExpressions() :
   postfix_expressions(new std::vector<Expression *>()) {}
 
 PostfixExpressions::~PostfixExpressions() {
-  for(auto expr : *postfix_expressions) {
+  for (auto expr : *postfix_expressions) {
     delete expr;
   }
   delete postfix_expressions;
@@ -240,7 +245,7 @@ AndExpression::AndExpression(Expression * left, Expression * right) :
  **************************************
  */
 XorExpression::XorExpression(Expression * left, Expression * right) :
-    BinaryExpression(left, right) {}
+  BinaryExpression(left, right) {}
 
 /**************************************
  * OrExpression
@@ -267,7 +272,8 @@ LogAndExpression::LogAndExpression(Expression * left, Expression * right) :
  * ConditionalExpression
  **************************************
  */
-ConditionalExpression::ConditionalExpression(Expression * condition, Expression * left,
+ConditionalExpression::ConditionalExpression(Expression * condition,
+  Expression * left,
   Expression * right) :
   condition(condition), left(left), right(right) {}
 
