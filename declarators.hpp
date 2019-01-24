@@ -20,12 +20,15 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-#ifndef DECLARATORS_HPP
-#define DECLARATORS_HPP
+#ifndef DECLARATORS_HPP_
+#define DECLARATORS_HPP_
 
+/* C++ System */
 #include <string>
+#include <tuple>
 #include <vector>
 
+/* Cyclic Dependency Forward Declarations */
 struct Expression;
 struct TypeName;
 struct Designator;
@@ -33,6 +36,7 @@ struct Initializer;
 typedef std::vector<std::tuple<std::vector<Designator *> *, Initializer *>>
   InitializerList;
 
+/* Project */
 #include "expressions.hpp"
 
 struct StructSpecifier;
@@ -89,7 +93,7 @@ struct DeclarationSpecifier {
   } spec;
 
   /* Constructors & Destructors */
-  DeclarationSpecifier(Spec spec);
+  explicit DeclarationSpecifier(Spec spec);
   virtual ~DeclarationSpecifier();
 
   /* Accessors & Mutators */
@@ -104,7 +108,7 @@ struct TypeDefSpecifier : DeclarationSpecifier {
   std::string type;
 
   /* Constructors & Destructors */
-  TypeDefSpecifier(std::string type);
+  explicit TypeDefSpecifier(std::string type);
 
   /* AST Passes */
   virtual void print(void);
@@ -115,7 +119,8 @@ struct Pointer {
   std::vector<std::vector<DeclarationSpecifier *> *> * qualifiers;
 
   /* Constructors & Destructors */
-  Pointer(std::vector<std::vector<DeclarationSpecifier *> *> * qualifiers);
+  explicit Pointer(
+    std::vector<std::vector<DeclarationSpecifier *> *> * qualifiers);
   virtual ~Pointer();
 
   /* AST Passes */
@@ -153,7 +158,7 @@ struct IdentifierDeclarator : PostfixDeclarator {
   std::string name;
 
   /* Constructors & Destructors */
-  IdentifierDeclarator(std::string name);
+  explicit IdentifierDeclarator(std::string name);
 
   /* AST Passes */
   virtual void print(void);
@@ -181,7 +186,7 @@ struct FunctionPointerDeclarator : PostfixDeclarator {
   Declarator * declarator;
 
   /* Constructors & Destructors */
-  FunctionPointerDeclarator(Declarator * declarator);
+  explicit FunctionPointerDeclarator(Declarator * declarator);
   virtual ~FunctionPointerDeclarator();
 
   /* AST Passes */
@@ -210,8 +215,9 @@ struct FunctionParamDeclarator : PostfixDeclarator {
 
   /* Constructors & Destructors */
   FunctionParamDeclarator();
-  FunctionParamDeclarator(std::vector<ParameterDeclaration *> * param_list);
-  FunctionParamDeclarator(std::vector<std::string> * id_list);
+  explicit FunctionParamDeclarator(
+    std::vector<ParameterDeclaration *> * param_list);
+  explicit FunctionParamDeclarator(std::vector<std::string> * id_list);
   virtual ~FunctionParamDeclarator();
 
   /* AST Passes */
@@ -306,7 +312,7 @@ struct ArrayDesignator : Designator {
   Expression * expr;
 
   /* Constructors & Destructors */
-  ArrayDesignator(Expression * expr);
+  explicit ArrayDesignator(Expression * expr);
   virtual ~ArrayDesignator();
 
   /* AST Passes */
@@ -318,7 +324,7 @@ struct StructDesignator : Designator {
   std::string name;
 
   /* Constructors & Destructors */
-  StructDesignator(std::string name);
+  explicit StructDesignator(std::string name);
 
   /* AST Passes */
   virtual void print(void);
@@ -344,7 +350,7 @@ struct NestedInitializer : Initializer {
   InitializerList * initializer_list;
 
   /* Constructors & Destructors */
-  NestedInitializer(InitializerList * initializer_list);
+  explicit NestedInitializer(InitializerList * initializer_list);
   virtual ~NestedInitializer();
 
   /* AST Passes */
@@ -356,7 +362,7 @@ struct AssignmentInitializer : Initializer {
   Expression * expr;
 
   /* Constructors & Destructors */
-  AssignmentInitializer(Expression * expr);
+  explicit AssignmentInitializer(Expression * expr);
   virtual ~AssignmentInitializer();
 
   /* AST Passes */
@@ -395,4 +401,4 @@ struct TypeName {
   virtual void print(void);
 };
 
-#endif // DECLARATORS_HPP
+#endif  // DECLARATORS_HPP_

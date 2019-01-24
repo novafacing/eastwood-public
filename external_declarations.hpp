@@ -20,8 +20,8 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-#ifndef EXTERNAL_DECLARATIONS_HPP
-#define EXTERNAL_DECLARATIONS_HPP
+#ifndef EXTERNAL_DECLARATIONS_HPP_
+#define EXTERNAL_DECLARATIONS_HPP_
 
 #include <iostream>
 #include <string>
@@ -113,21 +113,20 @@ struct PoundDefine : ExternalDeclaration, Statement_ {
 
 struct PoundIfDef : ExternalDeclaration {
   std::string id;
-  PoundIfDef(std::string id) : id(id) {}
+  explicit PoundIfDef(std::string id) : id(id) {}
 
   virtual void print(void);
 };
 
 struct PoundIfNDef : ExternalDeclaration {
   std::string id;
-  PoundIfNDef(std::string id) : id(id) {}
+  explicit PoundIfNDef(std::string id) : id(id) {}
 
   virtual void print(void);
 };
 
 struct PoundEndIf : ExternalDeclaration {
-
   virtual void print(void);
 };
 
-#endif // EXTERNAL_DECLARATIONS_HPP
+#endif  // EXTERNAL_DECLARATIONS_HPP_

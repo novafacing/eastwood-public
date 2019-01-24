@@ -20,13 +20,15 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-#ifndef STATEMENTS_HPP
-#define STATEMENTS_HPP
+#ifndef STATEMENTS_HPP_
+#define STATEMENTS_HPP_
 
+/* C++ System */
 #include <string>
-#include <vector>
 #include <tuple>
+#include <vector>
 
+/* Project */
 #include "expressions.hpp"
 #include "non_code.hpp"
 
@@ -36,11 +38,11 @@ enum class StatementType {
   OTHER,
 };
 
-// TODO remove
+// TODO(brian) remove
 struct Statement {
   StatementType type;
   std::string name;
-  Statement(StatementType type, std::string name = "") :
+  explicit Statement(StatementType type, std::string name = "") :
     type(type), name(name) {}
 };
 
@@ -61,7 +63,7 @@ struct ExpressionStatement : Statement_ {
   Expression * expr;
 
   /* Constructors & Destructors */
-  ExpressionStatement(Expression * expr);
+  explicit ExpressionStatement(Expression * expr);
   virtual ~ExpressionStatement();
 
   /* AST Passes */
@@ -73,7 +75,7 @@ struct LabeledStatement : Statement_ {
   Statement_ * nested_stmt;
 
   /* Constructors & Destructors */
-  LabeledStatement(Statement_ * stmt);
+  explicit LabeledStatement(Statement_ * stmt);
   virtual ~LabeledStatement();
 
   /* AST Passes */
@@ -109,7 +111,7 @@ struct DefaultLabelStatement : LabeledStatement {
   /* Data Members */
 
   /* Constructors & Destructors */
-  DefaultLabelStatement(Statement_ * stmt);
+  explicit DefaultLabelStatement(Statement_ * stmt);
 
   /* AST Passes */
   virtual void print(void);
@@ -120,7 +122,7 @@ struct GotoStatement : Statement_ {
   std::string id;
 
   /* Constructors & Destructors */
-  GotoStatement(std::string id);
+  explicit GotoStatement(std::string id);
 
   /* AST Passes */
   virtual void print(void);
@@ -134,7 +136,7 @@ struct JumpStatement : Statement_ {
   } type;
 
   /* Constructors & Destructors */
-  JumpStatement(Type type);
+  explicit JumpStatement(Type type);
 
   /* AST Passes */
   virtual void print(void);
@@ -145,7 +147,7 @@ struct ReturnStatement : Statement_ {
   Expression * expr;
 
   /* Constructors & Destructors */
-  ReturnStatement(Expression * expr);
+  explicit ReturnStatement(Expression * expr);
   virtual ~ReturnStatement();
 
   /* AST Passes */
@@ -157,7 +159,7 @@ struct SelectionStatement : Statement_ {
   Expression * condition;
 
   /* Constructors & Destructors */
-  SelectionStatement(Expression * condition);
+  explicit SelectionStatement(Expression * condition);
   virtual ~SelectionStatement();
 
   /* AST Passes */
@@ -170,7 +172,8 @@ struct IfStatement : SelectionStatement {
   NonCode * last_noncode;
 
   /* Constructors & Destructors */
-  IfStatement(Expression * condition, Statement_ * left, Statement_ * right, NonCode * last_noncode);
+  IfStatement(Expression * condition, Statement_ * left, Statement_ * right,
+    NonCode * last_noncode);
   virtual ~IfStatement();
 
   /* AST Passes */
@@ -198,7 +201,8 @@ struct IterationStatement : Statement_ {
   NonCode * last_noncode;
 
   /* Constructors & Destructors */
-  IterationStatement(Expression * condition, Statement_ * body, NonCode * last_noncode);
+  IterationStatement(Expression * condition, Statement_ * body,
+    NonCode * last_noncode);
   virtual ~IterationStatement();
 
   /* AST Passes */
@@ -212,7 +216,8 @@ struct WhileStatement : IterationStatement {
   } type;
 
   /* Constructors & Destructors */
-  WhileStatement(Expression * condition, Statement_ * body, Type type, NonCode * last_noncode);
+  WhileStatement(Expression * condition, Statement_ * body, Type type,
+    NonCode * last_noncode);
 
   /* AST Passes */
   virtual void print(void);
@@ -250,4 +255,4 @@ struct CompoundStatement : Statement_ {
   virtual void case_check_indents(int, int);
 };
 
-#endif // STATEMENTS_HPP
+#endif  // STATEMENTS_HPP_

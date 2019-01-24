@@ -20,8 +20,8 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-#ifndef NON_CODE_HPP
-#define NON_CODE_HPP
+#ifndef NON_CODE_HPP_
+#define NON_CODE_HPP_
 
 #include <string>
 #include <vector>
@@ -57,4 +57,4 @@ struct NonCode {
   bool padded_below(void);
 };
 
-#endif // NON_CODE_HPP
+#endif  // NON_CODE_HPP_

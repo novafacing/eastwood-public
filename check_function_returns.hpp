@@ -20,8 +20,8 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-#ifndef CHECK_FUNCTION_RETURNS_HPP
-#define CHECK_FUNCTION_RETURNS_HPP
+#ifndef CHECK_FUNCTION_RETURNS_HPP_
+#define CHECK_FUNCTION_RETURNS_HPP_
 
 #include <map>
 #include <string>
@@ -34,4 +34,4 @@ enum class CheckType {
 
 extern std::map<std::string, CheckType> functions_to_check;
 
-#endif // CHECK_FUNCTION_RETURNS_HPP
+#endif  // CHECK_FUNCTION_RETURNS_HPP_

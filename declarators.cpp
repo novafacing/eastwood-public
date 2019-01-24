@@ -88,7 +88,8 @@ TypeDefSpecifier::TypeDefSpecifier(std::string type) :
  * Pointer
  **************************************
  */
-Pointer::Pointer(std::vector<std::vector<DeclarationSpecifier *> *> * qualifiers) :
+Pointer::Pointer(
+  std::vector<std::vector<DeclarationSpecifier *> *> * qualifiers) :
   qualifiers(qualifiers) {}
 
 Pointer::~Pointer() {
@@ -294,7 +295,7 @@ EnumerationSpecifier::EnumerationSpecifier(std::string * name,
 EnumerationSpecifier::~EnumerationSpecifier() {
   delete name;
   if (enumerators) {
-    for(auto enumerator : *enumerators) {
+    for (auto enumerator : *enumerators) {
       delete enumerator;
     }
     delete enumerators;
@@ -338,7 +339,7 @@ NestedInitializer::NestedInitializer(InitializerList * initializer_list) :
   initializer_list(initializer_list) {}
 
 NestedInitializer::~NestedInitializer() {
-  for (auto [designators, initializer] : *initializer_list) {
+  for (auto[designators, initializer] : *initializer_list) {
     delete initializer;
     if (designators) {
       for (auto designator : *designators) {
