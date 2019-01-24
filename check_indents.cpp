@@ -24,6 +24,7 @@
 
 #include "linter.hpp"
 #include "nodes.hpp"
+#include "statements.hpp"
 #include "error.hpp"
 
 static void check_iteration_statement(NonCode * nc, Statement_ *body,
@@ -63,7 +64,11 @@ void TranslationUnit::check_indents(int current_level, int increase) {
     }
   }
 
-  for (auto it = non_codes.begin(); it != non_codes.end() - 1; it++) {
+  for (auto it = non_codes.begin(); it != non_codes.end(); it++) {
+    if ((*it)->non_code_list.size() == 0) {
+      continue;
+    }
+
     if ((*it)->non_code_list.back() != NonCode::Type::NEWLINE) {
       error_list.emplace_back(Rule::R_4_A,
         "Indentation error", (*it)->start_line);
@@ -96,6 +101,7 @@ void CompoundStatement::check_indents(int current_level, int increase) {
 }
 
 void CompoundStatement::case_check_indents(int current_level, int increase) {
+  std::cout << "In CASE check indents" << std::endl;
   /*
    * Coiterate over the statements and their non_codes. If a statement is not a
    * case label then it should be indented one step further
@@ -129,16 +135,16 @@ void CaseStatement::check_indents(int current_level, int increase) {
 }
 
 void WhileStatement::check_indents(int current_level, int increase) {
-  check_iteration_statement(last_noncode, body, current_level, increase);
+  check_iteration_statement(last_noncode, body, current_level + increase, increase);
 }
 
 void IfStatement::check_indents(int current_level, int increase) {
-  check_iteration_statement(last_noncode, left, current_level, increase);
-  check_iteration_statement(last_noncode, right, current_level, increase);
+  check_iteration_statement(last_noncode, left, current_level + increase, increase);
+  check_iteration_statement(last_noncode, right, current_level + increase, increase);
 }
 
 void ForStatement::check_indents(int current_level, int increase) {
-  check_iteration_statement(last_noncode, body, current_level, increase);
+  check_iteration_statement(last_noncode, body, current_level + increase, increase);
 }
 
 void CaseLabelStatement::check_indents(int current_level,
@@ -148,20 +154,25 @@ void CaseLabelStatement::check_indents(int current_level,
 
 static void check_iteration_statement(NonCode * nc, Statement_ *body,
   int level, int increase) {
-  // TODO(connor)
-  int temp = level;
-  auto rev = (nc)->non_code_list.rbegin();
-  for (; rev != (nc)->non_code_list.rend(); rev++) {
-    if ((*rev) == NonCode::Type::SPACE) {
-      temp--;
-    } else {
-      break;
-    }
+
+  if (dynamic_cast<CompoundStatement *>(body) == NULL) {
+    error_list.emplace_back(Rule::R_4_A,
+      "Iteration statement body must be enclosed in braces", (nc)->start_line);
+
+    return;
   }
 
-  if (temp != 0 || rev == (nc)->non_code_list.rend() ||
-      *(rev) != NonCode::Type::NEWLINE) {
+  if (!(nc)->single_space()) {
     error_list.emplace_back(Rule::R_4_A,
-      "Indentation error", (nc)->start_line);
+      "Error with space after iteration/selection statement", (nc)->start_line);
+  }
+
+  CompoundStatement * internal_statements = dynamic_cast<CompoundStatement *>(body);
+  auto stat_it = internal_statements->statements->begin();
+  auto noncode_it = internal_statements->non_codes->begin();
+
+  for (; stat_it != internal_statements->statements->end(); stat_it++, noncode_it++) {
+    check_indent_level(level, *noncode_it);
+    (*stat_it)->check_indents(level + increase, increase);
   }
 }

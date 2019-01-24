@@ -636,6 +636,7 @@ std::vector<std::string> check_for_errors(std::string filepath) {
   check_header_guard();
   check_for_tabs(file_lines);
   check_function_comments();
+  tu->check_indents(0, 2); // TODO segfaults
   return file_lines;
 }
 
