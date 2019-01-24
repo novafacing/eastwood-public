@@ -457,7 +457,7 @@ void check_function_length(int first_lineno, int last_lineno) {
       std::abs(last_lineno - first_lineno) > maxlen) {
     error_list.emplace_back(Rule::R_2_B,
       "Function length should not exceed " + std::to_string(maxlen) +
-      ".", first_lineno);  // TODO(brian) Make this a warning
+      ".", first_lineno, Error::SeverityLevel::WARN);
   }
 }
 
