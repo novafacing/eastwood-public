@@ -71,13 +71,16 @@ struct GotoLabelStatement : LabeledStatement {
 struct CaseLabelStatement : LabeledStatement {
   /* Data Members */
   Expression * expr;
+  NonCode * last_noncode;
 
   /* Constructors & Destructors */
-  CaseLabelStatement(Expression * expr, Statement_ * stmt);
+  CaseLabelStatement(Expression * expr, Statement_ * stmt,
+    NonCode * last_noncode);
   virtual ~CaseLabelStatement();
 
   /* AST Passes */
   virtual void print(void);
+  virtual void check_indents(int, int);
 };
 
 struct DefaultLabelStatement : LabeledStatement {
@@ -163,6 +166,7 @@ struct CaseStatement : SelectionStatement {
 
   /* AST Passes */
   virtual void print(void);
+  virtual void check_indents(int, int);
 };
 
 struct IterationStatement : Statement_ {

@@ -44,8 +44,9 @@ GotoLabelStatement::GotoLabelStatement(std::string id, Statement_ * stmt) :
  * CaseLabelStatement
  **************************************
  */
-CaseLabelStatement::CaseLabelStatement(Expression * expr, Statement_ * stmt) :
-  LabeledStatement(stmt), expr(expr) {}
+CaseLabelStatement::CaseLabelStatement(Expression * expr, Statement_ * stmt,
+  NonCode * last_noncode) :
+  LabeledStatement(stmt), expr(expr), last_noncode(last_noncode) {}
 
 CaseLabelStatement::~CaseLabelStatement() {
   delete expr;
