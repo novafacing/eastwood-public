@@ -78,7 +78,7 @@ void TranslationUnit::check_indents(int current_level, int increase) {
 
 void CompoundStatement::check_indents(int current_level, int increase) {
   for (auto& stat : *(statements)) {
-    stat->check_indents(current_level, increase);
+    stat->check_indents(current_level + increase, increase);
   }
 
   for (auto it = non_codes->begin(); it != non_codes->end() - 1; it++) {
@@ -101,7 +101,6 @@ void CompoundStatement::check_indents(int current_level, int increase) {
 }
 
 void CompoundStatement::case_check_indents(int current_level, int increase) {
-  std::cout << "In CASE check indents" << std::endl;
   /*
    * Coiterate over the statements and their non_codes. If a statement is not a
    * case label then it should be indented one step further
@@ -111,7 +110,8 @@ void CompoundStatement::case_check_indents(int current_level, int increase) {
   for (; s_it != statements->end(); s_it++, nc_it++) {
     // Compute the indent level based on statement type
     int statement_indent_level = current_level;
-    if (!dynamic_cast<CaseLabelStatement *>(*s_it)) {
+    if (!dynamic_cast<CaseLabelStatement *>(*s_it) &&
+        !dynamic_cast<DefaultLabelStatement *>(*s_it)) {
       statement_indent_level += increase;
     }
 
@@ -128,23 +128,23 @@ void CaseStatement::check_indents(int current_level, int increase) {
 
   if (dynamic_cast<CompoundStatement *>(body)) {
     dynamic_cast<CompoundStatement *>(body)->
-      case_check_indents(current_level + increase, increase);
+      case_check_indents(current_level, increase);
   } else {
     body->check_indents(current_level + increase, increase);
   }
 }
 
 void WhileStatement::check_indents(int current_level, int increase) {
-  check_iteration_statement(last_noncode, body, current_level + increase, increase);
+  check_iteration_statement(last_noncode, body, current_level, increase);
 }
 
 void IfStatement::check_indents(int current_level, int increase) {
-  check_iteration_statement(last_noncode, left, current_level + increase, increase);
-  check_iteration_statement(last_noncode, right, current_level + increase, increase);
+  check_iteration_statement(last_noncode, left, current_level, increase);
+  check_iteration_statement(last_noncode, right, current_level, increase);
 }
 
 void ForStatement::check_indents(int current_level, int increase) {
-  check_iteration_statement(last_noncode, body, current_level + increase, increase);
+  check_iteration_statement(last_noncode, body, current_level, increase);
 }
 
 void CaseLabelStatement::check_indents(int current_level,
@@ -154,6 +154,10 @@ void CaseLabelStatement::check_indents(int current_level,
 
 static void check_iteration_statement(NonCode * nc, Statement_ *body,
   int level, int increase) {
+
+  if (body == NULL) {
+    return;
+  }
 
   if (dynamic_cast<CompoundStatement *>(body) == NULL) {
     error_list.emplace_back(Rule::R_4_A,
@@ -174,5 +178,9 @@ static void check_iteration_statement(NonCode * nc, Statement_ *body,
   for (; stat_it != internal_statements->statements->end(); stat_it++, noncode_it++) {
     check_indent_level(level, *noncode_it);
     (*stat_it)->check_indents(level + increase, increase);
+  }
+
+  if (noncode_it != internal_statements->non_codes->end()) {
+    check_indent_level(level - increase, *noncode_it);
   }
 }
