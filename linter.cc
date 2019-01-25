@@ -123,7 +123,8 @@ std::vector<Error> check_global_variable(Declarator * decl) {
   std::smatch results;
   if (!std::regex_match(decl->name, results, global_regex)) {
     errors.emplace_back(Rule::R_1_D,
-        "\"" + decl->name + "\": Doesn't match the required format");
+        "\"" + decl->name + "\": Doesn't match the required format",
+        decl->line);
   }
 
   std::vector<Error> variable_errors = check_variable(decl);
@@ -162,16 +163,21 @@ void check_space_arithmetic(NonCode * left, NonCode * right,
 }
 
 bool is_paren_or_primary_or_neg(Expression * expr) {
-  if (dynamic_cast<PrimaryExpression *>(expr) ||
-    dynamic_cast<ParenExpression *>(expr)) {
-    return true;
+  auto post_exprs = dynamic_cast<PostfixExpressions *>(expr);
+  if (post_exprs && post_exprs->postfix_expressions->size() == 1) {
+    auto nested_expr = post_exprs->PostfixExpressions[0];
+    if (dynamic_cast<PrimaryExpression *>(nested_expr) ||
+        dynamic_cast<ParenExpression *>(nested_expr)) {
+      return true;
+    }
   }
+
   auto unary = dynamic_cast<UnaryOpExpr *>(expr);
-  if (unary == NULL) {
-    return false;
-  } else {
+  if (unary) {
     return is_paren_or_primary_or_neg(unary->expr);
   }
+
+  return false;
 }
 
 void check_sub_expr_parens(Expression * left,
@@ -354,7 +360,7 @@ void check_header_guard(void) {
     " > /dev/null 2>&1";
   int status = std::system(command.c_str());
   if (WEXITSTATUS(status) == EXIT_FAILURE) {
-    error_list.emplace_back(Rule::R_8_B, "Every .h must compile on its own");
+    error_list.emplace_back(Rule::R_8_B, "Every .h must compile on its own", 0 /* TODO remove!! */);
   }
 
   std::transform(header_name.begin(), header_name.end(),
