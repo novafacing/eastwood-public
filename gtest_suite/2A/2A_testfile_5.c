@@ -9,7 +9,7 @@ struct node {
 int main(void) {
   struct node* head = (struct node*)malloc(sizeof(struct node));
   head->left_node = (struct node*)malloc(sizeof(struct node));
-  head->left_node->left_node = (struct node*)malloc(sizeof(struct node));
+  head->left_node->left_node = (struct node*)malloc(sizeof(struct node)  +  5*2);
   
   int temp = head->left_node->
 left_node->

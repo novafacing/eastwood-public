@@ -163,15 +163,10 @@ void check_space_arithmetic(NonCode * left, NonCode * right,
 }
 
 bool is_paren_or_primary_or_neg(Expression * expr) {
-  auto post_exprs = dynamic_cast<PostfixExpressions *>(expr);
-  if (post_exprs && post_exprs->postfix_expressions->size() == 1) {
-    auto nested_expr = post_exprs->PostfixExpressions[0];
-    if (dynamic_cast<PrimaryExpression *>(nested_expr) ||
-        dynamic_cast<ParenExpression *>(nested_expr)) {
-      return true;
-    }
+  if (dynamic_cast<PostfixExpressions *>(expr)) {
+    return true;
   }
-
+  
   auto unary = dynamic_cast<UnaryOpExpr *>(expr);
   if (unary) {
     return is_paren_or_primary_or_neg(unary->expr);
