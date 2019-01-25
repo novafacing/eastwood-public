@@ -101,7 +101,6 @@ void CompoundStatement::check_indents(int current_level, int increase) {
 }
 
 void CompoundStatement::case_check_indents(int current_level, int increase) {
-  std::cout << "In CASE check indents" << std::endl;
   /*
    * Coiterate over the statements and their non_codes. If a statement is not a
    * case label then it should be indented one step further
@@ -111,7 +110,8 @@ void CompoundStatement::case_check_indents(int current_level, int increase) {
   for (; s_it != statements->end(); s_it++, nc_it++) {
     // Compute the indent level based on statement type
     int statement_indent_level = current_level;
-    if (!dynamic_cast<CaseLabelStatement *>(*s_it)) {
+    if (!dynamic_cast<CaseLabelStatement *>(*s_it) &&
+        !dynamic_cast<DefaultLabelStatement *>(*s_it)) {
       statement_indent_level += increase;
     }
 
@@ -128,7 +128,7 @@ void CaseStatement::check_indents(int current_level, int increase) {
 
   if (dynamic_cast<CompoundStatement *>(body)) {
     dynamic_cast<CompoundStatement *>(body)->
-      case_check_indents(current_level + increase, increase);
+      case_check_indents(current_level, increase);
   } else {
     body->check_indents(current_level + increase, increase);
   }
