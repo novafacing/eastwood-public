@@ -155,6 +155,10 @@ void CaseLabelStatement::check_indents(int current_level,
 static void check_iteration_statement(NonCode * nc, Statement_ *body,
   int level, int increase) {
 
+  if (body == NULL) {
+    return;
+  }
+
   if (dynamic_cast<CompoundStatement *>(body) == NULL) {
     error_list.emplace_back(Rule::R_4_A,
       "Iteration statement body must be enclosed in braces", (nc)->start_line);
@@ -174,5 +178,9 @@ static void check_iteration_statement(NonCode * nc, Statement_ *body,
   for (; stat_it != internal_statements->statements->end(); stat_it++, noncode_it++) {
     check_indent_level(level, *noncode_it);
     (*stat_it)->check_indents(level + increase, increase);
+  }
+
+  if (noncode_it != internal_statements->non_codes->end()) {
+    check_indent_level(level - increase, *noncode_it);
   }
 }
