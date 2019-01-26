@@ -605,13 +605,18 @@ std::vector<std::string> check_for_errors(std::string filepath) {
   }
 
   std::string preprocess = std::string("gcc -E ") + file_to_check.string();
+  preprocess += " 2 >/dev/null";
   get_typein = popen(preprocess.c_str(), "r");
   if (get_typein == NULL) {
     perror("fdopen: ");
     exit(1);
   }
   get_typeparse();
-  pclose(get_typein);
+  int return_code = pclose(get_typein);
+
+  if (WEXITSTATUS(return_code) != 0) {
+    error_list.emplace_back(Rule::R_8_A, "Included file doesn't exist", 0);
+  }
 
   if (dump_types.getValue()) {
     std::cout << "Defined Types:\n";
