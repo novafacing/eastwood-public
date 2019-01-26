@@ -1368,6 +1368,8 @@ iteration_statement
 jump_statement
   : GOTO non_code IDENTIFIER non_code ';' {
       $$ = new GotoStatement($3);
+      error_list.emplace_back(Rule::R_11_D, "GOTO statements are forbidden",
+        @1.first_line - 1);
     }
   | CONTINUE non_code ';' {
       $$ = new JumpStatement(JumpStatement::Type::CONTINUE);
