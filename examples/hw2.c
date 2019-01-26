@@ -27,7 +27,7 @@ int input_tables(char *file_name) {
   FILE * file_in = fopen(file_name, "r");
 
   if (file_in == NULL) {
-    return FILE_READ_ERROR; /* Real comment besides code on line 30 */
+    return FILE_READ_ERROR;
   }
 
   int counter = 0;
