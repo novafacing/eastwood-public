@@ -65,6 +65,7 @@ std::map<Rule, std::string> rule_codes {
   {Rule::R_11_A, "XI.A"},
   {Rule::R_11_B, "XI.B"},
   {Rule::R_11_C, "XI.C"},
+  {Rule::R_11_D, "XI.D"},
   {Rule::R_12_A, "XII.A"},
   {Rule::R_12_B, "XII.B"},
   {Rule::R_12_C, "XII.C"},
@@ -142,6 +143,7 @@ std::map<Rule, std::string> rules {
   {Rule::R_11_B, "There should be at most one assignment per line."},
   {Rule::R_11_C, "Do not use embedded constants; except for general "
     "initialization purposes"},
+  {Rule::R_11_D, "GOTO statements are forbidden."},
   {Rule::R_12_A, "All variables must be initialized at the time they are "
     "declared."},
   {Rule::R_12_B, "All variables must be initialized at the time they are "
