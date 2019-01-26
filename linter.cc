@@ -92,6 +92,8 @@ TCLAP::SwitchArg dump_score(
     "", "score",
     "Print the score deduction calculated from the number of unique errors",
     cmd, false);
+TCLAP::SwitchArg all(
+    "a", "all", "Enable all command line arguments", cmd, false);
 TCLAP::UnlabeledMultiArg<std::string> file_args(
     "files", "The names of all files to be linted", true, "files to lint",
     false);
@@ -201,6 +203,8 @@ void check_headers(void) {
       error_list.emplace_back(Rule::R_8_A,
         "Missing header file for current source file", 0);
     }
+
+    // TODO *it->non_code should have two consecutive newlines
   }
 
   // Check that all files included using quotes exist locally
@@ -247,6 +251,8 @@ void check_headers(void) {
     }
   }
 
+  // TODO *(it - 1) should have two consecutive newlines
+
   for (; it != include_list.end(); it++) {
     if (!it->local) {
       error_list.emplace_back(Rule::R_8_E,
@@ -254,6 +260,8 @@ void check_headers(void) {
         it->line);
     }
   }
+
+  // TODO *(it - 1) should have two consecutive newlines
 }
 
 void check_pre_function_comment(NonCode * non_code) {
@@ -475,7 +483,7 @@ void dump_variable_names() {
 void check_function_length(int first_lineno, int last_lineno) {
   // TODO(brian) add config for JSON to set maxlen
   int maxlen = 50;
-  if (function_length.getValue() &&
+  if ((function_length.getValue() || all.getValue()) &&
       std::abs(last_lineno - first_lineno) > maxlen) {
     error_list.emplace_back(Rule::R_2_B,
       "Function length should not exceed " + std::to_string(maxlen) +
@@ -516,7 +524,7 @@ void check_do_while(NonCode *indent, int lineno) {
 }
 
 void check_comment_besides_code(NonCode *comment, int lineno) {
-  if (same_line_comment.getValue() == false) {
+  if (!same_line_comment.getValue() && !all.getValue()) {
     return;
   }
 
@@ -604,13 +612,18 @@ std::vector<std::string> check_for_errors(std::string filepath) {
   }
 
   std::string preprocess = std::string("gcc -E ") + file_to_check.string();
+  preprocess += " 2> /dev/null";
   get_typein = popen(preprocess.c_str(), "r");
   if (get_typein == NULL) {
     perror("fdopen: ");
     exit(1);
   }
   get_typeparse();
-  pclose(get_typein);
+  int return_code = pclose(get_typein);
+
+  if (WEXITSTATUS(return_code) != 0) {
+    error_list.emplace_back(Rule::R_8_A, "Included file doesn't exist", 0);
+  }
 
   if (dump_types.getValue()) {
     std::cout << "Defined Types:\n";
@@ -636,7 +649,7 @@ std::vector<std::string> check_for_errors(std::string filepath) {
   check_header_guard();
   check_for_tabs(file_lines);
   check_function_comments();
-  tu->check_indents(0, 2); // TODO segfaults
+  tu->check_indents(0, 2);
   return file_lines;
 }
 
@@ -671,34 +684,38 @@ int main(int argc, char **argv) {
     std::vector<std::string> file_lines =
       check_for_errors(std::string(file_name));
 
-    std::sort(error_list.begin(), error_list.end(),
-        [](auto& x, auto& y) {return x.line < y.line;});
-
     if (dump_code.getValue()) {
       tu->print();
       exit(0);
     }
 
-    for (auto& error : error_list) {
-      error.print(file_lines);
-    }
-
-    if (variable_switch.getValue()) {
+    if (variable_switch.getValue() || all.getValue()) {
       dump_variable_names();
     }
 
-    if (function_header.getValue()) {
+    if (function_header.getValue() || all.getValue()) {
       print_function_headers();
     }
 
-    if (print_comments.getValue()) {
+    if (print_comments.getValue() || all.getValue()) {
       print_normal_comments();
     }
 
-    if (dump_score.getValue()) {
+    std::sort(error_list.begin(), error_list.end(),
+        [](auto& x, auto& y) {return x.line < y.line;});
+
+    std::cout << std::endl << "Error List" << std::endl;
+    std::cout << "----------------------------" << std::endl;
+    for (auto& error : error_list) {
+      error.print(file_lines);
+    }
+    std::cout << "----------------------------" << std::endl;
+
+    if (dump_score.getValue() || all.getValue()) {
       int deduction = -calculate_score(2, 25);
       std::cout << "Linter Score: " << deduction << "\n";
     }
+
   } catch (TCLAP::ArgException &e) {
     std::cerr << "error: " << e.error() << " for arg " <<
       e.argId() << std::endl;

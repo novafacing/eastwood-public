@@ -77,6 +77,7 @@ enum class Rule {
   R_11_A,
   R_11_B,
   R_11_C,
+  R_11_D,
 
   R_12_A,
   R_12_B,
