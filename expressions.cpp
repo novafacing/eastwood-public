@@ -27,6 +27,18 @@
 #include <vector>
 
 /**************************************
+ * PrimaryExpression
+ **************************************
+ */
+PrimaryExpression::PrimaryExpression(Type type, std::string expr,
+  std::size_t line) :
+  type(type), expr(expr), line(line) {}
+
+int PrimaryExpression::check_assignments_in_expr(void) {
+  return 0;
+}
+
+/**************************************
  * ParenExpression
  **************************************
  */
