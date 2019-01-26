@@ -331,13 +331,23 @@ void check_post_function_comment(NonCode * non_code, std::string name) {
           non_code->non_code_list[0] != NonCode::Type::SPACE ||
           non_code->non_code_list[1] != NonCode::Type::ML_COMMENT) {
         error_list.emplace_back(Rule::R_5_D,
-          "Function footer comment malformed", 1);
+          "Function footer comment malformed", non_code->start_line - 1);
+      } else {
+        // Formatted properly, take out the V.B error for this line
+        for (auto it = error_list.begin(); it != error_list.end(); it++) {
+          if (it->rule == Rule::R_5_B &&
+              it->line == (std::uint64_t)(non_code->start_line - 1)) {
+            error_list.erase(it);
+            break;
+          }
+        }
       }
+      
       return;
+  } else {
+    error_list.emplace_back(Rule::R_5_D,
+      "Function missing function footer comment", non_code->start_line - 1);
   }
-
-  error_list.emplace_back(Rule::R_5_D,
-      "Function missing function footer comment", 1);
 }
 
 void check_function_comments(void) {
@@ -531,7 +541,7 @@ void check_comment_besides_code(NonCode *comment, int lineno) {
 
   // Check for duplicates
   for (auto it = error_list.begin(); it != error_list.end(); it++) {
-    if (it->line == (std::uint64_t) lineno) {
+    if (it->rule == Rule::R_5_B && it->line == (std::uint64_t) lineno) {
       return;
     }
   }
