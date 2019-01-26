@@ -61,14 +61,13 @@ struct PrimaryExpression : Expression {
     GENERIC,
   } type;
   std::string expr;
+  std::size_t line;
 
   /* Constructors & Destructors */
-  PrimaryExpression(Type type, std::string expr) : type(type), expr(expr) {}
+  PrimaryExpression(Type type, std::string expr, std::size_t line);
 
   /* AST Passes */
-  int check_assignments_in_expr(void) {
-    return 0;
-  }
+  int check_assignments_in_expr(void);
 
   virtual void print(void);
 };
