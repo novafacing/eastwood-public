@@ -100,9 +100,11 @@ class Error {
     WARN,
   } severity_level;
 
+  /*
   [[deprecated]] inline Error(Rule rule, std::string msg,
     SeverityLevel severity_level = SeverityLevel::ERROR) :
     rule(rule), msg(msg), line(yylineno-1), severity_level(severity_level) {}
+    */
 
   inline Error(Rule rule, std::string msg, std::uint64_t line,
                SeverityLevel severity_level = SeverityLevel::ERROR) :

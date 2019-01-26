@@ -169,19 +169,23 @@
 
 primary_expression
   : IDENTIFIER {
-      $$ = new PrimaryExpression(PrimaryExpression::Type::ID, $1);
+      $$ = new PrimaryExpression(PrimaryExpression::Type::ID, $1,
+        @1.first_line);
     }
   | constant {
-      $$ = new PrimaryExpression(PrimaryExpression::Type::CONSTANT, $1);
+      $$ = new PrimaryExpression(PrimaryExpression::Type::CONSTANT, $1,
+        @1.first_line);
     }
   | string {
-      $$ = new PrimaryExpression(PrimaryExpression::Type::STRING, $1);
+      $$ = new PrimaryExpression(PrimaryExpression::Type::STRING, $1,
+        @1.first_line);
     }
   | '(' non_code expression non_code ')' {
       $$ = new ParenExpression($3);
     }
   | generic_selection {
-      $$ = new PrimaryExpression(PrimaryExpression::Type::GENERIC, "TODO");
+      $$ = new PrimaryExpression(PrimaryExpression::Type::GENERIC, "TODO",
+        @1.first_line);
     }
   ;
 
@@ -578,7 +582,9 @@ declaration
       }
 
       if (count > 1) {
-        error_list.emplace_back(Rule::R_11_B, "Cannot have more than one assignment in an expression");
+        error_list.emplace_back(Rule::R_11_B,
+          "Cannot have more than one assignment in an expression",
+          @1.first_line);
       }
     }
   /* Static assertion */
@@ -641,7 +647,9 @@ init_declarator_list
       $$ = $1;
       $$->push_back($5);
 
-      error_list.emplace_back(Rule::R_12_A, "Place each variable initialization on its own line");
+      error_list.emplace_back(Rule::R_12_A,
+        "Place each variable initialization on its own line",
+        @1.first_line);
       delete $2;
       delete $4;
     }
@@ -675,7 +683,8 @@ init_declarator
     }
     error_list.insert(error_list.end(), errors.begin(), errors.end());
     error_list.emplace_back(Rule::R_12_B, "\"" + $1->name +
-      "\": was not initialized");
+      "\": was not initialized",
+      @1.first_line);
   }
   ;
 

@@ -169,13 +169,12 @@ bool is_paren_or_primary_or_neg(Expression * expr) {
   if (dynamic_cast<PostfixExpressions *>(expr)) {
     return true;
   }
-  
   auto unary = dynamic_cast<UnaryOpExpr *>(expr);
-  if (unary) {
+  if (unary == NULL) {
+    return false;
+  } else {
     return is_paren_or_primary_or_neg(unary->expr);
   }
-
-  return false;
 }
 
 void check_sub_expr_parens(Expression * left,
