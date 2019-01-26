@@ -6,23 +6,23 @@ All   Attempted   Done?
 1C    x           x
 1D    x           x
 
-2A    x           (Need to add support for indent checking)
+2A    x           x
 2B    -           x (Function too long as warning [flag])
 
 3A    x           x
 3B    x           x
 3C    x           x
-3D    x           (Need to check for blank line above/below, all being grouped at top of function, being lined up in column 1 (#defines))
+3D    x           NOT IMPLEMENTED
 3E    x           x
-3F    x           x (Still need to change error message to encompass everything)
+3F    x           x
 
-4A    x           (Need to add indentation etc)
-4B    x           (Check that func calls and decls are properly indented if ML)
+4A    x           x
+4B    x           NOT IMPLEMENTED
 4C    x           x
 
 5A    -           x (Dump all other comments [flag])
 5B    -           x (Warns for comments beside code [flag])
-5C    x           (Code and comments seperated by blank line)
+5C    x           NOT IMPLEMENTED
 5D    x           x
 5E    x           x
 
@@ -34,22 +34,23 @@ All   Attempted   Done?
 8B    x           x
 8C    x           x
 8D    x           x
-8E    x           (Check for blank_line between the groups)
-8F    x           (Build list of things that you used, check if you included all)
+8E    x           - (Doesn't check for newline between include groups)
+8F    x           NOT IMPLEMENTED
 8G    x           x
 
-9A    x           (Check assignment/equality parent being an if)
-9B    x           (Check for fclose and f_ptr = NULL)
-9C    x           (Check for = NULL after free)
-9D    0x90
-9E    -           (Could kind of check for it in a rudimentary way that the correct 0 was used. Could also dump every line where any of those things were used)
+9A    x           - Kinda works, should still be checked
+9B    x           NOT IMPLEMENTED
+9C    x           NOT IMPLEMENTED
+9D    0x90        NOT IMPLEMENTED
+9E    0x90        NOT IMPLEMENTED
 
-10    0x90
+10    0x90        NOT IMPLEMENTED
 
 11A   x           x
 11B   x           x
-11C   0x90
+11C   0x90        NOT IMPLEMENTED
+11D   x           x
 
 12A   x           x
 12B   x           x
-12C   -           (Check for scope, flag for distance between decl and use)
+12C   -           NOT IMPLEMENTED
