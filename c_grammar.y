@@ -1519,13 +1519,13 @@ non_code
   | non_code SL_COMMENT {
       $1->add(NonCode::Type::SL_COMMENT, @1.first_line, $2);
       comment_list.emplace_back($2);
-      check_comment_besides_code($1, @1.first_line);
+      check_comment_besides_code($1, @1.first_line - 1);
       $$ = $1;
     }
   | non_code ML_COMMENT {
       $1->add(NonCode::Type::ML_COMMENT, @1.first_line, $2);
       comment_list.emplace_back($2);
-      check_comment_besides_code($1, @1.first_line);
+      check_comment_besides_code($1, @1.first_line - 1);
       $$ = $1;
     }
   | {

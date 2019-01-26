@@ -136,7 +136,8 @@ std::vector<Error> check_global_variable(Declarator * decl) {
 }
 
 void check_internal_spacing(NonCode * indent, std::uint64_t line) {
-  if (!indent->single_space()) {
+  if (!indent->single_space() && ((indent->non_code_list.size() == 0) ||
+                (indent->non_code_list[0] != NonCode::Type::NEWLINE))) {
     error_list.emplace_back(Rule::R_3_C,
       "Space required after internal commas", line);
   }
@@ -527,6 +528,13 @@ void check_do_while(NonCode *indent, int lineno) {
 void check_comment_besides_code(NonCode *comment, int lineno) {
   if (!same_line_comment.getValue() && !all.getValue()) {
     return;
+  }
+
+  // Check for duplicates
+  for (auto it = error_list.begin(); it != error_list.end(); it++) {
+    if (it->line == (std::uint64_t) lineno) {
+      return;
+    }
   }
 
   for (auto it = comment->non_code_list.begin();
