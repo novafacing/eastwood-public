@@ -15,6 +15,7 @@ int g_product_count = 0;
 char g_product_name[MAX_RECORDS][MAX_PRODUCT_LEN] = {{0}, {0}};
 float g_unit_price[MAX_RECORDS] = {0};
 int g_availability[MAX_RECORDS][STORES] = {0};
+int random_global_variable = 0;
 
 /*
  * This function takes a file name, which corresponds to a table of
@@ -27,12 +28,12 @@ int input_tables(char *file_name) {
   FILE * file_in = fopen(file_name, "r");
 
   if (file_in == NULL) {
-    return FILE_READ_ERROR;
+  return FILE_READ_ERROR;
   }
 
   int counter = 0;
-  while (!feof(file_in)) {
-    if (fscanf(file_in, "%[^,],$%f,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d\n",
+while (!feof(file_in)) {
+    if (fscanf(file_in, "%[^,],$%f,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d\n", 
        g_product_name[counter], &g_unit_price[counter],
        &g_availability[counter][0], &g_availability[counter][1],
        &g_availability[counter][2], &g_availability[counter][3],
@@ -51,12 +52,7 @@ int input_tables(char *file_name) {
   g_product_count = counter;
   fclose(file_in);
   return counter;
-} /* input_tables() */
-
-/*
- * This function takes in a product name and returns that products
- * unit price as a float
- */
+}
 
 float unit_price(char *product_name) {
   for (int i = 0; i < g_product_count; i++) {
@@ -78,7 +74,7 @@ float net_worth(int store_number) {
     return OUT_OF_BOUNDS;
   }
 
-  float total_worth = 0;
+  float total_worth;
   for (int i = 0; i < g_product_count; i++) {
     total_worth += g_unit_price[i] * g_availability[i][store_number];
   }
@@ -115,23 +111,23 @@ float max_net_product(int store_number) {
  */
 
 int max_prod_availability(char *product_name) {
-  int product_index = -1;
+  int productIndex = -1;
   for (int i = 0; i < g_product_count; i++) {
-    if (!strcmp(product_name, g_product_name[i])) {
-      product_index = i;
+    if (!strcmp (product_name, g_product_name[i])) {
+      productIndex = i;
       break;
     }
   }
 
-  if (product_index == -1) {
+  if (productIndex == -1) {
     return NO_SUCH_PRODUCT;
   }
 
   int max_availability = 0;
   int max_availability_store_index = 0;
   for (int i = 0; i < STORES; i++) {
-    if (g_availability[product_index][i] > max_availability) {
-      max_availability = g_availability[product_index][i];
+    if(g_availability[productIndex][i] > max_availability) {
+      max_availability = g_availability[productIndex][i];
       max_availability_store_index = i;
     }
   }
@@ -145,7 +141,7 @@ int max_prod_availability(char *product_name) {
  */
 
 int max_store_availability(int store_number) {
-  if ((store_number < 0) || (store_number >= STORES)) {
+  if (store_number < 0 || store_number >= STORES) {
     return OUT_OF_BOUNDS;
   }
 

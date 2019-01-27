@@ -105,7 +105,8 @@ std::vector<Error> check_variable(Declarator * decl) {
     return {};
   } else {
     return {{Rule::R_1_A,
-      "\"" + decl->name + "\": Doesn't match the required format", decl->line}};
+      "\"" + decl->name + "\": Doesn't match the required format",
+      decl->line - 1}};
   }
 }
 
@@ -126,7 +127,7 @@ std::vector<Error> check_global_variable(Declarator * decl) {
   if (!std::regex_match(decl->name, results, global_regex)) {
     errors.emplace_back(Rule::R_1_D,
         "\"" + decl->name + "\": Doesn't match the required format",
-        decl->line);
+        decl->line - 1);
   }
 
   std::vector<Error> variable_errors = check_variable(decl);
@@ -275,13 +276,13 @@ void check_pre_function_comment(NonCode * non_code) {
       // after the function and check it against the regex
       if (!std::regex_match(non_code->comments.back(), results, pre_regex)) {
         error_list.emplace_back(Rule::R_7,
-          "Function header comment malformed", 1);
+          "Function header comment malformed", non_code->end_line + 1);
       }
 
       if (non_code->non_code_list.size() < 5) {
         error_list.emplace_back(Rule::R_5_E,
           "Function header comment doesn't have proper blank lines "
-          "surrounding it", 1);
+          "surrounding it", non_code->end_line + 1);
       } else {
         std::vector<NonCode::Type> correct_order = {NonCode::Type::NEWLINE,
                                                     NonCode::Type::NEWLINE,
@@ -293,7 +294,7 @@ void check_pre_function_comment(NonCode * non_code) {
           if (*it != correct_order[i]) {
             error_list.emplace_back(Rule::R_5_E,
               "Function header comment doesn't have proper blank lines "
-              "surrounding it", 1);
+              "surrounding it", non_code->end_line + 1);
           }
         }
       }
@@ -303,7 +304,7 @@ void check_pre_function_comment(NonCode * non_code) {
         if (*it == NonCode::Type::ML_COMMENT) {
           if (*(it + 1) != NonCode::Type::NEWLINE) {
             error_list.emplace_back(Rule::R_7,
-              "Function header comment malformed", 1);
+              "Function header comment malformed", non_code->end_line + 1);
           }
 
           break;
@@ -314,7 +315,7 @@ void check_pre_function_comment(NonCode * non_code) {
   }
 
   error_list.emplace_back(Rule::R_7,
-      "Function missing function header comment", 1);
+      "Function missing function header comment", non_code->end_line + 1);
 }
 
 void check_post_function_comment(NonCode * non_code, std::string name) {
