@@ -202,7 +202,7 @@ void check_headers(void) {
         "The header being implemented must be listed first", it->line);
     } else if (it == include_list.end()) {
       error_list.emplace_back(Rule::R_8_A,
-        "Missing header file for current source file", 0);
+        "Missing header file for current source file");
     }
 
     // TODO *it->non_code should have two consecutive newlines
@@ -336,7 +336,7 @@ void check_post_function_comment(NonCode * non_code, std::string name) {
         // Formatted properly, take out the V.B error for this line
         for (auto it = error_list.begin(); it != error_list.end(); it++) {
           if (it->rule == Rule::R_5_B &&
-              it->line == (std::uint64_t)(non_code->start_line - 1)) {
+              it->line == (non_code->start_line - 1)) {
             error_list.erase(it);
             break;
           }
@@ -541,7 +541,7 @@ void check_comment_besides_code(NonCode *comment, int lineno) {
 
   // Check for duplicates
   for (auto it = error_list.begin(); it != error_list.end(); it++) {
-    if (it->rule == Rule::R_5_B && it->line == (std::uint64_t) lineno) {
+    if (it->rule == Rule::R_5_B && it->line == lineno) {
       return;
     }
   }

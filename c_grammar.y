@@ -105,7 +105,7 @@
 %type <declaration> declaration
 %type <declarations> declaration_list
 %type <function_definition> function_definition
-%type <non_code> non_code
+%type <non_code> non_code non_code_list
 %type <translation_unit> translation_unit translation_unit_no_trailing_noncode
 
 %type <external_declaration> external_declaration
@@ -1513,26 +1513,31 @@ declaration_list
   ;
 
 non_code
-  : non_code SPACE {
-      $1->add(NonCode::Type::SPACE, @1.first_line);
+  : non_code_list {
+      $1->add_lines(@1.first_line, @1.last_line);
+    }
+
+non_code_list
+  : non_code_list SPACE {
+      $1->add(NonCode::Type::SPACE);
       $$ = $1;
     }
-  | non_code TAB {
-      $1->add(NonCode::Type::TAB, @1.first_line);
+  | non_code_list TAB {
+      $1->add(NonCode::Type::TAB);
       $$ = $1;
     }
-  | non_code NEWLINE {
-      $1->add(NonCode::Type::NEWLINE, @1.first_line);
+  | non_code_list NEWLINE {
+      $1->add(NonCode::Type::NEWLINE);
       $$ = $1;
     }
-  | non_code SL_COMMENT {
-      $1->add(NonCode::Type::SL_COMMENT, @1.first_line, $2);
+  | non_code_list SL_COMMENT {
+      $1->add(NonCode::Type::SL_COMMENT, $2);
       comment_list.emplace_back($2);
       check_comment_besides_code($1, @1.first_line - 1);
       $$ = $1;
     }
-  | non_code ML_COMMENT {
-      $1->add(NonCode::Type::ML_COMMENT, @1.first_line, $2);
+  | non_code_list ML_COMMENT {
+      $1->add(NonCode::Type::ML_COMMENT, $2);
       comment_list.emplace_back($2);
       check_comment_besides_code($1, @1.first_line - 1);
       $$ = $1;
