@@ -25,23 +25,7 @@
 #include <string>
 #include <vector>
 
-void NonCode::add(bool is_space) {
-  if (is_space) {
-    contains_spaces = true;
-  } else {
-    contains_tabs = true;
-  }
-  level++;
-}
-
-void NonCode::add(Type nc_type, std::uint64_t line,
-  std::string comment) {
-  if (start_line == -1) {
-    start_line = line;
-  } else {
-    end_line = line;
-  }
-
+void NonCode::add(Type nc_type, std::string comment) {
   non_code_list.push_back(nc_type);
   switch (nc_type) {
     case Type::SPACE:
@@ -62,6 +46,11 @@ void NonCode::add(Type nc_type, std::uint64_t line,
       comments.push_back(comment);
       break;
   }
+}
+
+void NonCode::add_lines(std::uint64_t start_line, std::uint64_t end_line) {
+  this->start_line = start_line;
+  this->end_line = end_line;
 }
 
 bool NonCode::single_space(void) {
