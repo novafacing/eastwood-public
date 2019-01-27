@@ -684,7 +684,7 @@ init_declarator
     error_list.insert(error_list.end(), errors.begin(), errors.end());
     error_list.emplace_back(Rule::R_12_B, "\"" + $1->name +
       "\": was not initialized",
-      @1.first_line);
+      @1.first_line - 1);
   }
   ;
 
