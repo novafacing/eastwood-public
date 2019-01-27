@@ -28,11 +28,11 @@ int input_tables(char *file_name) {
   FILE * file_in = fopen(file_name, "r");
 
   if (file_in == NULL) {
-    return FILE_READ_ERROR;
+  return FILE_READ_ERROR;
   }
 
   int counter = 0;
-  while (!feof(file_in)) {
+while (!feof(file_in)) {
     if (fscanf(file_in, "%[^,],$%f,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d\n", 
        g_product_name[counter], &g_unit_price[counter],
        &g_availability[counter][0], &g_availability[counter][1],
@@ -113,7 +113,7 @@ float max_net_product(int store_number) {
 int max_prod_availability(char *product_name) {
   int productIndex = -1;
   for (int i = 0; i < g_product_count; i++) {
-    if (!strcmp(product_name, g_product_name[i])) {
+    if (!strcmp (product_name, g_product_name[i])) {
       productIndex = i;
       break;
     }
