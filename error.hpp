@@ -116,7 +116,16 @@ class Error {
     if (real_line) {
       std::cout << " at line: " << line + 1;
     }
-    std::cout << "] " << msg << "\n";
+    std::cout << "] ";
+    switch(severity_level) {
+      case SeverityLevel::ERROR:
+        std::cout << "Error: ";
+        break;
+      case SeverityLevel::WARN:
+        std::cout << "Warning: ";
+        break;
+    }
+    std::cout << msg << "\n";
     if (real_line) {
       std::cout << file_lines[line] << "\n";
     }
