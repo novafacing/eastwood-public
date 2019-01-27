@@ -630,7 +630,6 @@ std::vector<std::string> check_for_errors(std::string filepath) {
   }
 
   std::string preprocess = std::string("gcc -E ") + file_to_check.string();
-  preprocess += " 2> /dev/null";
   get_typein = popen(preprocess.c_str(), "r");
   if (get_typein == NULL) {
     perror("fdopen: ");
@@ -639,8 +638,8 @@ std::vector<std::string> check_for_errors(std::string filepath) {
   get_typeparse();
   int return_code = pclose(get_typein);
 
-  if (WEXITSTATUS(return_code) != 0) {
-    error_list.emplace_back(Rule::R_8_A, "Included file doesn't exist", 0);
+  if (WEXITSTATUS(return_code) == EXIT_FAILURE) {
+    exit(1);
   }
 
   if (dump_types.getValue()) {
