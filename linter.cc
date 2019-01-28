@@ -94,6 +94,8 @@ TCLAP::SwitchArg dump_score(
     cmd, false);
 TCLAP::SwitchArg all(
     "a", "all", "Enable all command line arguments", cmd, false);
+TCLAP::SwitchArg sort_by_error(
+    "", "by-error", "Sort the results by error type", cmd, false);
 TCLAP::UnlabeledMultiArg<std::string> file_args(
     "files", "The names of all files to be linted", true, "files to lint",
     false);
@@ -687,6 +689,12 @@ int calculate_score(int deduction, int limit) {
   return std::min(limit, static_cast<int>(broken_rules.size() * deduction));
 }
 
+template <typename Enumeration>
+static typename std::underlying_type<Enumeration>::type
+  as_integer(Enumeration const value) {
+    return static_cast<typename std::underlying_type<Enumeration>::type>(value);
+}
+
 #ifndef TESTING
 int main(int argc, char **argv) {
   try {
@@ -719,8 +727,14 @@ int main(int argc, char **argv) {
       print_normal_comments();
     }
 
-    std::sort(error_list.begin(), error_list.end(),
-        [](auto& x, auto& y) {return x.line < y.line;});
+    if (sort_by_error.getValue()) {
+      std::sort(error_list.begin(), error_list.end(),
+          [](auto& x, auto& y) {
+            return as_integer(x.rule) < as_integer(y.rule);});
+    } else {
+      std::sort(error_list.begin(), error_list.end(),
+          [](auto& x, auto& y) {return x.line < y.line;});
+    }
 
     std::cout << std::endl << "Error List" << std::endl;
     std::cout << "----------------------------" << std::endl;
