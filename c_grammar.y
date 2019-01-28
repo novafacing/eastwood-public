@@ -1552,5 +1552,7 @@ int yyerror(struct YYLTYPE * yylloc_param, const char *s) {
     printf("*** Lexical Error %s %d.%d-%d.%d\n", s,
          yylloc_param->first_line, yylloc_param->first_column,
          yylloc_param->last_line, yylloc_param->last_column);
+    printf("If you are seeing this error make sure that your program compiles"
+           " successfully, before submitting a bug report\n");
     exit(1);
 }
