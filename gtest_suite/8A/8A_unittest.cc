@@ -37,10 +37,4 @@ TEST(EightATest, NotIncludedExists) {
   EXPECT_TRUE(execute_test_8A(filepath));
 }
 
-TEST(EightATest, IncludedDoesntExist) {
-  std::string filepath = "./8A_testfile_3.c";
-
-  EXPECT_TRUE(execute_test_8A(filepath));
-}
-
 }  // namespace
