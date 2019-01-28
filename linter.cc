@@ -686,7 +686,7 @@ int calculate_score(int deduction, int limit) {
     }
   }
 
-  return std::min(limit, static_cast<int>(broken_rules.size() * deduction));
+  return std::max(0, limit - static_cast<int>(broken_rules.size() * deduction));
 }
 
 template <typename Enumeration>
@@ -744,7 +744,7 @@ int main(int argc, char **argv) {
     std::cout << "----------------------------" << std::endl;
 
     if (dump_score.getValue() || all.getValue()) {
-      int deduction = -calculate_score(2, 25);
+      int deduction = calculate_score(2, 20);
       std::cout << "Linter Score: " << deduction << "\n";
     }
 
