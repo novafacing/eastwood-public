@@ -1285,10 +1285,6 @@ selection_statement
 
     check_control_flow_spacing($2, @2.first_line-1);
     $$ = new IfStatement($5, $9, $13, $8);
-    delete $2;
-    delete $6;
-    delete $8;
-    delete $10;
   }
   | IF non_code '(' non_code expression non_code ')' non_code statement {
     if ($5->check_assignments_in_expr() > 1) {
@@ -1297,8 +1293,6 @@ selection_statement
 
     check_control_flow_spacing($2, @2.first_line-1);
     $$ = new IfStatement($5, $9, NULL, $8);
-    delete $2;
-    delete $6;
   }
   | SWITCH non_code '(' non_code expression non_code ')' non_code statement {
     if ($5->check_assignments_in_expr() > 1) {
