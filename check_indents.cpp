@@ -140,7 +140,9 @@ void WhileStatement::check_indents(int current_level, int increase) {
 
 void IfStatement::check_indents(int current_level, int increase) {
   check_iteration_statement(last_noncode, left, current_level, increase);
-  check_iteration_statement(last_noncode, right, current_level, increase);
+  if (right) {
+    check_iteration_statement(last_noncode, right, current_level, increase);
+  }
 }
 
 void ForStatement::check_indents(int current_level, int increase) {
@@ -159,28 +161,35 @@ static void check_iteration_statement(NonCode * nc, Statement_ *body,
     return;
   }
 
-  if (dynamic_cast<CompoundStatement *>(body) == NULL) {
+  CompoundStatement * comp_stmt = dynamic_cast<CompoundStatement *>(body);
+  IfStatement * if_stmt = dynamic_cast<IfStatement *>(body);
+
+  if (comp_stmt == NULL && if_stmt == NULL) {
     error_list.emplace_back(Rule::R_4_A,
       "Iteration statement body must be enclosed in braces", (nc)->start_line);
 
     return;
   }
 
-  if (!(nc)->single_space()) {
-    error_list.emplace_back(Rule::R_4_A,
-      "Error with space after iteration/selection statement", (nc)->start_line);
-  }
+  if (if_stmt) {
+    if_stmt->check_indents(level, increase);
+  } else if (comp_stmt) {
+    if (!(nc)->single_space()) {
+      error_list.emplace_back(Rule::R_4_A,
+        "Error with space after iteration/selection statement",
+        (nc)->start_line);
+    }
 
-  CompoundStatement * internal_statements = dynamic_cast<CompoundStatement *>(body);
-  auto stat_it = internal_statements->statements->begin();
-  auto noncode_it = internal_statements->non_codes->begin();
+    auto stat_it = comp_stmt->statements->begin();
+    auto noncode_it = comp_stmt->non_codes->begin();
 
-  for (; stat_it != internal_statements->statements->end(); stat_it++, noncode_it++) {
-    check_indent_level(level, *noncode_it);
-    (*stat_it)->check_indents(level + increase, increase);
-  }
+    for (; stat_it != comp_stmt->statements->end(); stat_it++, noncode_it++) {
+      check_indent_level(level, *noncode_it);
+      (*stat_it)->check_indents(level + increase, increase);
+    }
 
-  if (noncode_it != internal_statements->non_codes->end()) {
-    check_indent_level(level - increase, *noncode_it);
+    if (noncode_it != comp_stmt->non_codes->end()) {
+      check_indent_level(level - increase, *noncode_it);
+    }
   }
 }
