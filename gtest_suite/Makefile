@@ -105,6 +105,10 @@ linter_test.o: ../linter.cc
 ./12B/12B_test: ./12B/12B_unittest.cc linter_test.o
 	$(CC) $(CCFLAGS) $(WARNFLAGS)  $(GTESTFLAGS) linter_test.o $(DEPS) ./12B/12B_unittest.cc libgtest.a gtest_main.cc -o ./12B/12B_test $(LDFLAGS)
 
+./regression/regression_test: ./regression/regression_unittest.cc linter_test.o
+	$(CC) $(CCFLAGS) $(WARNFLAGS)  $(GTESTFLAGS) linter_test.o $(DEPS) ./regression/regression_unittest.cc libgtest.a gtest_main.cc -o ./regression/regression_test $(LDFLAGS)
+
+
 .PHONY: clean
 clean:
 	rm -f *.o ./*/*_test 
