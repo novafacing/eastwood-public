@@ -208,7 +208,7 @@ void check_headers(void) {
         "Missing header file for current source file");
     }
 
-    // TODO *it->non_code should have two consecutive newlines
+    // TODO(connor) *it->non_code should have two consecutive newlines
   }
 
   // Check that all files included using quotes exist locally
@@ -255,7 +255,7 @@ void check_headers(void) {
     }
   }
 
-  // TODO *(it - 1) should have two consecutive newlines
+  // TODO(connor) *(it - 1) should have two consecutive newlines
 
   for (; it != include_list.end(); it++) {
     if (!it->local) {
@@ -265,7 +265,7 @@ void check_headers(void) {
     }
   }
 
-  // TODO *(it - 1) should have two consecutive newlines
+  // TODO(connor) *(it - 1) should have two consecutive newlines
 }
 
 void check_pre_function_comment(NonCode * non_code) {
@@ -345,7 +345,6 @@ void check_post_function_comment(NonCode * non_code, std::string name) {
           }
         }
       }
-      
       return;
   } else {
     error_list.emplace_back(Rule::R_5_D,
@@ -376,7 +375,7 @@ void check_header_guard(void) {
     " > /dev/null 2>&1";
   int status = std::system(command.c_str());
   if (WEXITSTATUS(status) == EXIT_FAILURE) {
-    error_list.emplace_back(Rule::R_8_B, "Every .h must compile on its own", 0 /* TODO remove!! */);
+    error_list.emplace_back(Rule::R_8_B, "Every .h must compile on its own");
   }
 
   std::transform(header_name.begin(), header_name.end(),
@@ -747,7 +746,6 @@ int main(int argc, char **argv) {
       int deduction = calculate_score(2, 20);
       std::cout << "Linter Score: " << deduction << "\n";
     }
-
   } catch (TCLAP::ArgException &e) {
     std::cerr << "error: " << e.error() << " for arg " <<
       e.argId() << std::endl;
