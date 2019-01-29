@@ -52,6 +52,8 @@ struct NonCode {
   void add(Type nc_type, std::string comment = "");
   void add_lines(std::uint64_t start_line, std::uint64_t end_line);
   bool single_space(void);
+  bool line_wrap(void);
+  bool empty(void);
   bool empty_line(void);
   bool padded_both(void);
   bool padded_below(void);

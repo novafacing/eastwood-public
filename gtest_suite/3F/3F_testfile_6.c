@@ -1,8 +1,8 @@
 int main() {
   int arr[50];
-  arr [50];
+  arr[50];
   example(arr[2]);
-  test_function();
+  test_function ();
   a.first;
   a->second;
   arr[2]++;

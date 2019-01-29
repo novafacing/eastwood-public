@@ -76,27 +76,25 @@ void TranslationUnit::check_indents(int current_level, int increase) {
   }
 }
 
-void CompoundStatement::check_indents(int current_level, int increase) {
-  for (auto& stat : *(statements)) {
-    stat->check_indents(current_level + increase, increase);
+static void check_nested_statement(Statement_ * stmt, NonCode * nc,
+  int current_level, int increase) {
+  if (!dynamic_cast<PoundDefine *>(stmt)) {
+    // Flag errors
+    check_indent_level(current_level, nc);
+
+    // Recursively check child statements
+    (stmt)->check_indents(current_level + increase, increase);
   }
+}
 
-  for (auto it = non_codes->begin(); it != non_codes->end() - 1; it++) {
-    int temp = current_level;
-    auto rev = (*it)->non_code_list.rbegin();
-    for (; rev != (*it)->non_code_list.rend(); rev++) {
-      if ((*rev) == NonCode::Type::SPACE) {
-        temp--;
-      } else {
-        break;
-      }
-    }
-
-    if (temp != 0 || rev == (*it)->non_code_list.rend() ||
-        *(rev) != NonCode::Type::NEWLINE) {
-      error_list.emplace_back(Rule::R_4_A,
-        "Indentation error", (*it)->start_line);
-    }
+void CompoundStatement::check_indents(int current_level, int increase) {
+  /*
+   * Coiterate over the statements and their non_codes.
+   */
+  auto s_it = statements->begin();
+  auto nc_it = non_codes->begin();
+  for (; s_it != statements->end(); s_it++, nc_it++) {
+    check_nested_statement(*s_it, *nc_it, current_level, increase);
   }
 }
 
@@ -115,11 +113,7 @@ void CompoundStatement::case_check_indents(int current_level, int increase) {
       statement_indent_level += increase;
     }
 
-    // Flag errors
-    check_indent_level(statement_indent_level, *nc_it);
-
-    // Recursively check child statements
-    (*s_it)->check_indents(statement_indent_level + increase, increase);
+    check_nested_statement(*s_it, *nc_it, statement_indent_level, increase);
   }
 }
 

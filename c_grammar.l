@@ -45,16 +45,16 @@ extern void yyerror(const char *);  /* prints grammar violation message */
 "//"                     BEGIN(sl_comment); {}
 <sl_comment>[^\n]*\n     BEGIN(INITIAL); { yylval->chars = strdup(yytext); return SL_COMMENT; }
 
-"#define"                BEGIN(define);
+"#"[\t ]*"define"                BEGIN(define);
 <define>[ \t]*           { }
 <define>{L}{A}*          BEGIN(define_body); { yylval->chars = strdup(yytext); return DEFINE_ID; }
 
 <define_body>[^\n]*\n    BEGIN(INITIAL); { yylval->chars = strdup(yytext); return DEFINE_BODY; }
 
-"#include"           { return(INCLUDE); }
-"#ifndef"            { return(IFNDEF); }
-"#endif"             { return(ENDIF); }
-"#ifdef"             { return(IFDEF); }
+"#"[\t ]*"include"           { return(INCLUDE); }
+"#"[\t ]*"ifndef"            { return(IFNDEF); }
+"#"[\t ]*"endif"             { return(ENDIF); }
+"#"[\t ]*"ifdef"             { return(IFDEF); }
 \<[a-zA-Z.]+\>       {yylval->chars = strdup(yytext); return (GLOBAL_INCLUDE); }
 
 "auto"               { return(AUTO); }
