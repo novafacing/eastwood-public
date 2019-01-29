@@ -67,4 +67,34 @@ TEST(ThreeBTest, MixedIncorrect) {
   EXPECT_TRUE(execute_test_3B(filepath));
 }
 
+TEST(ThreeFTest, ArrayIncorrect) {
+  std::string filepath = "./3B_testfile_8.c";
+
+  EXPECT_TRUE(execute_test_3B(filepath));
+}
+
+TEST(ThreeFTest, StructDotIncorrect) {
+  std::string filepath = "./3B_testfile_9.c";
+
+  EXPECT_TRUE(execute_test_3B(filepath));
+}
+
+TEST(ThreeFTest, StructArrowIncorrect) {
+  std::string filepath = "./3B_testfile_10.c";
+
+  EXPECT_TRUE(execute_test_3B(filepath));
+}
+
+TEST(ThreeFTest, PlusPlusIncorrect) {
+  std::string filepath = "./3B_testfile_11.c";
+
+  EXPECT_TRUE(execute_test_3B(filepath));
+}
+
+TEST(ThreeFTest, MinusMinusIncorrect) {
+  std::string filepath = "./3B_testfile_12.c";
+
+  EXPECT_TRUE(execute_test_3B(filepath));
+}
+
 }  // namespace

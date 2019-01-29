@@ -58,6 +58,16 @@ bool NonCode::single_space(void) {
     !contains_newlines && !contains_comments;
 }
 
+bool NonCode::line_wrap(void) {
+  return !contains_comments && !non_code_list.empty() &&
+    non_code_list[0] == Type::NEWLINE;
+}
+
+bool NonCode::empty(void) {
+  return !contains_newlines && !contains_tabs &&
+    !contains_spaces && !contains_comments;
+}
+
 bool NonCode::empty_line(void) {
   return !contains_tabs && !contains_spaces && !contains_comments &&
     non_code_list.size() == 2;

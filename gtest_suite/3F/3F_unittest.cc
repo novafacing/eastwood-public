@@ -55,7 +55,7 @@ TEST(ThreeFTest, ComplexCorrect) {
   EXPECT_FALSE(execute_test_3F(filepath));
 }
 
-TEST(ThreeFTest, ArrayIncorrect) {
+TEST(ThreeFTest, FuncCallNoArgsIncorrect) {
   std::string filepath = "./3F_testfile_6.c";
 
   EXPECT_TRUE(execute_test_3F(filepath));
@@ -63,36 +63,6 @@ TEST(ThreeFTest, ArrayIncorrect) {
 
 TEST(ThreeFTest, FuncCallArgsIncorrect) {
   std::string filepath = "./3F_testfile_7.c";
-
-  EXPECT_TRUE(execute_test_3F(filepath));
-}
-
-TEST(ThreeFTest, FuncCallNoArgsIncorrect) {
-  std::string filepath = "./3F_testfile_8.c";
-
-  EXPECT_TRUE(execute_test_3F(filepath));
-}
-
-TEST(ThreeFTest, StructDotIncorrect) {
-  std::string filepath = "./3F_testfile_9.c";
-
-  EXPECT_TRUE(execute_test_3F(filepath));
-}
-
-TEST(ThreeFTest, StructArrowIncorrect) {
-  std::string filepath = "./3F_testfile_10.c";
-
-  EXPECT_TRUE(execute_test_3F(filepath));
-}
-
-TEST(ThreeFTest, PlusPlusIncorrect) {
-  std::string filepath = "./3F_testfile_11.c";
-
-  EXPECT_TRUE(execute_test_3F(filepath));
-}
-
-TEST(ThreeFTest, MinusMinusIncorrect) {
-  std::string filepath = "./3F_testfile_12.c";
 
   EXPECT_TRUE(execute_test_3F(filepath));
 }

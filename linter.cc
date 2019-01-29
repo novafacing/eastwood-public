@@ -147,11 +147,28 @@ void check_internal_spacing(NonCode * indent, std::uint64_t line) {
 }
 
 void check_operation_spacing(NonCode * indent, std::uint64_t line) {
-  if (!indent->single_space()) {
+  if (!indent->single_space() && !indent->line_wrap()) {
     error_list.emplace_back(Rule::R_3_B,
-      "Space requred around operators", line);
+      "Space required around operators", line);
   }
 }
+
+void check_unary_data_ref_spacing(NonCode * nc, std::uint64_t line) {
+  if (!nc->empty()) {
+    error_list.emplace_back(Rule::R_3_B,
+      "No space required around unary and reference operators",
+      line);
+  }
+}
+
+void check_function_spacing(NonCode * nc, std::uint64_t line) {
+  if (!nc->empty()) {
+    error_list.emplace_back(Rule::R_3_F,
+      "Cannot put space between function name and parentheses preceding "
+      "argument list.", line);
+  }
+}
+
 
 void check_control_flow_spacing(NonCode * indent, std::uint64_t line) {
   if (!indent->single_space()) {
@@ -177,15 +194,6 @@ bool is_paren_or_primary_or_neg(Expression * expr) {
     return false;
   } else {
     return is_paren_or_primary_or_neg(unary->expr);
-  }
-}
-
-void check_sub_expr_parens(Expression * left,
-  Expression * right, std::size_t line) {
-  if (!is_paren_or_primary_or_neg(left) ||
-      !is_paren_or_primary_or_neg(right)) {
-    error_list.emplace_back(Rule::R_6,
-      "Subexpressions must be placed in parens", line);
   }
 }
 

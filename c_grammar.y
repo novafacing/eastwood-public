@@ -242,72 +242,51 @@ postfix_expression
   | postfix_expression non_code '[' non_code expression non_code ']' {
       $$ = $1;
 
-      if ($2->contains_tabs || $2->contains_spaces || $2->contains_newlines || $2->contains_comments) {
-        error_list.emplace_back(Rule::R_3_F, "Cannot put space between function name and parentheses preceding argument list.", @1.first_line - 1);
-      }
+      check_unary_data_ref_spacing($2, @1.first_line-1);
 
       $$->push_back(new ArrayAccess($5));
     }
   | postfix_expression non_code '(' non_code ')' {
       $$ = $1;
 
-      if ($2->contains_tabs || $2->contains_spaces || $2->contains_newlines || $2->contains_comments) {
-        error_list.emplace_back(Rule::R_3_F, "Cannot put space between function name and parentheses preceding argument list.", @1.first_line - 1);
-      }
+      check_function_spacing($2, @1.first_line-1);
 
       $$->push_back(new FunctionCall(new std::vector<Expression *>()));
     }
   | postfix_expression non_code '(' non_code argument_expression_list non_code ')' {
       $$ = $1;
 
-      if ($2->contains_tabs || $2->contains_spaces || $2->contains_newlines || $2->contains_comments) {
-        error_list.emplace_back(Rule::R_3_F, "Cannot put space between function name and parentheses preceding argument list.", @1.first_line - 1);
-      }
+      check_function_spacing($2, @1.first_line-1);
 
       $$->push_back(new FunctionCall($5));
     }
   | postfix_expression non_code '.' non_code IDENTIFIER {
       $$ = $1;
 
-      if ($2->contains_tabs || $2->contains_spaces || $2->contains_newlines || $2->contains_comments) {
-        error_list.emplace_back(Rule::R_3_F, "Cannot put space between function name and parentheses preceding argument list.", @1.first_line - 1);
-      }
-
-      if ($4->contains_tabs || $4->contains_spaces || $4->contains_newlines || $4->contains_comments) {
-        error_list.emplace_back(Rule::R_3_F, "Cannot put space between function name and parentheses preceding argument list.", @1.first_line - 1);
-      }
+      check_unary_data_ref_spacing($2, @1.first_line-1);
+      check_unary_data_ref_spacing($4, @1.first_line-1);
 
       $$->push_back(new StructAccess($5, false));
     }
   | postfix_expression non_code PTR_OP non_code IDENTIFIER {
       $$ = $1;
 
-      if ($2->contains_tabs || $2->contains_spaces || $2->contains_newlines || $2->contains_comments) {
-        error_list.emplace_back(Rule::R_3_F, "Cannot put space between function name and parentheses preceding argument list.", @1.first_line - 1);
-      }
-
-      if ($4->contains_tabs || $4->contains_spaces || $4->contains_newlines || $4->contains_comments) {
-        error_list.emplace_back(Rule::R_3_F, "Cannot put space between function name and parentheses preceding argument list.", @1.first_line - 1);
-      }
-
+      check_unary_data_ref_spacing($2, @1.first_line-1);
+      check_unary_data_ref_spacing($4, @1.first_line-1);
 
       $$->push_back(new StructAccess($5, true));
     }
   | postfix_expression non_code INC_OP {
       $$ = $1;
 
-      if ($2->contains_tabs || $2->contains_spaces || $2->contains_newlines || $2->contains_comments) {
-        error_list.emplace_back(Rule::R_3_F, "Cannot put space between function name and parentheses preceding argument list.", @1.first_line - 1);
-      }
+      check_unary_data_ref_spacing($2, @1.first_line-1);
 
       $$->push_back(new IncPostfixExpr());
     }
   | postfix_expression non_code DEC_OP {
       $$ = $1;
 
-      if ($2->contains_tabs || $2->contains_spaces || $2->contains_newlines || $2->contains_comments) {
-        error_list.emplace_back(Rule::R_3_F, "Cannot put space between function name and parentheses preceding argument list.", @1.first_line - 1);
-      }
+      check_unary_data_ref_spacing($2, @1.first_line-1);
 
       $$->push_back(new DecPostfixExpr());
     }
@@ -344,6 +323,7 @@ unary_expression
       $$ = new DecUnaryExpr($3);
     }
   | unary_operator non_code cast_expression {
+      check_unary_data_ref_spacing($2, @1.first_line-1);
       $$ = new UnaryOpExpr($3, $1);
     }
   | SIZEOF non_code unary_expression {
@@ -489,7 +469,7 @@ logical_and_expression
     }
   | logical_and_expression non_code AND_OP non_code inclusive_or_expression {
       check_space_arithmetic($2, $4, @2.first_line-1);
-      check_sub_expr_parens($1, $5, @1.first_line - 1);
+      check_sub_expr_parens<LogAndExpression>($1, $5, @1.first_line - 1);
       $$ = new LogAndExpression($1, $5);
     }
   ;
@@ -500,7 +480,7 @@ logical_or_expression
     }
   | logical_or_expression non_code OR_OP non_code logical_and_expression {
       check_space_arithmetic($2, $4, @2.first_line-1);
-      check_sub_expr_parens($1, $5, @1.first_line - 1);
+      check_sub_expr_parens<LogOrExpression>($1, $5, @1.first_line - 1);
       $$ = new LogOrExpression($1, $5);
     }
   ;
@@ -673,7 +653,10 @@ init_declarator
   }
   | declarator {
     $$ = new InitDeclarator($1, NULL, false);
-
+    // Check if the declarator is a function prototype
+    auto decls = $1->postfix_declarators;
+    if (decls->size() != 2 ||
+        !dynamic_cast<FunctionParamDeclarator *>((*decls)[1])) {
     std::vector<Error> errors;
     variable_list.emplace_back($1->name);
     if (in_function) {
@@ -685,6 +668,7 @@ init_declarator
     error_list.emplace_back(Rule::R_12_B, "\"" + $1->name +
       "\": was not initialized",
       @1.first_line - 1);
+    }
   }
   ;
 
@@ -771,6 +755,12 @@ struct_or_union_specifier
   | struct_or_union non_code IDENTIFIER {
       $$ = new StructSpecifier($1, new std::string($3), NULL);
     }
+  | struct_or_union non_code TYPEDEF_NAME non_code '{' non_code struct_declaration_list non_code '}' {
+      $$ = new StructSpecifier($1, new std::string($3), $7);
+    }
+  | struct_or_union non_code TYPEDEF_NAME {
+      $$ = new StructSpecifier($1, new std::string($3), NULL);
+    }
   ;
 
 struct_or_union
@@ -806,42 +796,33 @@ struct_declaration
     }
   ;
 
+specifier_qualifier_list
+  : type_specifier non_code specifier_qualifier_list {
+      $$ = $3;
+      $$->insert($$->begin(), $1);
+    }
+  | type_specifier {
+      $$ = new std::vector<DeclarationSpecifier *>();
+      $$->push_back($1);
+    }
+  | type_qualifier non_code specifier_qualifier_list {
+      $$ = $3;
+      $$->insert($$->begin(), $1);
+    }
+  | type_qualifier {
+      $$ = new std::vector<DeclarationSpecifier *>();
+      $$->push_back($1);
+    }
+  ;
+
 type_qualifier_list
   : type_qualifier non_code type_qualifier_list {
-      //specifier_qualifier_list {
-      // TODO should the rightmost nonterminal be a type_qual_list???
       $$ = $3;
       $$->insert($$->begin(), $1);
     }
   | type_qualifier {
       $$ = new std::vector<DeclarationSpecifier *>;
       $$->push_back($1);
-    }
-  ;
-
-specifier_qualifier_list
-  : type_specifier {
-      $$ = new std::vector<DeclarationSpecifier *>();
-      $$->push_back($1);
-    }
-  | type_qualifier_list {
-      $$ = $1;
-    }
-  | type_qualifier_list non_code type_specifier {
-      $$ = $1;
-      $$->push_back($3);
-    }
-  | type_specifier non_code type_qualifier_list {
-      $$ = $3;
-      $$->insert($$->begin(), $1);
-    }
-  | type_qualifier_list non_code type_specifier non_code type_qualifier_list {
-      $$ = $1;
-      $$->push_back($3);
-      for (const auto& spec : *$5) {
-        $$->push_back(spec);
-      }
-      delete $5;
     }
   ;
 
