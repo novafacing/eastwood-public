@@ -43,13 +43,13 @@ extern void yyerror(const char *);  /* prints grammar violation message */
 <ml_comment>([^*]*|[*]+[^/])+"*/" BEGIN(INITIAL); { yylval->chars = strdup(yytext); return ML_COMMENT; }
 
 "//"                     BEGIN(sl_comment); {}
-<sl_comment>[^\n]*\n     BEGIN(INITIAL); { yylval->chars = strdup(yytext); return SL_COMMENT; }
+<sl_comment>[^\n]*\n     BEGIN(INITIAL); { yylval->chars = strdup(yytext); unput('\n'); return SL_COMMENT; }
 
 "#"[\t ]*"define"                BEGIN(define);
 <define>[ \t]*           { }
 <define>{L}{A}*          BEGIN(define_body); { yylval->chars = strdup(yytext); return DEFINE_ID; }
 
-<define_body>[^\n]*\n    BEGIN(INITIAL); { yylval->chars = strdup(yytext); return DEFINE_BODY; }
+<define_body>[^\n]*\n    BEGIN(INITIAL); { yylval->chars = strdup(yytext); unput('\n'); return DEFINE_BODY; }
 
 "#"[\t ]*"include"           { return(INCLUDE); }
 "#"[\t ]*"ifndef"            { return(IFNDEF); }
