@@ -96,12 +96,14 @@ TCLAP::SwitchArg all(
     "a", "all", "Enable all command line arguments", cmd, false);
 TCLAP::SwitchArg sort_by_error(
     "", "by-error", "Sort the results by error type", cmd, false);
+TCLAP::MultiArg<std::string> include_paths(
+    "I", "", "Include path for header resolution", false, "string");
 TCLAP::UnlabeledMultiArg<std::string> file_args(
     "files", "The names of all files to be linted", true, "files to lint",
     false);
 
 std::vector<Error> check_variable(Declarator * decl) {
-  std::regex local_regex{R"([a-z][a-z_]*)"};
+  std::regex local_regex{R"([a-z][a-z0-9_]*)"};
   std::smatch results;
   if (std::regex_match(decl->name, results, local_regex)) {
     return {};
@@ -433,11 +435,18 @@ void check_header_guard(void) {
 }
 
 void check_constant_body(std::string constant, int lineno) {
+  // remove comments
+  std::regex comment_regex{R"(([/][*]([^*]*|[*]+[^/])+[*][/])|(//.*))"};
+  constant = std::regex_replace(constant, comment_regex, "");
+
   // trim whitespace
   constant.erase(constant.begin(),
       std::find_if(constant.begin(), constant.end(), [](int ch) {
       return !std::isspace(ch);
   }));
+  constant.erase(std::find_if(constant.rbegin(), constant.rend(), [](int ch) {
+      return !std::isspace(ch);
+  }).base(), constant.end());
 
   if (constant.empty()) {
     return;
@@ -639,7 +648,13 @@ std::vector<std::string> check_for_errors(std::string filepath) {
     exit(1);
   }
 
-  std::string preprocess = std::string("gcc -E ") + file_to_check.string();
+  std::string include_dirs = "";
+  for (auto include_dir : include_paths.getValue()) {
+    include_dirs += ("-I " + include_dir + " ");
+  }
+
+  std::string preprocess = std::string("gcc -E ") + include_dirs +
+    file_to_check.string();
   get_typein = popen(preprocess.c_str(), "r");
   if (get_typein == NULL) {
     perror("fdopen: ");
@@ -705,6 +720,7 @@ static typename std::underlying_type<Enumeration>::type
 #ifndef TESTING
 int main(int argc, char **argv) {
   try {
+    cmd.add(include_paths);
     cmd.add(file_args);
 
     cmd.parse(argc, argv);
