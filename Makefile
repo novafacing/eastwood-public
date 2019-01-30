@@ -1,29 +1,39 @@
 cc= clang
 CC= clang++
-ccFLAGS= -ggdb3 -std=c11
-CCFLAGS= -ggdb3 -std=c++17 -I ./third_party/tclap-1.2.2/include
+ccFLAGS= -std=c11
+CCFLAGS= -std=c++17 -I ./third_party/tclap-1.2.2/include
 LDFLAGS= -lstdc++fs
 WARNFLAGS= -Wall -Wextra -pedantic
 
 LEX=flex
-YACC=bison -d -t --debug --verbose
+YACC=bison
 
-EDIT_MODE_ON=true
-DEBUG=
+LEXFLAGS=
+YACCFLAGS= -d
+
+DEBUG=1
+RELEASE=
 
 AST_NODE_OBJS=expressions.o statements.o declarators.o non_code.o nodes.o
 
 ifdef DEBUG
-	CCFLAGS+= -DDEBUG -DDEBUG_COLOR -fsanitize=address -fsanitize=undefined
+	ccFLAGS+= -ggdb3 -DDEBUG
+	CCFLAGS+= -ggdb3 -DDEBUG
+	YACCFLAGS+= --debug --verbose
+endif
+
+ifdef RELEASE
+	ccFLAGS+= -O3
+	CCFLAGS+= -O3
 endif
 
 all: linter
 
 ./get_types/lex.yy.cc: ./get_types/get_types.l
-	$(LEX) -o ./get_types/lex.yy.cc ./get_types/get_types.l
+	$(LEX) $(LEXFLAGS) -o ./get_types/lex.yy.cc ./get_types/get_types.l
 
 ./get_types/get_types.tab.hh: ./get_types/get_types.y
-	$(YACC) -o ./get_types/get_types.tab.cc ./get_types/get_types.y
+	$(YACC) $(YACCFLAGS) -o ./get_types/get_types.tab.cc ./get_types/get_types.y
 
 ./get_types/lex.yy.o: ./get_types/lex.yy.cc ./get_types/get_types.tab.cc ./get_types/get_types.tab.hh
 	$(CC) $(CCFLAGS) -o ./get_types/lex.yy.o -c ./get_types/lex.yy.cc
@@ -35,13 +45,13 @@ all: linter
 	$(CC) $(CCFLAGS) -o ./get_types/get_types.tab.o -c ./get_types/get_types.tab.cc
 
 lex.yy.cc: c_grammar.l
-	$(LEX) -o lex.yy.cc c_grammar.l
+	$(LEX) $(LEXFLAGS) -o lex.yy.cc c_grammar.l
 
 lex.yy.o: lex.yy.cc
 	$(CC) $(CCFLAGS) -c lex.yy.cc
 
 y.tab.cc: c_grammar.y
-	$(YACC) -o y.tab.cc c_grammar.y
+	$(YACC) $(YACCFLAGS) -o y.tab.cc c_grammar.y
 
 y.tab.o: y.tab.cc
 	$(CC) $(CCFLAGS) -c y.tab.cc
