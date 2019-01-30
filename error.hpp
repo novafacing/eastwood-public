@@ -117,7 +117,7 @@ class Error {
       std::cout << " at line: " << line + 1;
     }
     std::cout << "] ";
-    switch(severity_level) {
+    switch (severity_level) {
       case SeverityLevel::ERROR:
         std::cout << "Error: ";
         break;

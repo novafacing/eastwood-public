@@ -726,7 +726,14 @@ int main(int argc, char **argv) {
     cmd.parse(argc, argv);
 
     std::vector<std::string> file_names = file_args.getValue();
+#ifdef DEBUG
     yydebug = debug_switch.getValue();
+#else
+    if (debug_switch.getValue()) {
+      std::cerr << "Project not built with lex/yacc debug info\n";
+      std::exit(1);
+    }
+#endif
 
     const std::string& file_name = file_names[0];
 

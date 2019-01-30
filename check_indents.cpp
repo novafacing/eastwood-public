@@ -150,7 +150,6 @@ void CaseLabelStatement::check_indents(int current_level,
 
 static void check_iteration_statement(NonCode * nc, Statement_ *body,
   int level, int increase) {
-
   if (body == NULL) {
     return;
   }
