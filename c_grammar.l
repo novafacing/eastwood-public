@@ -55,7 +55,7 @@ extern void yyerror(const char *);  /* prints grammar violation message */
 "#"[\t ]*"ifndef"            { return(IFNDEF); }
 "#"[\t ]*"endif"             { return(ENDIF); }
 "#"[\t ]*"ifdef"             { return(IFDEF); }
-\<[a-zA-Z.]+\>       {yylval->chars = strdup(yytext); return (GLOBAL_INCLUDE); }
+\<[a-zA-Z0-9_.-]+\>       {yylval->chars = strdup(yytext); return (GLOBAL_INCLUDE); }
 
 "auto"               { return(AUTO); }
 "break"              { return(BREAK); }
