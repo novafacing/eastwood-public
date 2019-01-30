@@ -64,7 +64,7 @@ void TranslationUnit::check_indents(int current_level, int increase) {
     }
   }
 
-  for (auto it = non_codes.begin(); it != non_codes.end(); it++) {
+  for (auto it = non_codes.begin(); it != non_codes.end()-1; it++) {
     if ((*it)->non_code_list.size() == 0) {
       continue;
     }
