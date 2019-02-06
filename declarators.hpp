@@ -369,6 +369,16 @@ struct AssignmentInitializer : Initializer {
   virtual void print(void);
 };
 
+struct NonISOEmptyInitializer : Initializer {
+  /* Data Members */
+
+  /* Constructors & Destructors */
+
+  /* AST Passes */
+  virtual void print(void);
+};
+
+
 struct InitDeclarator {
   /* Data Members */
   Declarator * declarator;

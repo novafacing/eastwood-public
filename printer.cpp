@@ -592,6 +592,10 @@ void AssignmentInitializer::print(void) {
   expr->print();
 }
 
+void NonISOEmptyInitializer::print(void) {
+  // this function is a nop
+}
+
 void InitDeclarator::print(void) {
   declarator->print();
   if (initializer) {

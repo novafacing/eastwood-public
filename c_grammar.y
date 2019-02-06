@@ -1121,6 +1121,9 @@ initializer
   | assignment_expression {
       $$ = new AssignmentInitializer($1);
     }
+  | '{' non_code '}' {
+      $$ = new NonISOEmptyInitializer();
+    }
   ;
 
 initializer_list
