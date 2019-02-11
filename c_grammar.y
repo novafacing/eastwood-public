@@ -83,6 +83,7 @@
 
 %token  <chars> IDENTIFIER GLOBAL_INCLUDE STRING_LITERAL DEFINE_ID DEFINE_BODY SL_COMMENT ML_COMMENT
 %token <chars> I_CONSTANT F_CONSTANT ENUMERATION_CONSTANT FUNC_NAME TYPEDEF_NAME
+%token <non_code> NON_CODE
 %token  INCLUDE DEFINE ENDIF IFDEF IFNDEF
 %token  SIZEOF
 %token	PTR_OP INC_OP DEC_OP LEFT_OP RIGHT_OP LE_OP GE_OP EQ_OP NE_OP
@@ -1496,32 +1497,15 @@ non_code
     }
 
 non_code_list
-  : non_code_list SPACE {
-      $1->add(NonCode::Type::SPACE);
-      $$ = $1;
-    }
-  | non_code_list TAB {
-      $1->add(NonCode::Type::TAB);
-      $$ = $1;
-    }
-  | non_code_list NEWLINE {
-      $1->add(NonCode::Type::NEWLINE);
-      $$ = $1;
-    }
-  | non_code_list SL_COMMENT {
-      $1->add(NonCode::Type::SL_COMMENT, $2);
-      comment_list.emplace_back($2);
+  : NON_CODE {
       check_comment_besides_code($1, @1.first_line - 1);
       $$ = $1;
+      for (auto& comment : $$->comments) {
+        comment_list.emplace_back(comment);
+      }
     }
-  | non_code_list ML_COMMENT {
-      $1->add(NonCode::Type::ML_COMMENT, $2);
-      comment_list.emplace_back($2);
-      check_comment_besides_code($1, @1.first_line - 1);
-      $$ = $1;
-    }
-  | {
-    $$ = new NonCode();
+  | /* empty */ {
+      $$ = new NonCode();
     }
   ;
 
