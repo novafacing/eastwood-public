@@ -65,7 +65,7 @@ TranslationUnit * tu;
 std::set<std::string> defined_types;
 
 /* CLI Args */
-TCLAP::CmdLine cmd("Eastwood, a C lint tool", ' ', "alpha.0");
+TCLAP::CmdLine cmd("Eastwood, a C lint tool", ' ', "alpha.0.2");
 TCLAP::SwitchArg debug_switch(
     "d", "debug", "Print flex/bison debug information", cmd, false);
 TCLAP::SwitchArg variable_switch(
@@ -344,7 +344,7 @@ void check_post_function_comment(NonCode * non_code, std::string name) {
           non_code->non_code_list[0] != NonCode::Type::SPACE ||
           non_code->non_code_list[1] != NonCode::Type::ML_COMMENT) {
         error_list.emplace_back(Rule::R_5_D,
-          "Function footer comment malformed", non_code->start_line - 1);
+          "Function footer comment malformed", non_code->start_line - 2);
       } else {
         // Formatted properly, take out the V.B error for this line
         for (auto it = error_list.begin(); it != error_list.end(); it++) {

@@ -83,6 +83,15 @@ static void append_to_non_code(NonCode::Type type, const char * comment = "") {
   return NON_CODE;
 }
 
+<non_code_parser><<EOF>> BEGIN(INITIAL); {
+  // Store the non_code and NULL out the global pointer
+  yylval->non_code = current_non_code;
+  current_non_code = NULL;
+  unput(yytext[0]);
+
+  return NON_CODE;
+}
+
 "#"[\t ]*"define"                BEGIN(define);
 <define>[ \t]*           { }
 <define>{L}{A}*          BEGIN(define_body); { yylval->chars = strdup(yytext); return DEFINE_ID; }
