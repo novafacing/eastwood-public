@@ -30,20 +30,58 @@ WS  [\v\f]
 #include <stdio.h>
 #include "y.tab.hh"
 #include "linter.hpp"
+#include "non_code.hpp"
 
 extern void yyerror(const char *);  /* prints grammar violation message */
+static NonCode * current_non_code = NULL;
+
+static void append_to_non_code(NonCode::Type type, const char * comment = "") {
+  if (current_non_code == NULL) {
+    current_non_code = new NonCode();
+  }
+  current_non_code->add(type, comment);
+}
 
 #define YY_USER_ACTION yylloc->first_line = yylloc->last_line = yylineno;
 
 %}
 
-%x define define_body ml_comment sl_comment
+%x define define_body ml_comment sl_comment non_code_parser
 %%
-"/*"                     BEGIN(ml_comment);
-<ml_comment>([^*]*|[*]+[^/])+"*/" BEGIN(INITIAL); { yylval->chars = strdup(yytext); return ML_COMMENT; }
 
-"//"                     BEGIN(sl_comment); {}
-<sl_comment>[^\n]*\n     BEGIN(INITIAL); { yylval->chars = strdup(yytext); unput('\n'); return SL_COMMENT; }
+<INITIAL,non_code_parser>"/*"([^*]*|[*]+[^/])+"*/" BEGIN(non_code_parser); {
+    append_to_non_code(NonCode::Type::ML_COMMENT, yytext+2);
+  }
+
+<INITIAL,non_code_parser>"//"[^\n]*\n BEGIN(non_code_parser); {
+    append_to_non_code(NonCode::Type::SL_COMMENT, yytext);
+    unput('\n');
+  }
+
+<INITIAL,non_code_parser>" " BEGIN(non_code_parser); {
+    append_to_non_code(NonCode::Type::SPACE);
+  }
+
+<INITIAL,non_code_parser>\t BEGIN(non_code_parser); {
+    append_to_non_code(NonCode::Type::TAB);
+  }
+
+<INITIAL,non_code_parser>\n BEGIN(non_code_parser); {
+    append_to_non_code(NonCode::Type::NEWLINE);
+  }
+
+<non_code_parser>. BEGIN(INITIAL); {
+  // Store the non_code and NULL out the global pointer
+  yylval->non_code = current_non_code;
+  current_non_code = NULL;
+
+  // Replace the character that doesn't match a whitespace or comment.
+  //
+  // Do so very carefully and the lexer won't even know you took a peek at it
+  unput(yytext[0]);
+
+  return NON_CODE;
+}
 
 "#"[\t ]*"define"                BEGIN(define);
 <define>[ \t]*           { }
@@ -170,9 +208,6 @@ extern void yyerror(const char *);  /* prints grammar violation message */
 "^"                  { return '^'; }
 "|"                  { return '|'; }
 "?"                  { return '?'; }
-" "                  { return SPACE; }
-\t                   { return TAB; }
-\n                   { return NEWLINE; }
 
 {WS}+                { /* whitespace separates tokens */ }
 .                    { /* discard bad characters */ }
