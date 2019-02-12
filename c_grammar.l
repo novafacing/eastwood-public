@@ -66,7 +66,7 @@ static void append_to_non_code(NonCode::Type type, const char * comment = "") {
     append_to_non_code(NonCode::Type::TAB);
   }
 
-<INITIAL,non_code_parser>\n BEGIN(non_code_parser); {
+<INITIAL,non_code_parser>(\\)?\n BEGIN(non_code_parser); {
     append_to_non_code(NonCode::Type::NEWLINE);
   }
 
@@ -142,6 +142,7 @@ static void append_to_non_code(NonCode::Type type, const char * comment = "") {
 "_Alignof"           { return ALIGNOF; }
 "_Atomic"            { return ATOMIC; }
 "_Bool"              { return BOOL; }
+"bool"               { return BOOL; }
 "_Complex"           { return COMPLEX; }
 "_Generic"           { return GENERIC; }
 "_Imaginary"         { return IMAGINARY; }
