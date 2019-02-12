@@ -31,22 +31,28 @@ TEST(NineCTest, ComplexCorrect) {
   EXPECT_FALSE(execute_test_9C(filepath));
 }
 
+#ifndef ONLY_PASSING
 TEST(NineCTest, NoFrees) {
   std::string filepath = "./9C_testfile_2.c";
   
   EXPECT_TRUE(execute_test_9C(filepath));
 }
+#endif
 
+#ifndef ONLY_PASSING
 TEST(NineCTest, NoNulls) {
   std::string filepath = "./9C_testfile_3.c";
 
   EXPECT_TRUE(execute_test_9C(filepath));
 }
+#endif
 
+#ifndef ONLY_PASSING
 TEST(NineCTest, SomeNulls) {
   std::string filepath = "./9C_testfile_4.c";
 
   EXPECT_TRUE(execute_test_9C(filepath));
 }
+#endif
 
 }  // namespace

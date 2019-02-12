@@ -49,11 +49,13 @@ TEST(OneATest, CapitalCase) {
   EXPECT_TRUE(execute_test_1A(filepath));
 }
 
+/* TODO Are numbers banned from appearing in variable names?
 TEST(OneATest, NumbersInName) {
   std::string filepath = "./1A_testfile_5.c";
 
   EXPECT_TRUE(execute_test_1A(filepath));
 }
+*/
 
 TEST(OneATest, ArrayIncorrect) {
   std::string filepath = "./1A_testfile_6.c";

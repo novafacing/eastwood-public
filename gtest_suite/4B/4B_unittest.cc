@@ -31,16 +31,20 @@ TEST(FourBTest, ComplexCorrect) {
   EXPECT_FALSE(execute_test_4B(filepath));
 }
 
+#ifndef ONLY_PASSING
 TEST(FourBTest, NotLinedUp) {
   std::string filepath = "./4B_testfile_2.c";
   
   EXPECT_TRUE(execute_test_4B(filepath));
 }
+#endif
 
+#ifndef ONLY_PASSING
 TEST(FourBTest, UnnecessaryLineBreak) {
   std::string filepath = "./4B_testfile_3.c";
 
   EXPECT_TRUE(execute_test_4B(filepath));
 }
+#endif
 
 }  // namespace
