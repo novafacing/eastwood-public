@@ -37,11 +37,13 @@ TEST(EightETest, NoStdIncludesCorrect) {
   EXPECT_FALSE(execute_test_8E(filepath));
 }
 
+#ifndef ONLY_PASSING
 TEST(EightETest, NoNewlinesBetweenGroups) {
   std::string filepath = "./8E_testfile_3.c";
 
   EXPECT_TRUE(execute_test_8E(filepath));
 }
+#endif
 
 TEST(EightETest, WrongGroupOrderOne) {
   std::string filepath = "./8E_testfile_4.c";

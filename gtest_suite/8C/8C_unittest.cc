@@ -19,11 +19,13 @@ bool execute_test_8C(std::string filepath) {
   return false;     // Indicates that error 8C was not detected
 }
 
+#ifndef ONLY_PASSING
 TEST(EightCTest, SimpleCorrect) {
   std::string filepath = "EightC_testfile_0.h";
 
   EXPECT_FALSE(execute_test_8C(filepath));
 }
+#endif
 
 TEST(EightCTest, NotCaps) {
   std::string filepath = "EightC_testfile_1.h";

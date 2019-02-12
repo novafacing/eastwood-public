@@ -31,11 +31,13 @@ TEST(ThreeDTest, NoDefinesInFunction) {
   EXPECT_FALSE(execute_test_3D(filepath));
 }
 
+#ifndef ONLY_PASSING
 TEST(ThreeDTest, SingleDefineCorrect) {
   std::string filepath = "./3D_testfile_2.c";
-  
+
   EXPECT_FALSE(execute_test_3D(filepath));
 }
+#endif
 
 TEST(ThreeDTest, MultipleDefinesCorrect) {
   std::string filepath = "./3D_testfile_3.c";
@@ -43,34 +45,44 @@ TEST(ThreeDTest, MultipleDefinesCorrect) {
   EXPECT_FALSE(execute_test_3D(filepath));
 }
 
+#ifndef ONLY_PASSING
 TEST(ThreeDTest, SingleDefineIncorrect) {
   std::string filepath = "./3D_testfile_4.c";
 
   EXPECT_TRUE(execute_test_3D(filepath));
 }
+#endif
 
+#ifndef ONLY_PASSING
 TEST(ThreeDTest, MultipleDefinesIncorrect) {
   std::string filepath = "./3D_testfile_5.c";
 
   EXPECT_TRUE(execute_test_3D(filepath));
 }
+#endif
 
+#ifndef ONLY_PASSING
 TEST(ThreeDTest, DefinesNotLinedUp) {
   std::string filepath = "./3D_testfile_6.c";
 
   EXPECT_TRUE(execute_test_3D(filepath));
 }
+#endif
 
+#ifndef ONLY_PASSING
 TEST(ThreeDTest, DefinesNoSpaceAbove) {
   std::string filepath = "./3D_testfile_7.c";
 
   EXPECT_TRUE(execute_test_3D(filepath));
 }
+#endif
 
+#ifndef ONLY_PASSING
 TEST(ThreeDTest, DefinesNoSpaceBelow) {
   std::string filepath = "./3D_testfile_8.c";
 
   EXPECT_TRUE(execute_test_3D(filepath));
 }
+#endif
 
 }  // namespace
