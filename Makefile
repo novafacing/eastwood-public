@@ -90,6 +90,10 @@ nodes.o: nodes.cpp nodes.hpp
 linter: y.tab.o lex.yy.o linter.o error.o printer.o ./get_types/lex.yy.o ./get_types/get_types.tab.o check_function_returns.o check_indents.o $(AST_NODE_OBJS)
 	$(CC) $(CCFLAGS) $(WARNFLAGS) -o linter linter.o printer.o check_function_returns.o lex.yy.o y.tab.o ./get_types/lex.yy.o ./get_types/get_types.tab.o error.o check_indents.o $(AST_NODE_OBJS) $(LDFLAGS)
 
+.PHONY: test
+test:
+	$(MAKE) -C ./gtest_suite still_passing
+
 .PHONY: lint
 lint:
 	cpplint *.cpp *.hpp linter.cc
