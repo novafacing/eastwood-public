@@ -656,19 +656,29 @@ init_declarator
     $$ = new InitDeclarator($1, NULL, false);
     // Check if the declarator is a function prototype
     auto decls = $1->postfix_declarators;
+
+    // Perform variable checks, don't check function prototypes
     if (decls->size() != 2 ||
         !dynamic_cast<FunctionParamDeclarator *>((*decls)[1])) {
-    std::vector<Error> errors;
-    variable_list.emplace_back($1->name);
-    if (in_function) {
-      errors = check_local_variable($1);
-    } else {
-      errors = check_global_variable($1);
-    }
-    error_list.insert(error_list.end(), errors.begin(), errors.end());
-    error_list.emplace_back(Rule::R_12_B, "\"" + $1->name +
-      "\": was not initialized",
-      @1.first_line - 1);
+
+      // Check the variable name against the correct rules depending on if the
+      // variable is a local or global variable
+      std::vector<Error> errors;
+      variable_list.emplace_back($1->name);
+      if (in_function) {
+        errors = check_local_variable($1);
+      } else {
+        errors = check_global_variable($1);
+      }
+      error_list.insert(error_list.end(), errors.begin(), errors.end());
+
+      // Check that the variable is being initialized only if it is not an array
+      if (decls->size() < 2 ||
+          !dynamic_cast<ArrayDeclarator *>((*decls)[1])) {
+        error_list.emplace_back(Rule::R_12_B, "\"" + $1->name +
+          "\": was not initialized",
+          @1.first_line - 1);
+      }
     }
   }
   ;
