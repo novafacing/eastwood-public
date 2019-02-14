@@ -42,7 +42,7 @@ static void throw_missing_compare(Expression * expr) {
     dynamic_cast<PrimaryExpression *>((*post_exprs->postfix_expressions)[0]);
   error_list.emplace_back(Rule::R_9_A,
       "The return value of " + primary_expr->expr + "() must be checked",
-      primary_expr->line);
+      primary_expr->line-1);
 }
 
 static void throw_missing_assign(Expression * expr) {
@@ -51,7 +51,7 @@ static void throw_missing_assign(Expression * expr) {
     dynamic_cast<PrimaryExpression *>((*post_exprs->postfix_expressions)[0]);
   error_list.emplace_back(Rule::R_9_A,
       "The return value of " + primary_expr->expr + "() must be assigned",
-      primary_expr->line);
+      primary_expr->line-1);
 }
 
 /*
