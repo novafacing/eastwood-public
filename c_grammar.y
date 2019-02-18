@@ -1018,6 +1018,13 @@ parameter_list
 
 parameter_declaration
   : declaration_specifiers non_code declarator {
+      // Make sure there is a name in the declarator
+      if (!$3->abstract) {
+        // Check that function parameters follow the rules for local variables
+        std::vector<Error> errors = check_local_variable($3);
+        error_list.insert(error_list.end(), errors.begin(), errors.end());
+      }
+
       $$ = new ParameterDeclaration($1, $3);
     }
   | declaration_specifiers non_code abstract_declarator {
