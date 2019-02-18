@@ -29,6 +29,7 @@
 %union
 {
   char * chars;
+  std::string * string;
   Declarator * declarator;
   NonCode * non_code;
   TranslationUnit * translation_unit;
@@ -138,7 +139,8 @@
 
 %type <pointer> pointer
 
-%type <chars> constant string enumeration_constant
+%type <chars> constant enumeration_constant
+%type <string> string string_literal
 %type <strings> identifier_list
 
 %type <unary_op> unary_operator
@@ -178,8 +180,9 @@ primary_expression
         @1.first_line);
     }
   | string {
-      $$ = new PrimaryExpression(PrimaryExpression::Type::STRING, $1,
+      $$ = new PrimaryExpression(PrimaryExpression::Type::STRING, *$1,
         @1.first_line);
+      delete $1;
     }
   | '(' non_code expression non_code ')' {
       $$ = new ParenExpression($3);
@@ -208,12 +211,24 @@ enumeration_constant		/* before it has been defined as such */
     }
   ;
 
-string
+string_literal
   : STRING_LITERAL {
+      $$ = new std::string($1);
+      free($1);
+    }
+  | string_literal non_code STRING_LITERAL {
+      $$ = $1;
+      $$->append($3);
+      free($3);
+    }
+
+string
+  : string_literal {
       $$ = $1;
     }
   | FUNC_NAME {
-      $$ = $1;
+      $$ = new std::string($1);
+      free($1);
     }
   ;
 
@@ -1439,33 +1454,33 @@ external_declaration
     }
   | INCLUDE non_code GLOBAL_INCLUDE {
       include_list.emplace_back(false, $3, @1.first_line-1);
-      free($2);
+      delete $2;
 
       $$ = new PoundInclude($3, false);
     }
   | IFDEF non_code IDENTIFIER {
-      free($2);
+      delete $2;
       define_list.emplace_back(DefineType::IFDEF, $3, @1.first_line-1);
 
       // TODO handle int constants
       $$ = new PoundIfDef($3);
     }
   | IFDEF non_code I_CONSTANT {
-      free($2);
+      delete $2;
       define_list.emplace_back(DefineType::IFDEF, "TODO", @1.first_line-1);
 
       // TODO handle int constants
       $$ = new PoundIfDef("TODO");
     }
   | IFNDEF non_code IDENTIFIER {
-      free($2);
+      delete $2;
       define_list.emplace_back(DefineType::IFNDEF, $3, @1.first_line-1);
 
       // TODO handle int constants
       $$ = new PoundIfNDef($3);
     }
   | IFNDEF non_code I_CONSTANT {
-      free($2);
+      delete $2;
       define_list.emplace_back(DefineType::IFNDEF, "TODO", @1.first_line-1);
 
       // TODO handle int constants

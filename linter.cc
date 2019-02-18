@@ -65,7 +65,7 @@ TranslationUnit * tu;
 std::set<std::string> defined_types;
 
 /* CLI Args */
-TCLAP::CmdLine cmd("Eastwood, a C lint tool", ' ', "alpha.0.5");
+TCLAP::CmdLine cmd("Eastwood, a C lint tool", ' ', "alpha.0.6");
 TCLAP::SwitchArg debug_switch(
     "d", "debug", "Print flex/bison debug information", cmd, false);
 TCLAP::SwitchArg variable_switch(
