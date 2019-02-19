@@ -1169,10 +1169,12 @@ initializer_list
       $$->emplace_back((std::vector<Designator *> *)NULL, $1);
     }
   | initializer_list non_code ',' non_code designation non_code initializer {
+      check_internal_spacing($4, @4.first_line-1);
       $$ = $1;
       $$->emplace_back($5, $7);
     }
   | initializer_list non_code ',' non_code initializer {
+      check_internal_spacing($4, @4.first_line-1);
       $$ = $1;
       $$->emplace_back((std::vector<Designator *> *)NULL, $5);
     }
