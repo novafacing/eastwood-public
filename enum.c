@@ -1,4 +1,0 @@
-enum fack {
-  NORTH,
-  SOUTH,
-};
