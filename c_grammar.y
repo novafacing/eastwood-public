@@ -882,11 +882,11 @@ enum_specifier
   | ENUM non_code '{' non_code enumerator_list non_code ',' non_code '}' {
       $$ = new EnumerationSpecifier(NULL, $5);
     }
-  | ENUM non_code IDENTIFIER '{' non_code enumerator_list non_code '}' {
-      $$ = new EnumerationSpecifier(new std::string($3), $6);
+  | ENUM non_code IDENTIFIER non_code '{' non_code enumerator_list non_code '}' {
+      $$ = new EnumerationSpecifier(new std::string($3), $7);
     }
-  | ENUM non_code IDENTIFIER '{' non_code enumerator_list non_code ',' non_code '}' {
-      $$ = new EnumerationSpecifier(new std::string($3), $6);
+  | ENUM non_code IDENTIFIER non_code '{' non_code enumerator_list non_code ',' non_code '}' {
+      $$ = new EnumerationSpecifier(new std::string($3), $7);
     }
   | ENUM non_code IDENTIFIER {
       $$ = new EnumerationSpecifier(new std::string($3), NULL);
