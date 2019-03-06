@@ -1,5 +1,5 @@
 CC= clang++
-CCFLAGS= -std=c++17 -I ./third_party/tclap-1.2.2/include
+CCFLAGS= -std=c++17 -I ./third_party/tclap-1.2.2/include -I ./gtest_suite/gtest_include
 GTESTFLAGS= -isystem gtest_include -pthread
 LDFLAGS= -lstdc++fs
 WARNFLAGS= -Wall -Wextra -pedantic
@@ -124,8 +124,8 @@ linter: y.tab.o lex.yy.o linter.o error.o printer.o ./get_types/lex.yy.o \
 ###################################################################
 # TESTS
 ###################################################################
-linter_test.o: ../linter.cc
-	$(CC) $(CCFLAGS) $(WARNFLAGS) -DTESTING -c ../linter.cc -o linter_test.o
+$(TEST_DIR)/linter_test.o: linter.cc
+	$(CC) $(CCFLAGS) $(WARNFLAGS) -DTESTING -c linter.cc -o $(TEST_DIR)/linter_test.o
 
 ./gtest_suite/regression/sanitized_test: \
 	$(wildcard $(TEST_DIR)/*/*_unitest.cc) $(TEST_DIR)/linter_test.o
@@ -173,3 +173,4 @@ clean:
 	rm -f lex.yy.cc y.tab.cc y.tab.hh linter *.o
 	rm -f $(TEST_BIN_DIR)/only_passing_test
 	rm -f $(TEST_BIN_DIR)/regression_test
+	rm -f $(TEST_DIR)/linter_test.o
