@@ -154,6 +154,7 @@ void CaseLabelStatement::check_indents(int current_level,
     real->check_indents(current_level, increase);
   } else {
     check_indent_level(current_level, last_noncode);
+    nested_stmt->check_indents(current_level + increase, increase);
   }
 }
 
