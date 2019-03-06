@@ -147,7 +147,7 @@ void CaseLabelStatement::check_indents(int current_level,
   [[maybe_unused]] int increase) {
   if (dynamic_cast<CompoundStatement *>(nested_stmt) != NULL) {
     if (!last_noncode->single_space()) {
-      check_indent_level(current_level, last_noncode);
+      check_indent_level(current_level - increase, last_noncode);
     }
 
     CompoundStatement *real = dynamic_cast<CompoundStatement *>(nested_stmt);
