@@ -44,7 +44,7 @@ static void check_indent_level(int level,
   }
 
   if (temp != 0 || rev == nc_list.rend() || *(rev) != NonCode::Type::NEWLINE) {
-    error_list.emplace_back(Rule::R_4_A, "Indentation error", line);
+    error_list.emplace_back(Rule::R_4_A, "Indentation error", line - 1);
   }
 }
 
@@ -145,7 +145,16 @@ void ForStatement::check_indents(int current_level, int increase) {
 
 void CaseLabelStatement::check_indents(int current_level,
   [[maybe_unused]] int increase) {
-  check_indent_level(current_level, last_noncode);
+  if (dynamic_cast<CompoundStatement *>(nested_stmt) != NULL) {
+    if (!last_noncode->single_space()) {
+      check_indent_level(current_level, last_noncode);
+    }
+
+    CompoundStatement *real = dynamic_cast<CompoundStatement *>(nested_stmt);
+    real->check_indents(current_level, increase);
+  } else {
+    check_indent_level(current_level, last_noncode);
+  }
 }
 
 static void check_iteration_statement(NonCode * nc, Statement_ *body,
