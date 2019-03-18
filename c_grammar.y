@@ -559,22 +559,24 @@ declaration
   | declaration_specifiers non_code init_declarator_list non_code ';' {
       $$ = new Declaration($1, $3);
 
-      // TODO segv
       int count = 0;
+      // TODO do not count ++ and -- as assignments in this count
+      // Should probably dynamic cast to all 4 different types of ++ and --
+      // and check that all of them are null. Then we can increase count
       if ($3 != NULL) {
-      for (auto* dec : *($3)) {
-        if (dec != NULL && dec->initializer != NULL) {
-          AssignmentInitializer *temp = (dynamic_cast<AssignmentInitializer *> (dec->initializer));
+        for (auto* dec : *($3)) {
+          if (dec != NULL && dec->initializer != NULL) {
+            AssignmentInitializer *temp = (dynamic_cast<AssignmentInitializer *> (dec->initializer));
 
-          if (temp != NULL && temp->expr != NULL) {
-            count += temp->expr->check_assignments_in_expr();
+            if (temp != NULL && temp->expr != NULL) {
+              count += temp->expr->check_assignments_in_expr();
+            }
+          }
+
+          if (dec != NULL && dec->has_assignment()) {
+            count++;
           }
         }
-
-        if (dec != NULL && dec->has_assignment()) {
-          count++;
-        }
-      }
       }
 
       if (count > 1) {

@@ -156,7 +156,7 @@ void check_operation_spacing(NonCode * indent, std::uint64_t line) {
 }
 
 void check_unary_data_ref_spacing(NonCode * nc, std::uint64_t line) {
-  if (!nc->empty()) {
+  if (!nc->empty() && !nc->line_wrap()) {
     error_list.emplace_back(Rule::R_3_B,
       "No space required around unary and reference operators",
       line);
