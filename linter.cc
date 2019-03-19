@@ -459,7 +459,7 @@ void check_constant_body(std::string constant, int lineno) {
   std::regex constant_regex{R"((\(-?[0-9]*(\.[0-9]*)?\))|(\"[^"]*\"))"};
   std::smatch results;
   if (!std::regex_match(constant, results, constant_regex)) {
-    // TODO might need to check for a character being defined more generally...
+    // TODO(connor) Might need more general character check
     // Might also want to check that it is human readable (per XI.C)
     std::regex character_constant{R"((\'.\')|(\(\'.\'\)))"};
     if (std::regex_match(constant, results, character_constant)) {
