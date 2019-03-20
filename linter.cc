@@ -456,13 +456,15 @@ void check_constant_body(std::string constant, int lineno) {
   // (<num>)
   // or
   // "string"
+  // or
+  // '\<char>'
   std::regex constant_regex{R"((\(-?[0-9]*(\.[0-9]*)?\))|(\"[^"]*\"))"};
+  std::regex good_character_constant{R"((\'\\.\')|(\(\'\\.\'\)))"};
   std::smatch results;
-  if (!std::regex_match(constant, results, constant_regex)) {
-    // TODO(connor) Might need more general character check
-    // Might also want to check that it is human readable (per XI.C)
-    std::regex character_constant{R"((\'\\?.\')|(\(\'\\?.\'\)))"};
-    if (std::regex_match(constant, results, character_constant)) {
+  if (!std::regex_match(constant, results, constant_regex) &&
+      !std::regex_match(constant, results, good_character_constant)) {
+    std::regex bad_character_constant{R"((\'.\')|(\(\'.\'\)))"};
+    if (std::regex_match(constant, results, bad_character_constant)) {
       error_list.emplace_back(Rule::R_11_C, "Single human readable characters"
         " should not be defined", lineno);
     } else {
