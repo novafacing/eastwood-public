@@ -461,7 +461,7 @@ void check_constant_body(std::string constant, int lineno) {
   if (!std::regex_match(constant, results, constant_regex)) {
     // TODO(connor) Might need more general character check
     // Might also want to check that it is human readable (per XI.C)
-    std::regex character_constant{R"((\'.\')|(\(\'.\'\)))"};
+    std::regex character_constant{R"((\'\\?.\')|(\(\'\\?.\'\)))"};
     if (std::regex_match(constant, results, character_constant)) {
       error_list.emplace_back(Rule::R_11_C, "Single human readable characters"
         " should not be defined", lineno);
