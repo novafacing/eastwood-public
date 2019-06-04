@@ -20,3 +20,6 @@ gtest_suite/*/*_test
 
 # Random directories
 examples
+
+# Ctags file
+tags
