@@ -893,6 +893,18 @@ enum_specifier
   | ENUM non_code IDENTIFIER {
       $$ = new EnumerationSpecifier(new std::string($3), NULL);
     }
+  // TODO Added by CONNOR, totally a hack to get typedef struct name {...} name to work
+  | ENUM non_code TYPEDEF_NAME non_code '{' non_code enumerator_list non_code '}' {
+      $$ = new EnumerationSpecifier(new std::string($3), $7);
+    }
+  | ENUM non_code TYPEDEF_NAME non_code '{' non_code enumerator_list non_code ',' non_code '}' {
+      $$ = new EnumerationSpecifier(new std::string($3), $7);
+    }
+  | ENUM non_code TYPEDEF_NAME {
+      $$ = new EnumerationSpecifier(new std::string($3), NULL);
+    }
+  // TODO Added by CONNOR
+
   ;
 
 enumerator_list
