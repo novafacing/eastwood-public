@@ -72,6 +72,11 @@ static void append_to_non_code(NonCode::Type type, const char * comment = "") {
     append_to_non_code(NonCode::Type::NEWLINE);
   }
 
+<INITIAL,non_code_parser>"__attribute__(("{A}+"))" BEGIN(non_code_parser); {
+    ; // Do nothing, this is just to discard __attribute__()
+    // TODO: Make it so that we just parse everything between the outter ()
+  }
+
 <non_code_parser>. BEGIN(INITIAL); {
   // Store the non_code and NULL out the global pointer
   yylval->non_code = current_non_code;
