@@ -105,7 +105,7 @@ static void append_to_non_code(NonCode::Type type, const char * comment = "") {
 "#"[\t ]*"ifndef"            { return(IFNDEF); }
 "#"[\t ]*"endif"             { return(ENDIF); }
 "#"[\t ]*"ifdef"             { return(IFDEF); }
-\<[a-zA-Z0-9_.-]+\>       {yylval->chars = strdup(yytext); return (GLOBAL_INCLUDE); }
+\<[\/a-zA-Z0-9_.-]+\>        { yylval->chars = strdup(yytext); return (GLOBAL_INCLUDE); }
 
 "auto"               { return(AUTO); }
 "break"              { return(BREAK); }
