@@ -5,6 +5,7 @@
 %a  1213
 %o  1117
 
+B   [0-1]
 O   [0-7]
 D   [0-9]
 NZ  [1-9]
@@ -12,6 +13,7 @@ L   [a-zA-Z_]
 A   [a-zA-Z_0-9]
 H   [a-fA-F0-9]
 HP  (0[xX])
+BP  (0b)
 E   ([Ee][+-]?{D}+)
 P   ([Pp][+-]?{D}+)
 FS  (f|F|l|L)
@@ -170,6 +172,7 @@ static void append_to_non_code(NonCode::Type type, const char * comment = "") {
 {HP}{H}+{P}{FS}?     { yylval->chars = strdup(yytext); return F_CONSTANT; }
 {HP}{H}*"."{H}+{P}{FS}? { yylval->chars = strdup(yytext); return F_CONSTANT; }
 {HP}{H}+"."{P}{FS}?  { yylval->chars = strdup(yytext); return F_CONSTANT; }
+{BP}{B}+             { yylval->chars = strdup(yytext); return F_CONSTANT; }
 
 ({SP}?\"([^"\\\n]|{ES})*\"{WS}*)+ {yylval->chars = strdup(yytext); return STRING_LITERAL; }
 
