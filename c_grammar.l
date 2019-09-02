@@ -51,6 +51,15 @@ static void append_to_non_code(NonCode::Type type, const char * comment = "") {
 %x define define_body ml_comment sl_comment non_code_parser
 %%
 
+<INITIAL,non_code_parser>"__attribute__(("{A}+"))" BEGIN(non_code_parser); {
+    ; // Do nothing, this is just to discard __attribute__()
+    // TODO: Make it so that we just parse everything between the outter ()
+  }
+
+<INITIAL,non_code_parser>"#pragma"[^\n]*\n BEGIN(non_code_parser); {
+    ; // Do nothing, this is just to discard #pragma
+  }
+
 <INITIAL,non_code_parser>"/*"([^*]*|[*]+[^/])+"*/" BEGIN(non_code_parser); {
     append_to_non_code(NonCode::Type::ML_COMMENT, yytext+2);
   }
@@ -70,11 +79,6 @@ static void append_to_non_code(NonCode::Type type, const char * comment = "") {
 
 <INITIAL,non_code_parser>(\\)?\n BEGIN(non_code_parser); {
     append_to_non_code(NonCode::Type::NEWLINE);
-  }
-
-<INITIAL,non_code_parser>"__attribute__(("{A}+"))" BEGIN(non_code_parser); {
-    ; // Do nothing, this is just to discard __attribute__()
-    // TODO: Make it so that we just parse everything between the outter ()
   }
 
 <non_code_parser>. BEGIN(INITIAL); {
