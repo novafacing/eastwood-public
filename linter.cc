@@ -470,7 +470,7 @@ void check_constant_body(std::string constant, int lineno) {
       !std::regex_match(constant, results, good_math)) {
     std::regex bad_character_constant{R"((\'.\')|(\(\'.\'\)))"};
     if (std::regex_match(constant, results, bad_character_constant)) {
-      error_list.emplace_back(Rule::R_11_C, "Single human readable characters"
+      error_list.emplace_back(Rule::R_1_C, "Single human readable characters"
         " should not be defined", lineno);
     } else {
       error_list.emplace_back(Rule::R_1_C,
