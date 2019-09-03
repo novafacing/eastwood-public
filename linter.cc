@@ -379,8 +379,7 @@ void check_header_guard(void) {
     return;
   }
 
-  std::string header_name = file_to_check;
-  fs::path abs_path = fs::absolute(fs::path(header_name));
+  fs::path abs_path = fs::absolute(file_to_check);
   std::string command = "gcc -o /dev/null -c " + abs_path.native() +
     " > /dev/null 2>&1";
   int status = std::system(command.c_str());
@@ -388,6 +387,7 @@ void check_header_guard(void) {
     error_list.emplace_back(Rule::R_8_B, "Every .h must compile on its own");
   }
 
+  std::string header_name = file_to_check.filename().string();
   std::transform(header_name.begin(), header_name.end(),
       header_name.begin(), [](auto c) {
         return c == '.' ? '_' : std::toupper(c);});
