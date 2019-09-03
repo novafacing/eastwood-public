@@ -452,32 +452,29 @@ void check_constant_body(std::string constant, int lineno) {
     return;
   }
 
-  // Check that it is either
-  // (<num>)
+  // Disallows the following:
+  // number not in (<num>) format
   // or
-  // "string"
+  // a string not in "string" format
   // or
-  // '\<char>'
-  // or
-  // ((<any char except ">+)(space)*)+
-  // TODO: Should probably make this regex more robust
-  std::regex constant_regex{R"((\(-?[0-9]*(\.[0-9]*)?\))|(\"[^"]*\"))"};
-  std::regex good_character_constant{R"((\'\\.\')|(\(\'\\.\'\)))"};
-  std::regex good_math{R"(((\([^"']+\))([ \t]*))+)"};
+  // a character not in '\<char>' format
+  std::regex bad_number_regex{R"(([^(]-?[0-9]*(\.[0-9]*)?[^)]))"}; // TODO: Might want to add 0b and other prefixes/operators like ~
+  std::regex bad_string_regex{R"((\(\"[^"]*\"\))|([a-zA-Z0-9\s]*[a-zA-Z]+[a-zA-Z0-9\s]*))"}; // TODO Should probably make this better
+  std::regex bad_character_constant{R"((\'.\')|(\(\'.\'\)))"};
   std::smatch results;
-  if (!std::regex_match(constant, results, constant_regex) &&
-      !std::regex_match(constant, results, good_character_constant) &&
-      !std::regex_match(constant, results, good_math)) {
-    std::regex bad_character_constant{R"((\'.\')|(\(\'.\'\)))"};
-    if (std::regex_match(constant, results, bad_character_constant)) {
-      error_list.emplace_back(Rule::R_1_C, "Single human readable characters"
-        " should not be defined", lineno);
-    } else {
-      error_list.emplace_back(Rule::R_1_C,
+
+  if (std::regex_match(constant, results, bad_number_regex) ||
+      std::regex_match(constant, results, bad_string_regex)) {
+    
+    error_list.emplace_back(Rule::R_1_C,
         "\"" + constant + "\": Doesn't match the required format",
         lineno);
-    }
   }
+
+  if (std::regex_match(constant, results, bad_character_constant)) {
+      error_list.emplace_back(Rule::R_1_C, "Single human readable characters"
+        " should not be defined", lineno);
+  } 
 }
 
 void check_constant_name(std::string id, int lineno) {
