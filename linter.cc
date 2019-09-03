@@ -458,11 +458,16 @@ void check_constant_body(std::string constant, int lineno) {
   // "string"
   // or
   // '\<char>'
+  // or
+  // ((<any char except ">+)(space)*)+
+  // TODO: Should probably make this regex more robust
   std::regex constant_regex{R"((\(-?[0-9]*(\.[0-9]*)?\))|(\"[^"]*\"))"};
   std::regex good_character_constant{R"((\'\\.\')|(\(\'\\.\'\)))"};
+  std::regex good_math{R"(((\([^"']+\))([ \t]*))+)"};
   std::smatch results;
   if (!std::regex_match(constant, results, constant_regex) &&
-      !std::regex_match(constant, results, good_character_constant)) {
+      !std::regex_match(constant, results, good_character_constant) &&
+      !std::regex_match(constant, results, good_math)) {
     std::regex bad_character_constant{R"((\'.\')|(\(\'.\'\)))"};
     if (std::regex_match(constant, results, bad_character_constant)) {
       error_list.emplace_back(Rule::R_11_C, "Single human readable characters"
