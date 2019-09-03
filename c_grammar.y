@@ -558,6 +558,33 @@ declaration
     }
   | declaration_specifiers non_code init_declarator_list non_code ';' {
       $$ = new Declaration($1, $3);
+      bool external = false;
+
+      // TODO Connor Probably could clean this code up v
+      for (auto specifier : *$1) {
+        if (specifier->spec == DeclarationSpecifier::Spec::EXTERN) {
+          external = true;
+          break;
+        }
+      }
+
+      for (auto init_decl : *($3)) {
+        auto decls = init_decl->declarator->postfix_declarators;
+
+        if (decls->size() != 2 ||
+          !dynamic_cast<FunctionParamDeclarator *>((*decls)[1])) {
+
+
+          if (!init_decl->has_assignment() && !external) {
+            if (decls->size() < 2 || !dynamic_cast<ArrayDeclarator *>((*decls)[1])) {
+              error_list.emplace_back(Rule::R_12_B, "\"" + init_decl->declarator->name +
+                "\": was not initialized",
+                @1.first_line - 1);
+            }
+          }
+        }
+      }
+      // TODO Connor Probably could clean this code up ^
 
       int count = 0;
       // TODO do not count ++ and -- as assignments in this count
@@ -690,12 +717,14 @@ init_declarator
       error_list.insert(error_list.end(), errors.begin(), errors.end());
 
       // Check that the variable is being initialized only if it is not an array
+      /*
       if (decls->size() < 2 ||
           !dynamic_cast<ArrayDeclarator *>((*decls)[1])) {
         error_list.emplace_back(Rule::R_12_B, "\"" + $1->name +
           "\": was not initialized",
           @1.first_line - 1);
       }
+      */
     }
   }
   ;
