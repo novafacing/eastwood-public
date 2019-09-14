@@ -107,7 +107,7 @@ static void append_to_non_code(NonCode::Type type, const char * comment = "") {
 <define>[ \t]*           { }
 <define>{L}{A}*          BEGIN(define_body); { yylval->chars = strdup(yytext); return DEFINE_ID; }
 
-<define_body>[^\n]*\n    BEGIN(INITIAL); { yylval->chars = strdup(yytext); unput('\n'); return DEFINE_BODY; }
+<define_body>([^\n\\](\\\n)?)*\n    BEGIN(INITIAL); { yylval->chars = strdup(yytext); unput('\n'); return DEFINE_BODY; }
 
 "#"[\t ]*"undef"[^\n]*\n     { /* Drop undefs for now */ }
 "#"[\t ]*"include"           { return(INCLUDE); }
