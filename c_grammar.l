@@ -60,6 +60,11 @@ static void append_to_non_code(NonCode::Type type, const char * comment = "") {
     ; // Do nothing, this is just to discard #pragma
   }
 
+<INITIAL,non_code_parser>"\r" BEGIN(non_code_parser); {
+    printf("Found a Carriage Return! Please dos2unix your file\n");
+    exit(1);
+  }
+
 <INITIAL,non_code_parser>"/*"([^*]*|[*]+[^/])+"*/" BEGIN(non_code_parser); {
     append_to_non_code(NonCode::Type::ML_COMMENT, yytext+2);
   }
