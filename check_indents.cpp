@@ -177,9 +177,9 @@ static void check_iteration_statement(NonCode * nc, Statement_ *body,
   if (if_stmt) {
     if_stmt->check_indents(level, increase);
   } else if (comp_stmt) {
-    if (!(nc)->single_space()) {
+    if ((nc)->contains_newlines) {
       error_list.emplace_back(Rule::R_4_A,
-        "Error with space after iteration/selection statement",
+        "Must have opening brace of iteration/selection statement on same line as structure, flow or control command",
         (nc)->start_line);
     }
 
