@@ -543,6 +543,31 @@ expression
       $$ = $1;
       $$->expressions.push_back($5);
     }
+  | define {
+    // TODO: Preprocessor Macros here
+      //$$ = NULL;
+    }
+  | INCLUDE non_code STRING_LITERAL {
+      //$$ = NULL;
+    }
+  | INCLUDE non_code GLOBAL_INCLUDE {
+      //$$ = NULL;
+    }
+  | IFDEF non_code IDENTIFIER {
+      //$$ = NULL;
+    }
+  | IFDEF non_code I_CONSTANT {
+      //$$ = NULL;
+    }
+  | IFNDEF non_code IDENTIFIER {
+      //$$ = NULL;
+    }
+  | IFNDEF non_code I_CONSTANT {
+      //$$ = NULL;
+    }
+  | ENDIF {
+      //$$ = NULL;
+    }
   ;
 
 constant_expression
@@ -1263,6 +1288,7 @@ statement
       $$ = $1;
     }
   | expression_statement {
+      // TODO: Null check here
       $$ = $1;
     }
   | selection_statement {
@@ -1327,15 +1353,20 @@ block_item
   ;
 
 expression_statement
-  : non_code ';' {
+  : ';' { // TODO: Fix by CONNOR newest
       $$ = new ExpressionStatement(NULL);
     }
   | expression non_code ';' {
-      if ($1->check_assignments_in_expr() > 1) {
-        error_list.emplace_back(Rule::R_11_B, "Cannot have more than one assignment per line.", @1.first_line - 1);
+      // TODO: Added by CONNOR
+      if ($1 == NULL) {
+        $$ = NULL;
+      } else {
+        if ($1->check_assignments_in_expr() > 1) {
+          error_list.emplace_back(Rule::R_11_B, "Cannot have more than one assignment per line.", @1.first_line - 1);
+        }
+        $1->check_function_returns(functions_to_check);
+        $$ = new ExpressionStatement($1);
       }
-      $1->check_function_returns(functions_to_check);
-      $$ = new ExpressionStatement($1);
     }
   ;
 
