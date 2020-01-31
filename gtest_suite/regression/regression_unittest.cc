@@ -34,7 +34,7 @@
 #include "../9C/9C_unittest.cc"
 
 #include "../11A/11A_unittest.cc"
-#include "../11B/11B_unittest.cc"
+#include "../11C/11C_unittest.cc"
 
 #include "../12A/12A_unittest.cc"
 #include "../12B/12B_unittest.cc"
