@@ -66,6 +66,7 @@ std::map<Rule, std::string> rule_codes {
   {Rule::R_11_B, "XI.B"},
   {Rule::R_11_C, "XI.C"},
   {Rule::R_11_D, "XI.D"},
+  {Rule::R_11_E, "XI.E"},
   {Rule::R_12_A, "XII.A"},
   {Rule::R_12_B, "XII.B"},
   {Rule::R_12_C, "XII.C"},
@@ -140,10 +141,11 @@ std::map<Rule, std::string> rules {
     "and NULL"},
   {Rule::R_10, "All error messages must be directed to standard error."},
   {Rule::R_11_A, "There should be no tabs in the file."},
-  {Rule::R_11_B, "There should be at most one assignment per line."},
-  {Rule::R_11_C, "Do not use embedded constants; except for general "
+  {Rule::R_11_B, "You must use Unix style newline encoding (\\n)"},
+  {Rule::R_11_C, "There should be at most one assignment per line."},
+  {Rule::R_11_D, "Do not use embedded constants; except for general "
     "initialization purposes"},
-  {Rule::R_11_D, "GOTO statements are forbidden."},
+  {Rule::R_11_E, "GOTO statements are forbidden."},
   {Rule::R_12_A, "All variables must be initialized at the time they are "
     "declared."},
   {Rule::R_12_B, "All variables must be initialized at the time they are "

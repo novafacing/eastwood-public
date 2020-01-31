@@ -632,7 +632,7 @@ declaration
       }
 
       if (count > 1) {
-        error_list.emplace_back(Rule::R_11_B,
+        error_list.emplace_back(Rule::R_11_C,
           "Cannot have more than one assignment in an expression",
           @1.first_line);
       }
@@ -1362,7 +1362,7 @@ expression_statement
         $$ = NULL;
       } else {
         if ($1->check_assignments_in_expr() > 1) {
-          error_list.emplace_back(Rule::R_11_B, "Cannot have more than one assignment per line.", @1.first_line - 1);
+          error_list.emplace_back(Rule::R_11_C, "Cannot have more than one assignment per line.", @1.first_line - 1);
         }
         $1->check_function_returns(functions_to_check);
         $$ = new ExpressionStatement($1);
@@ -1373,7 +1373,7 @@ expression_statement
 selection_statement
   : IF non_code '(' non_code expression non_code ')' non_code statement non_code ELSE non_code statement {
     if ($5->check_assignments_in_expr() > 1) {
-      error_list.emplace_back(Rule::R_11_B, "Cannot have more than one assignment per line.", @1.first_line - 1);
+      error_list.emplace_back(Rule::R_11_C, "Cannot have more than one assignment per line.", @1.first_line - 1);
     }
 
     check_control_flow_spacing($2, @2.first_line-1);
@@ -1381,7 +1381,7 @@ selection_statement
   }
   | IF non_code '(' non_code expression non_code ')' non_code statement {
     if ($5->check_assignments_in_expr() > 1) {
-      error_list.emplace_back(Rule::R_11_B, "Cannot have more than one assignment per line.", @1.first_line - 1);
+      error_list.emplace_back(Rule::R_11_C, "Cannot have more than one assignment per line.", @1.first_line - 1);
     }
 
     check_control_flow_spacing($2, @2.first_line-1);
@@ -1389,7 +1389,7 @@ selection_statement
   }
   | SWITCH non_code '(' non_code expression non_code ')' non_code statement {
     if ($5->check_assignments_in_expr() > 1) {
-      error_list.emplace_back(Rule::R_11_B, "Cannot have more than one assignment per line.", @1.first_line - 1);
+      error_list.emplace_back(Rule::R_11_C, "Cannot have more than one assignment per line.", @1.first_line - 1);
     }
 
       $$ = new CaseStatement($5, $9);
@@ -1399,7 +1399,7 @@ selection_statement
 iteration_statement
   : WHILE non_code '(' non_code expression non_code ')' non_code statement {
     if ($5->check_assignments_in_expr() > 1) {
-      error_list.emplace_back(Rule::R_11_B, "Cannot have more than one assignment per line.", @1.first_line - 1);
+      error_list.emplace_back(Rule::R_11_C, "Cannot have more than one assignment per line.", @1.first_line - 1);
     }
 
     check_control_flow_spacing($2, @2.first_line-1);
@@ -1409,7 +1409,7 @@ iteration_statement
   }
   | DO non_code statement non_code WHILE non_code '(' non_code expression non_code ')' non_code ';' {
     if ($9->check_assignments_in_expr() > 1) {
-      error_list.emplace_back(Rule::R_11_B, "Cannot have more than one assignment per line.", @1.first_line - 1);
+      error_list.emplace_back(Rule::R_11_C, "Cannot have more than one assignment per line.", @1.first_line - 1);
     }
 
     check_control_flow_spacing($2, @2.first_line-1);
