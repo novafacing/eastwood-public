@@ -326,6 +326,10 @@ argument_expression_list
       $$ = $1;
       $$->push_back($5);
     }
+  | argument_expression_list non_code ',' non_code type_specifier {
+      /* TODO: Rowan should take a look at this to see if there's some way to 
+      make sure that tye type_specifier can be verified */
+	}
   ;
 
 unary_expression
