@@ -330,7 +330,7 @@ argument_expression_list
       /* TODO: Rowan should take a look at this to see if there's some way to 
       make sure that the type_specifier can be verified */
 	}
-  | argument_expression_list non_code ',' non_code type_specifier pointer {
+  | argument_expression_list non_code ',' non_code type_specifier non_code pointer {
       /* TODO: Rowan should take a look at this to see if there's some way to 
       make sure that the type_specifier can be verifie*/
 	}
