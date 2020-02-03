@@ -1,4 +1,4 @@
-%code requires
+ %code requires
 {
   #define YYPARSE_PARAM scanner
   #define YYLEX_PARAM scanner
@@ -69,6 +69,7 @@
   std::vector<StructDeclaration *> * struct_declarations;
   StructSpecifier * struct_specifier;
   PoundDefine * define;
+  PoundDefine * undefine;
   EnumerationSpecifier * enum_specifier;
   Enumerator * enumerator;
   std::vector<Enumerator *> * enumerators;
@@ -112,6 +113,7 @@
 
 %type <external_declaration> external_declaration
 %type <define> define
+%type <undefine> undefine
 %type <declaration_specifier> storage_class_specifier function_specifier alignment_specifier type_qualifier type_specifier
 %type <declaration_specifiers> declaration_specifiers type_qualifier_list specifier_qualifier_list
 %type <postfix_declarator> function_param_declarator array_declarator
@@ -1358,6 +1360,9 @@ block_item
   | define {
       $$ = $1;
     }
+  | undefine {
+      $$ = $1;
+	}
   ;
 
 expression_statement
@@ -1508,6 +1513,14 @@ define
 
       $$ = new PoundDefine($1, body);
     }
+  ;
+
+undefine
+  : DEFINE_ID {
+		define_list.emplace_back(DefineType::UNDEF, std::string($1), @1.first_line-1);
+		check_constant_name(std::string($1), @1.first_line-1);
+		$$ = new PoundDefine($1, "");
+	}
   ;
 
 external_declaration
