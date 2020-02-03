@@ -23,3 +23,6 @@ examples
 
 # Ctags file
 tags
+
+# Core files
+vgcore.*
