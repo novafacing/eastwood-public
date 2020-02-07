@@ -112,11 +112,30 @@ static void append_to_non_code(NonCode::Type type, const char * comment = "") {
 <define>[ \t]*           { }
 <define>{L}{A}*          BEGIN(define_body); { yylval->chars = strdup(yytext); return DEFINE_ID; }
 
-<define_body>([^\n\\](\\\n)?)*\n    BEGIN(INITIAL); { yylval->chars = strdup(yytext); unput('\n'); return DEFINE_BODY; }
+<define_body>([^\n\\](\\\n)?)*\n    BEGIN(INITIAL); {
+  char * comm = strstr(yytext, "/*");
+  if (comm) {
+    // From the end of the string back unput all of the characters until and
+    // including the '/*' comment delimiter
+    for (const char * end = yytext + strlen(yytext) - 1; end >= comm; end--) {
+      unput(*end);
+    }
+
+    // Null terminate the start of the comment and return the body of the define
+    // up to that point
+    *comm = '\0';
+    yylval->chars = strdup(yytext);
+  } else {
+
+    // Copy the full output out as the define body. And add a newline to the
+    // stream for accounting
+    yylval->chars = strdup(yytext);
+    unput('\n');
+  }
+  return DEFINE_BODY;
+}
 
 "#"[\t ]*"undef"     BEGIN(define);
-<define>[ \t]* 		 { }
-<define>{L}{A}*       { yylval->chars = strdup(yytext); return DEFINE_ID; }
 
 "#"[\t ]*"else"[^\n]*\n     { /* Drop undefs for now */ }
 "#"[\t ]*"include"           { return(INCLUDE); }
