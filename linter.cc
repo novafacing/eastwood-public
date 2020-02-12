@@ -39,7 +39,9 @@
 #include <tclap/CmdLine.h>
 
 /* C System */
+#include <fcntl.h>
 #include <unistd.h>
+#include <wait.h>
 
 /* Project */
 #include "error.hpp"
@@ -660,22 +662,97 @@ std::vector<std::string> check_for_errors(std::string filepath) {
     exit(1);
   }
 
-  std::string include_dirs = "";
-  for (auto include_dir : include_paths.getValue()) {
-    include_dirs += ("-I " + include_dir + " ");
-  }
+  /*
+   * Execute the command:
+   *  egrep <regex for includes> <target file> |
+   *  gcc -E -I <include1> ... -I <includeN> -xc -
+   *
+   * and pass the following output into the get_type parser by opening the
+   * pipe as the FILE handle get_typein
+   */
 
-  std::string preprocess = std::string("gcc -E ") + include_dirs +
-    file_to_check.string();
-  get_typein = popen(preprocess.c_str(), "r");
-  if (get_typein == NULL) {
-    perror("fdopen: ");
+  /*
+   * Run grep to get all of the includes
+   *
+   * Have grep open the target file and filter its contents into a pipe, to
+   * be read by gcc
+   */
+  int inter_pipe[2];
+  if (pipe(inter_pipe) < 0) {
+    perror("pipe: ");
     exit(1);
   }
-  get_typeparse();
-  int return_code = pclose(get_typein);
+  if (pid_t grep_pid = fork(); grep_pid == 0) {
+    // Write to the pipe gcc will read from
+    dup2(inter_pipe[1], 1);
 
+    // Allow only include statements
+    const char * include_regex =
+      R"(^#[ \t]*include[ \t]*[<"][\/a-zA-Z0-9_.-]+[">][ \t]*$)";
+    execlp("egrep", "egrep", include_regex, file_to_check.string().c_str(), NULL);
+
+    // Should never reach this point
+    std::cerr << "Failed to execute egrep\n";
+    exit(1);
+  } else if (grep_pid < 0) {
+    std::cerr << "Failed to fork for egrep\n";
+    exit(1);
+  }
+  close(inter_pipe[1]);
+
+  /*
+   * Run gcc to preprocess the files
+   *
+   * Have gcc read the input from the pipe as C code. Add any include directories
+   * and then write the output of running the preprocessor into the output_pipe
+   * to be parsed by the get_types parser
+   */
+  int output_pipe[2];
+  if (pipe(output_pipe) < 0) {
+    perror("pipe: ");
+    exit(1);
+  }
+  pid_t gcc_pid = fork();
+  if (gcc_pid == 0) {
+    // Read from grep and write to the linter process
+    dup2(inter_pipe[0], 0);
+    dup2(output_pipe[1], 1);
+
+    // Build up the command as we have a variable number of args
+    std::vector<const char *> gcc_command = {"gcc", "-E", "-xc"};
+    for (auto incude_dir : include_paths.getValue()) {
+      gcc_command.push_back("-I");
+      gcc_command.push_back(incude_dir.c_str());
+    }
+    gcc_command.push_back("-");
+    gcc_command.push_back(NULL);
+
+    // const_cast as this will never be used again in this process
+    execvp("gcc", const_cast<char * const *>(gcc_command.data()));
+    std::cerr << "Failed to execute gcc\n";
+    exit(1);
+  } else if (gcc_pid < 0) {
+    std::cerr << "Failed to fork for gcc\n";
+    exit(1);
+  }
+  close(inter_pipe[0]);
+  close(output_pipe[1]);
+
+  // Open the pipe as a FILE to be parsed
+  get_typein = fdopen(output_pipe[0], "r");
+  if (get_typein == NULL) {
+    std::cerr << "Failed to open pipe as input file to parse\n";
+    exit(1);
+  }
+
+  // Actualy parse the input
+  get_typeparse();
+
+  // Ensure that the gcc processes exited without failure
+  int return_code;
+  waitpid(gcc_pid, &return_code, 0);
   if (WEXITSTATUS(return_code) == EXIT_FAILURE) {
+    std::cerr << "Failed to preprocess file with gcc\n";
     exit(1);
   }
 
