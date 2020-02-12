@@ -65,7 +65,7 @@ static void append_to_non_code(NonCode::Type type, const char * comment = "") {
     exit(1);
   }
 
-<INITIAL,non_code_parser>"/*"([^*]*|[*]+[^/])+"*/" BEGIN(non_code_parser); {
+<INITIAL,non_code_parser>"/*"([^*]*|[*]+[^/])+[*]+"/" BEGIN(non_code_parser); {
     append_to_non_code(NonCode::Type::ML_COMMENT, yytext+2);
   }
 
