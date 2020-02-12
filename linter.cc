@@ -382,11 +382,22 @@ void check_header_guard(void) {
   }
 
   fs::path abs_path = fs::absolute(file_to_check);
-  std::string command = "gcc -o /dev/null -c " + abs_path.native() +
-    " > /dev/null 2>&1";
-  int status = std::system(command.c_str());
-  if (WEXITSTATUS(status) == EXIT_FAILURE) {
-    error_list.emplace_back(Rule::R_8_B, "Every .h must compile on its own");
+  if (pid_t pid = fork(); pid == 0) {
+    int fd = open("/dev/null", O_WRONLY);
+    dup2(fd, 1);
+    dup2(fd, 2);
+    execlp("gcc", "gcc", "-o", "/dev/null", "-c", abs_path.native().c_str(), NULL);
+    std::cerr << "Failed to execute gcc to test that each header compiles on "
+      "their own\n";
+  } else if (pid > 0) {
+    int status;
+    waitpid(pid, &status, 0);
+    if (WEXITSTATUS(status) == EXIT_FAILURE) {
+      error_list.emplace_back(Rule::R_8_B, "Every .h must compile on its own");
+    }
+  } else {
+    std::cerr << "Failed to fork another process to test that each header "
+      "compiles on their own\n";
   }
 
   std::string header_name = file_to_check.filename().string();
