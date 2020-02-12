@@ -665,8 +665,16 @@ std::vector<std::string> check_for_errors(std::string filepath) {
     include_dirs += ("-I " + include_dir + " ");
   }
 
-  std::string preprocess = std::string("gcc -E ") + include_dirs +
-    file_to_check.string();
+  // TODO this is a dirty hack and needs to be fixed
+  // Only run the preprocessor to get types on included
+  // files. For the file being linted add the typedefs as
+  // they are seen.
+  std::string cat = "cat " + file_to_check.string();
+  std::string grep =
+    R"(egrep '^#[ \t]*include[ \t]*[<"][\/a-zA-Z0-9_.-]+[">][ \t]*$')";
+  std::string gcc = "gcc -E -xc " + include_dirs + "-";
+  std::string preprocess = cat + " | " + grep + " | " + gcc;
+
   get_typein = popen(preprocess.c_str(), "r");
   if (get_typein == NULL) {
     perror("fdopen: ");

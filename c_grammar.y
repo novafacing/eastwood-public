@@ -603,6 +603,15 @@ declaration
         }
       }
 
+      // Bind newly defined types in the file.
+      for (auto specifier : *$1) {
+        if (specifier->spec == DeclarationSpecifier::Spec::TYPEDEF) {
+          for (auto init_decl : *($3)) {
+            defined_types.insert(init_decl->declarator->name);
+          }
+        }
+      }
+
       for (auto init_decl : *($3)) {
         auto decls = init_decl->declarator->postfix_declarators;
 
