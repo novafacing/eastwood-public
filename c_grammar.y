@@ -1414,8 +1414,9 @@ selection_statement
       error_list.emplace_back(Rule::R_11_C, "Cannot have more than one assignment per line.", @1.first_line - 1);
     }
 
-      $$ = new CaseStatement($5, $9);
-    }
+    check_control_flow_spacing($2, @2.first_line-1);
+    $$ = new CaseStatement($5, $9);
+  }
   ;
 
 iteration_statement
