@@ -653,7 +653,7 @@ declaration
       if (count > 1) {
         error_list.emplace_back(Rule::R_11_C,
           "Cannot have more than one assignment in an expression",
-          @1.first_line);
+          @1.first_line - 1);
       }
     }
   /* Static assertion */
