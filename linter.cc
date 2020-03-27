@@ -731,7 +731,7 @@ std::vector<std::string> check_for_errors(std::string filepath) {
 
     // Build up the command as we have a variable number of args
     std::vector<const char *> gcc_command = {"gcc", "-E", "-xc"};
-    for (auto incude_dir : include_paths.getValue()) {
+    for (auto & incude_dir : include_paths.getValue()) {
       gcc_command.push_back("-I");
       gcc_command.push_back(incude_dir.c_str());
     }
