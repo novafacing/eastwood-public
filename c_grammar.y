@@ -1095,7 +1095,6 @@ pointer
 parameter_type_list
   : parameter_list non_code ',' non_code ELLIPSIS {
       // TODO handle varargs functions
-
       check_internal_spacing($4, @4.first_line-1);
 
       $$ = $1;
