@@ -111,7 +111,7 @@ std::vector<Error> check_variable(Declarator * decl) {
     return {};
   } else {
     return {{Rule::R_1_A,
-      "\"" + decl->name + "\": Doesn't match the required format",
+      "Variable \"" + decl->name + "\": Doesn't match the required format",
       decl->line - 1}};
   }
 }
@@ -132,7 +132,7 @@ std::vector<Error> check_global_variable(Declarator * decl) {
   std::smatch results;
   if (!std::regex_match(decl->name, results, global_regex)) {
     errors.emplace_back(Rule::R_1_D,
-        "\"" + decl->name + "\": Doesn't match the required format",
+        "Global variable \"" + decl->name + "\": Doesn't match the required format",
         decl->line - 1);
   }
 
@@ -480,7 +480,7 @@ void check_constant_body(std::string constant, int lineno) {
       std::regex_match(constant, results, bad_string_regex)) {
     
     error_list.emplace_back(Rule::R_1_C,
-        "\"" + constant + "\": Doesn't match the required format",
+        "Literal \"" + constant + "\": Doesn't match the required format",
         lineno);
   }
 
@@ -493,11 +493,11 @@ void check_constant_body(std::string constant, int lineno) {
 void check_constant_name(std::string id, int lineno) {
   std::vector<Error> errors;
 
-  std::regex constant_regex{R"([A-Z0-9][A-Z0-9_]*)"};
+  std::regex constant_regex{R"([_]*[A-Z0-9][A-Z0-9_]*)"};
   std::smatch results;
   if (!std::regex_match(id, results, constant_regex) || id.length() < 2) {
     error_list.emplace_back(Rule::R_1_C,
-        "\"" + id + "\": Doesn't match the required format",
+        "Constant \"" + id + "\": Doesn't match the required format",
         lineno);
   }
 }
