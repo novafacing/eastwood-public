@@ -64,7 +64,7 @@ std::vector<Statement> statement_list;
 std::vector<std::string> variable_list;
 std::vector<std::string> comment_list;
 TranslationUnit * tu;
-std::set<std::string> defined_types = {"tls_socket", "tls_acceptor", "tcp_socket", "tcp_acceptor"};
+std::set<std::string> defined_types = {"tls_socket", "tls_acceptor", "tcp_socket", "tcp_acceptor", "traversal_func_t"};
 
 /* CLI Args */
 TCLAP::CmdLine cmd("Eastwood, a C lint tool", ' ', "alpha.0.7");
