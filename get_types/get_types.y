@@ -62,7 +62,6 @@ typedef_statement
   /* TODO: NEED TO MAKE THIS A REAL TYPEDEF PARSER... */
   : TYPEDEF top_level_type_names IDENTIFIER ';' {
       //printf("typedef: >>>%s<<<\n", $3);
-    std::cout << "INSERTING " << $3 << std::endl;
       defined_types.insert($3);
     }
   ;
