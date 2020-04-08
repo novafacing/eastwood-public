@@ -38,11 +38,19 @@ ifdef RELEASE
 	CCFLAGS+= -O3
 endif
 
-all: linter regression
+all: typedef_processor_pre linter regression
 
 ###################################################################
 # Typedef Parser
 ###################################################################
+typedef_processor_pre:
+	$(LEX) ./get_types/get_types.l
+	$(YACC) -o ./get_types/get_types.tab.cc ./get_types/get_types.y
+	$(YACC) $(YACCFLAGS) -o ./get_types/get_types.tab.cc ./get_types/get_types.y
+
+./get_types/get_types.l: 
+	$(LEX) ./get_types/get_types.l
+
 ./get_types/lex.yy.cc: ./get_types/get_types.l
 	$(LEX) $(LEXFLAGS) -o ./get_types/lex.yy.cc ./get_types/get_types.l
 
@@ -170,7 +178,16 @@ lint:
 
 .PHONY: clean
 clean:
-	rm -f lex.yy.cc y.tab.cc y.tab.hh linter *.o
+	rm -f lex.yy.cc \
+		y.tab.cc \
+		y.tab.hh \
+		linter *.o
+	rm -f get_types/get_types.output \
+		get_types/get_types.tab.cc \
+		get_types/get_types.tab.hh \
+		get_types/get_types.tab.o \
+		get_types/lex.yy.cc \
+		get_types/lex.yy.o
 	rm -f $(TEST_BIN_DIR)/only_passing_test
 	rm -f $(TEST_BIN_DIR)/regression_test
 	rm -f $(TEST_DIR)/linter_test.o
