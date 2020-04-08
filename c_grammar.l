@@ -193,6 +193,7 @@ static void append_to_non_code(NonCode::Type type, const char * comment = "") {
 
 {L}{A}*              { yylval->chars = strdup(yytext);
                        if (defined_types.find(yytext) != defined_types.end()) {
+                       std::cout << "RETURNING TYPEDEF NAME " << yytext << std::endl;
                         return TYPEDEF_NAME;
                        } else {
                         return IDENTIFIER;

@@ -13,7 +13,10 @@ A   [a-zA-Z_0-9]
 
 %{
 #include <stdio.h>
+#ifndef GET_TYPES_TAB_H
+#define GET_TYPES_TAB_H
 #include "get_types.tab.hh"
+#endif
 
 extern GET_TYPESTYPE get_typelval;
 
