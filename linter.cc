@@ -227,6 +227,26 @@ void check_headers(void) {
   for (auto& incl : include_list) {
     if (incl.local) {
       if (!fs::exists(incl.file)) {
+
+        /* 
+         * Check for local include in all include directories if not
+         * in the current directory
+         */
+        bool found = false;
+        for (auto &include_dir : include_paths.getValue()) {
+          for (auto &f : fs::recursive_directory_iterator(include_dir)) {
+            if (f.path().filename() == incl.file.filename()) {
+              found = true;
+              goto end_check;
+            }
+          }
+        }
+
+        end_check:
+        if (found) {
+          continue;
+        }
+
         if (incl.file == fs::path(impl_header)) {
           error_list.emplace_back(Rule::R_8_A,
             "The .c file you are implementing should have an associated "
